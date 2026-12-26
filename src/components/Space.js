@@ -1,6 +1,6 @@
 import React, { memo, useRef } from 'react';
 import { Asset } from 'expo-asset';
-import { useLite, usePaced } from '../utils/pace';
+import { useLess, usePaced } from '../utils/pace';
 
 // Galaksi Okyanusu'nun hareketli gökyüzü: deniz resminin üstünde, gemilerin altında durur. Göz yormasın diye her şey yavaş ve soluktur;
 // yalnızca transform/opacity oynar. Gezegen dönerken ay halkanın hizasında dolanır (önden geçen ve arkadan geçen iki kopya sırayla görünür).
@@ -34,7 +34,7 @@ const CSS = `
 @keyframes uz-takim { 0%, 4% { opacity: 0 } 16%, 36% { opacity: .62 } 48%, 100% { opacity: 0 } }
 .uz-kuyruk { left: -170px; width: 150px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(190,205,240,0), rgba(236,240,255,.85)); opacity: 0; animation: uz-kuyruk 24s linear infinite }
 @keyframes uz-kuyruk { 0%, 55% { opacity: 0; transform: rotate(16deg) translateX(0) } 58% { opacity: .75 } 66%, 100% { opacity: 0; transform: rotate(16deg) translateX(120vw) } }
-.uz.sade .uz-bulut, .uz.sade .uz-toz:nth-of-type(2n) { display: none }
+.uz.sade .uz-bulut, .uz.sade .uz-toz:nth-of-type(2n), .uz.yok .uz-toz, .uz.yok .uz-ay.arkada, .uz.yok .uz-kuyruk, .uz.yok .uz-takim { display: none } .uz.yok * { animation: none !important }
 @media (prefers-reduced-motion: reduce) { .uz * { animation: none !important } .uz-ay.arkada, .uz-kuyruk, .uz-takim { opacity: 0 } }
 `;
 // Takımyıldızlar: [noktalar, çizgiler]. Sırayla belirip kaybolurlar.
@@ -50,12 +50,12 @@ const Moon = ({ side }) => <div className="uz-ayx"><div className="uz-ayy"><div 
 const cloud = (color) => `radial-gradient(closest-side, ${color}, transparent)`;
 
 export default memo(() => {
-  const isLite = useLite(), box = useRef(null);
-  usePaced(box, [isLite]);
+  const less = useLess(), box = useRef(null);
+  usePaced(box, [less]);
   return (
   <>
   <style>{CSS}</style>
-  <div ref={box} className={isLite ? 'uz sade' : 'uz'} aria-hidden="true">
+  <div ref={box} className={['uz', 'uz sade', 'uz sade yok'][less]} aria-hidden="true">
     <div className="uz-bulut" style={{ left: '30%', top: '40%', background: cloud('rgba(112,82,150,.34)') }} />
     <div className="uz-bulut" style={{ left: '70%', top: '66%', background: cloud('rgba(58,104,142,.32)'), animationDuration: '34s', animationDelay: '-14s' }} />
     {DUST.map(([left, top, size, time], k) => <div key={k} className="uz-toz" style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDuration: `${time}s`, animationDelay: `${-k * 3.1}s` }} />)}

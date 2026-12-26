@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Image, View, Text, TouchableOpacity } from 'react-native';
 import { Asset } from 'expo-asset';
 import Ico, { ICONS } from './Ico';
@@ -43,15 +43,20 @@ const slicePath = (r, a0, a1) => {
   return `M0 0 L${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1} Z`;
 };
 
+const LAYER = { position: 'absolute', left: 0, top: 0, width: '100%', display: 'block', pointerEvents: 'none' };
 const CSS = `
 @keyframes ck-bulb { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
 @keyframes ck-pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1) } }
 @keyframes ck-fly { 0% { transform: translate(0,0) rotate(0); opacity: 1 } 100% { transform: translate(var(--x), var(--y)) rotate(540deg); opacity: 0 } }
 @keyframes ck-win { 0%,100% { opacity: .15 } 50% { opacity: .6 } }
-.ck-bulb { animation: ck-bulb 1.4s ease-in-out infinite }
-.ck-hizli .ck-bulb { animation-duration: .35s }
+.ck-bulb { animation: ck-bulb 1.4s step-end infinite }
+.ck-hizli .ck-bulb { animation: none }
+/* yuvarlak köşe kırpması dönen çarkı her karede maskeletiyordu */
+.pn-card:has(.ck-doner) { overflow: visible }
+.ck-doner { will-change: transform; transform-origin: 50% 51.244% }
+.ck-ibre { position: absolute; left: 44.898%; top: 3.483%; width: 10.204%; overflow: visible; pointer-events: none; will-change: transform; transform-origin: 50% 27.778% }
 .ck-tut:active { cursor: grabbing !important }
-.ck-win { animation: ck-win .7s ease-in-out infinite }
+.ck-win { opacity: .3; animation: ck-win .7s steps(5) 4 }
 @keyframes ck-trol { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-3deg) } 45% { transform: rotate(2.4deg) } 70% { transform: rotate(-1.4deg) } }
 .ck-trol { animation: ck-trol .5s ease-in-out }
 .ck-pop { animation: ck-pop .45s ease-out }
@@ -103,6 +108,7 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
   const pointerRef = useRef(null);
   const rotRef = useRef(24); // açılışta yıldız ibrenin altında gizlenmesin
   const rafRef = useRef(0);
+  const turnRef = useRef(null); // çarkın süren dönüş hareketi
   const busyRef = useRef(false);
   const finishRef = useRef(null); // çark dönerken animasyonu hemen bitiren işlev
   const tapRef = useRef(-TAP_GAP); // son geçerli dokunuşun zamanı
@@ -130,9 +136,11 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
 
   const place = (rot, kick = 0) => {
     rotRef.current = rot;
-    if (wheelRef.current) wheelRef.current.setAttribute('transform', `rotate(${rot})`);
-    if (pointerRef.current) pointerRef.current.setAttribute('transform', `translate(0 -172) rotate(${kick})`);
+    if (wheelRef.current) wheelRef.current.style.transform = `rotate(${rot}deg)`;
+    push(kick);
   };
+  const push = (kick) => { if (pointerRef.current) pointerRef.current.style.transform = kick ? `rotate(${kick}deg)` : ''; };
+  useLayoutEffect(() => place(rotRef.current), []);
 
   // count kez peş peşe çevirir. Ödüller baştan çekilir, her biri çark durunca verilir.
   // speed: elle savrulduysa bırakma hızı (derece/ms), eksi değer ters yöne döndürür
@@ -151,6 +159,7 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
     // Çark k. ödülün üstünde durur; from: henüz verilmemiş ilk ödül
     const land = (rot, from, k) => {
       place(rot % 360);
+      if (turnRef.current) { turnRef.current.cancel(); turnRef.current = null; }
       setWin({ index: queue[k], reward: list[k], title: titleOf(list[k]), key: Date.now() });
       if (count > 1) setSeries(list.slice(0, k + 1));
       if (k === count - 1) { finishRef.current = null; busyRef.current = false; setSpinning(false); }
@@ -162,13 +171,17 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
       const way = 360 * laps + ((((stopAt(k) - from) * dir) % 360) + 360) % 360;
       const to = from + dir * way;
       const ms = count > 1 ? SERIES_MS : v ? Math.max(3400, Math.min(SPIN_MS, (4 * way) / v)) : SPIN_MS; // dönüş parmağın hızıyla başlar
-      const t0 = performance.now();
+      const at = (t) => from + (to - from) * (1 - Math.pow(1 - t, 4));
+      // Dönüşü tarayıcının hareket motoru yürütür: oyunun geri kalanı meşgulken bile takılmaz. Aşağıdaki sayaç yalnızca tık sesi ve ibre içindir
+      const run = wheelRef.current.animate(Array.from({ length: 121 }, (_, i) => ({ transform: `rotate(${at(i / 120)}deg)` })), { duration: ms, fill: 'forwards' });
+      if (turnRef.current) turnRef.current.cancel();
+      turnRef.current = run;
       let peg = Math.floor(from / TICK);
       let kick = 0;
       setWin(null);
       finishRef.current = () => { cancelAnimationFrame(rafRef.current); land(stopAt(count - 1), k, count - 1); };
-      const frame = (now) => {
-        const t = Math.min(1, (now - t0) / ms);
+      const frame = () => {
+        const t = run.playState === 'finished' ? 1 : Math.min(1, (run.currentTime || 0) / ms); // Safari süreyi yuvarlar, yalnızca süreye bakılırsa çark bitmeyebilir
         if (t >= 1) {
           land(to, k, k);
           if (k === count - 1) return;
@@ -176,11 +189,13 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
           waitRef.current = setTimeout(() => turn(k + 1), SERIES_GAP);
           return;
         }
-        const rot = from + (to - from) * (1 - Math.pow(1 - t, 4));
+        const rot = at(t);
         const p = Math.floor(rot / TICK);
         if (p !== peg) { peg = p; kick = -20 * dir; play('tick'); }
-        kick *= 0.86;
-        place(rot, kick);
+        const old = kick;
+        kick = Math.abs(kick) < 0.2 ? 0 : kick * 0.86;
+        rotRef.current = rot;
+        if (kick !== old) push(kick);
         rafRef.current = requestAnimationFrame(frame);
       };
       rafRef.current = requestAnimationFrame(frame);
@@ -242,7 +257,11 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
     <View style={{ alignItems: 'center' }}>
       <style>{CSS}</style>
       <div style={{ position: 'relative', width: '100%', maxWidth: 350 }}>
-      <svg viewBox="-196 -206 392 402" className={spinning ? 'ck-hizli' : ''} style={{ width: '100%', display: 'block', userSelect: 'none', fontFamily: 'system-ui, sans-serif' }}>
+      {/* Üç ayrı katman: dönen çark, sabit göbek, ibre. Çark dönerken yeniden boyanmaz, hazır resmi döndürülür */}
+      <svg viewBox="-196 -206 392 402" style={LAYER} aria-hidden="true"><ellipse cx="0" cy="12" rx="168" ry="168" fill="#000" opacity=".35" /></svg>
+      <div style={{ position: 'relative', overflow: 'hidden' }}>{/* dönen karenin köşeleri pencereyi taşırmasın */}
+      <div ref={wheelRef} className={spinning ? 'ck-doner ck-hizli' : 'ck-doner'}>
+      <svg viewBox="-196 -206 392 402" style={{ width: '100%', display: 'block', userSelect: 'none', fontFamily: 'system-ui, sans-serif' }}>
         <defs>
           <Grad id="ckA" a="#1d6fb0" b="#0c3a6b" /><Grad id="ckB" a="#17a3b8" b="#08596f" />
           <Grad id="ckN" a="#9a55e8" b="#4a1b8f" /><Grad id="ckE" a="#ffe27a" b="#d98a06" /><Grad id="ckH" a="#ffb3ec" b="#e0189f" /><Grad id="ckT" a="#7f8a4a" b="#3b4320" /><Grad id="ckS" a="#6ff0d8" b="#0a8f8a" />
@@ -255,9 +274,7 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
           <radialGradient id="ckHub" cx=".35" cy=".3" r=".9"><stop offset="0" stopColor="#3f74b8" /><stop offset="1" stopColor="#071a36" /></radialGradient>
           <radialGradient id="ckShade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r={R}><stop offset=".8" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".45" /></radialGradient>
         </defs>
-        <ellipse cx="0" cy="12" rx="168" ry="168" fill="#000" opacity=".35" />
-
-        <g ref={wheelRef} transform={`rotate(${rotRef.current})`}>
+        <g>
           {/* dümen kolları */}
           {Array.from({ length: 8 }, (_, i) => (
             <g key={`k${i}`} transform={`rotate(${i * 45 + 22.5})`}>
@@ -301,18 +318,16 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
             </g>
           )}
         </g>
+      </svg>
+      </div>
+      </div>
 
+      <svg viewBox="-196 -206 392 402" style={LAYER}>
         {/* sabit göbek */}
         <circle r="37" fill="url(#ckGold)" stroke="#4a2f0a" strokeWidth="2" />
         <circle r="29" fill="url(#ckHub)" stroke="#4a2f0a" strokeWidth="1.5" />
         <g stroke="#ffd84d" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <circle cy="-13" r="4" /><path d="M0 -9 V16 M-7 -3 H7 M-14 5 C-12 13 -6 16 0 16 C6 16 12 13 14 5" />
-        </g>
-        {/* ibre */}
-        <g ref={pointerRef} transform="translate(0 -172)">
-          <path d="M0 48 L-15 6 A16 16 0 1 1 15 6 Z" fill="#e2332d" stroke="#4d0807" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M-8 4 A10 10 0 0 1 -2 -10" stroke="#ffb3a8" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <circle r="6" fill="url(#ckGold)" stroke="#4d0807" strokeWidth="1.4" />
         </g>
         {win && win.reward.rarity !== 'trol' && (
           <g key={win.key}>
@@ -322,6 +337,11 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
             })}
           </g>
         )}
+      </svg>
+      <svg ref={pointerRef} viewBox="-20 -20 40 72" className="ck-ibre">
+        <path d="M0 48 L-15 6 A16 16 0 1 1 15 6 Z" fill="#e2332d" stroke="#4d0807" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M-8 4 A10 10 0 0 1 -2 -10" stroke="#ffb3a8" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <circle r="6" fill="url(#ckGold)" stroke="#4d0807" strokeWidth="1.4" />
       </svg>
       {/* tutma alanı: dümenin dairesi. Göbek ve köşeler boş kalır, oradan pencere kaydırılabilir */}
       <div className="ck-tut" aria-hidden="true" onPointerDown={grab} onPointerMove={turnByHand} onPointerUp={(e) => release(e)} onPointerCancel={(e) => release(e, true)} onLostPointerCapture={(e) => release(e, true)}

@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import { LOOKS } from '../constants/skins';
-import { getPace, onGrid, onPace, paceAnimation, useLite, usePaced } from '../utils/pace';
+import { getPace, onGrid, onPace, paceAnimation, useLess, usePaced } from '../utils/pace';
 
 // Deniz süsleri, pistteki gemiler ve sandıklar. Hareketlerin tamamı transform/opacity ile tarayıcının kendi
 // animasyonlarında (CSS ve Web Animations) çalışır: JavaScript her karede iş yapmaz, telefonda takılmaz.
@@ -41,7 +41,7 @@ const CSS = `
 .sea-damla { top: -24px; width: 1.5px; height: 17px; border-radius: 1px; background: linear-gradient(rgba(224,240,248,0), rgba(224,240,248,.5)); animation: sea-damla linear infinite }
 @keyframes sea-damla { to { transform: translate3d(-16px, 106vh, 0) } }
 .sea-sakin { position: absolute; inset: 0; opacity: .5 } .sea-sakin i { animation-duration: 8s !important }
-.sea.sade .sea-line, .sea.sade .sea-wave, .sea.sade > i:nth-of-type(2n), .sea.sade .sea-sakin > i:nth-of-type(2n) { display: none }
+.sea.yok { display: none } .sea.sade .sea-line, .sea.sade .sea-wave, .sea.sade > i:nth-of-type(2n), .sea.sade .sea-sakin > i:nth-of-type(2n) { display: none }
 @media (prefers-reduced-motion: reduce) { .sea { display: none } }
 `;
 const LINES = [[120, 25, 80], [220, 40, 100], [340, 35, 70], [460, 50, 90], [560, 30, 110], [180, 55, 60], [400, 45, 85]];
@@ -73,10 +73,10 @@ const EXTRA = {
 };
 
 export const Sea = memo(({ skin }) => {
-  const look = LOOKS[skin], isLite = useLite(), box = useRef(null);
-  usePaced(box, [skin, isLite]);
+  const look = LOOKS[skin], less = useLess(), box = useRef(null);
+  usePaced(box, [skin, less]);
   return (
-    <div ref={box} key={skin} className={isLite ? 'sea sade' : 'sea'} aria-hidden="true" style={{ '--cizgi': look.line, '--dalga': look.wave }}>
+    <div ref={box} key={skin} className={['sea', 'sea sade', 'sea yok'][less]} aria-hidden="true" style={{ '--cizgi': look.line, '--dalga': look.wave }}>
       <style>{CSS}</style>
       {look.line && LINES.map(([top, left, width], i) => <i key={`s${top}`} className="sea-line" style={{ top, left: `${left}%`, width, animationDuration: `${2.4 + i * 0.6}s`, animationDelay: `${i * 0.3}s` }} />)}
       {look.wave && WAVES.map((top, i) => <i key={`w${top}`} className="sea-wave" style={{ top, animationDuration: `${8 + i * 2.2}s`, animationDelay: `${i * 1.8}s` }} />)}
@@ -118,45 +118,55 @@ const LAP = (() => {
   return out;
 })();
 
-// Geminin tur animasyonu. Tur bitince onLap(pay) çağrılır (pay: gerçek sürenin lapMs'e oranı); duraklayınca gemi olduğu yerde bekler.
+// Geminin tur animasyonu. Hareket hiç bitmeden döner: tur sonunda JavaScript'i beklemediği için yavaş telefonda da takılmaz.
+// Turlar ayrıca sayılır; her turda onLap(share) çağrılır (share: gerçek sürenin lapMs'e oranı). Duraklayınca gemi olduğu yerde bekler.
 export const LapRunner = ({ lapMs, isFast, isPaused, onLap, style, children }) => {
   const box = useRef(null);
   const run = useRef(null);
-  const lap = useRef(onLap);
-  lap.current = onLap;
-  const ms = onGrid(lapMs); // tur süresi tempo ızgarasına yuvarlanır (en çok 33 ms); kazanç da aynı oranda verilir
-  const live = useRef(null);
-  live.current = { ms, share: ms / lapMs, rate: isFast ? 2 : 1, isPaused };
+  const live = useRef({});
+  const ms = onGrid(lapMs); // en çok 17 ms yuvarlanır; kazanç da aynı oranda verilir
+  Object.assign(live.current, { ms, share: ms / lapMs, rate: isFast ? 2 : 1, isPaused, onLap });
+
+  // Sıradaki turun biteceği ana sayaç kurar
+  const wait = () => {
+    const a = run.current, l = live.current;
+    clearTimeout(l.timer);
+    if (l.isPaused) return;
+    const left = ((l.laps + 1) * l.ms - (a.currentTime || 0)) / l.rate;
+    l.timer = setTimeout(() => {
+      const laps = Math.floor((a.currentTime || 0) / l.ms), done = Math.min(2, laps - l.laps); // uykudan dönen telefonda aradaki turlar ödenmez
+      if (done > 0) l.laps = laps;
+      wait();
+      for (let i = 0; i < done; i += 1) l.onLap(l.share);
+    }, Math.max(1, left + 2));
+  };
   const pace = () => paceAnimation(run.current, live.current.ms, getPace().step, live.current.rate);
 
   useEffect(() => {
-    const a = box.current.animate(LAP, { duration: ms, fill: 'both' });
+    const a = box.current.animate(LAP, { duration: ms, iterations: Infinity, fill: 'both' });
     a.pause();
-    a.onfinish = () => {
-      // Yeni tur, öncekinin tam bittiği andan başlar: gemi duraksamaz ve tempodan kopmaz
-      const length = live.current.ms / live.current.rate, next = a.startTime === null ? NaN : a.startTime + length;
-      if (live.current.isPaused) { a.pause(); a.currentTime = 0; } else if (document.timeline.currentTime - next < length) a.startTime = next; else { a.currentTime = 0; a.play(); pace(); }
-      lap.current(live.current.share);
-    };
     run.current = a;
-    pace();
+    live.current.laps = 0;
     const off = onPace(pace);
-    return () => { off(); a.onfinish = null; a.cancel(); };
+    return () => { off(); clearTimeout(live.current.timer); a.cancel(); };
   }, []);
   useEffect(() => {
     const a = run.current;
     const old = a.effect.getTiming().duration;
     if (old === ms) return;
-    const done = (a.currentTime || 0) / old; // seviye atlayınca gemi olduğu yerden yeni hızıyla sürer
+    const done = ((a.currentTime || 0) / old) % 1; // seviye atlayınca gemi olduğu yerden yeni hızıyla sürer
     a.effect.updateTiming({ duration: ms });
     a.currentTime = done * ms;
+    live.current.laps = 0;
     pace();
+    wait();
   }, [ms]);
   useEffect(() => {
     const a = run.current;
-    a.playbackRate = isFast ? 2 : 1;
+    if (a.playbackRate !== live.current.rate) a.playbackRate = live.current.rate;
     if (isPaused) a.pause(); else a.play();
     pace();
+    wait();
   }, [isFast, isPaused]);
 
   return <div ref={box} style={style}>{children}</div>;
