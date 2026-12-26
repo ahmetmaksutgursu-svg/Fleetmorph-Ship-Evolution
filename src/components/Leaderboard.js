@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Ico from './Ico';
 import { GoogleButton } from './AuthScreen';
 import { toast } from './Toast';
 import { TITLE_COLOR, titleBy } from '../constants/titles';
+import { starInk } from '../constants/rebirth';
+import { REBIRTH_CSS, StarName } from './Rebirth';
 import { PRIVACY } from '../constants/privacy';
 import { heldCredential } from '../utils/api';
-import { deleteRanking, joinRanking } from '../utils/ranking';
+import { deleteRanking, fetchLegends, joinRanking } from '../utils/ranking';
 
-const CSS = `
+const CSS = `${REBIRTH_CSS}
 .lb-me { padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #1c5a86, #17396b 60%, #1a2f63); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(127,227,255,.25); text-align: center }
 .lb-me p { margin: 4px 0 0; font-size: 13px; color: #c3d4ec } .lb-me b { color: #fff } .lb-me .pn-gold { margin-top: 12px }
 .lb-stat { display: flex; align-items: center; gap: 14px; text-align: left } .lb-rank { flex: none; min-width: 74px; font-size: 38px; line-height: 1; font-weight: 800; color: #ffd75e; text-align: center; letter-spacing: -1px }
@@ -23,17 +25,58 @@ const CSS = `
 .lb-bos .lb-coin { background: none !important; border: 2px dashed rgba(169,189,219,.5); color: #a9bddb; box-shadow: none } .lb-bos .lb-name { font-weight: 500; color: #a9bddb } .lb-ben .lb-name { color: #7fe3ff }
 .lb-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px } .lb-row:nth-child(odd) { background: rgba(255,255,255,.045) } .lb-row.lb-ben { background: rgba(0,200,240,.16); box-shadow: inset 0 0 0 1px rgba(127,227,255,.5) }
 .lb-no { width: 28px; font-weight: 700; color: #a9bddb; font-variant-numeric: tabular-nums } .lb-row .lb-ad { flex: 1 } .lb-ad { min-width: 0 } .lb-unvan { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; line-height: 1.3; font-weight: 700 } .lb-seat .lb-unvan { white-space: normal }
+.lb-yildizli { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px } .lb-yildizli .lb-name { display: flex; align-items: center; gap: 4px; max-width: 100%; font-size: 14.5px; font-weight: 800 } .lb-name .sr-ad { min-width: 0; overflow: hidden; text-overflow: ellipsis } .lb-say { flex: none; font-size: 12px; font-weight: 800; color: #ffd75e }
+.lb-nisan { max-width: 100%; padding: 2px 8px; border-radius: 7px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px currentColor; font-size: 11px; line-height: 1.35; font-weight: 800 } .lb-seat .lb-yildizli { justify-content: center } .lb-seat .lb-yildizli .lb-name { flex-wrap: wrap; justify-content: center; row-gap: 1px } .lb-seat .lb-name .sr-ad { flex: 0 0 100% } .lb-seat .lb-nisan { padding: 2px 6px; font-size: 10.5px }
+.lb-sek { display: flex; gap: 6px; margin-bottom: 14px; padding: 4px; border-radius: 14px; background: rgba(4,14,34,.5) } .pn .lb-sek button { flex: 1; min-height: 40px; border-radius: 11px; background: none; font-size: 14px; font-weight: 700; color: #a9bddb } .pn .lb-sek button[aria-selected=true] { background: linear-gradient(#2a5590, #1b3f74); color: #fff }
+.lb-duvar { padding: 16px 14px; border-radius: 18px; background: linear-gradient(160deg, #3a2c12, #1d1a30 55%, #14234a); box-shadow: inset 0 0 0 1.5px rgba(232,189,92,.7); text-align: center } .lb-duvar > :first-child { margin: 0 auto } .lb-duvar h3 { margin: 4px 0 3px; font-size: 18px; font-weight: 800; color: #ffe7a6 } .lb-duvar > p { margin: 0 auto; max-width: 34ch; font-size: 13px; line-height: 1.45; color: #d8cfc0 }
+.lb-duvar ol { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 7px } .lb-duvar li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,231,166,.09); text-align: left } .lb-duvar li > b { flex: none; width: 24px; font-size: 15px; font-weight: 800; color: #e8bd5c; font-variant-numeric: tabular-nums } .lb-duvar li > div:nth-child(2) { flex: 1; min-width: 0 }
+.lb-duvar li small { display: block; margin-top: 1px; font-size: 12px; color: #cbbf9f } .lb-duvar li.ilk { box-shadow: inset 0 0 0 1.5px #e8bd5c } .lb-durum { margin-top: 12px !important; font-weight: 600; color: #ffd98a !important }
 .lb-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 14px; font-size: 12px; color: #a9bddb } .lb-foot p { width: 100%; margin: 0; text-align: center }
 .lb-gizli h4 { margin: 0 0 3px; font-size: 14px; color: #ffd75e } .lb-gizli p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #d5e1f2 }
 `;
 const Name = ({ row }) => {
-  const t = titleBy(row.unvan);
-  return <div className="lb-ad"><div className="lb-name">{row.name}{row.me ? ' (Sen)' : ''}</div>{t && <div className="lb-unvan" style={{ color: TITLE_COLOR[t.tier] }}>{t.name}</div>}</div>;
+  const t = titleBy(row.unvan), ink = starInk(row.yildiz), me = row.me ? ' (Sen)' : '';
+  if (!ink) return <div className="lb-ad"><div className="lb-name">{row.name}{me}</div>{t && <div className="lb-unvan" style={{ color: TITLE_COLOR[t.tier] }}>{t.name}</div>}</div>;
+  // Yeniden doğan kaptan: renkli isim, yıldız ve yer varsa isminin yanında unvanı
+  return (
+    <div className="lb-ad lb-yildizli">
+      <div className="lb-name"><StarName stars={row.yildiz}>{row.name}{me}</StarName><Ico n="yildiz" s={16} /><span className="lb-say" aria-label={`${row.yildiz} yıldız`}>{row.yildiz}</span></div>
+      {t && <div className="lb-nisan" style={{ color: t.tier === 'yildiz' ? ink[0] : TITLE_COLOR[t.tier] }}>{t.name}</div>}
+    </div>
+  );
 };
 const Score = ({ row, format }) => <div className="lb-score"><Ico n="altin" s={16} />{format(row.score)}</div>;
 
-export default function Leaderboard({ ranking, account, format, onLogin, onRename, onTitles }) {
-  const { status, joined, list, rank, rival, lag, message } = ranking;
+const day = (at) => new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+// isLegend: bu kaptan görevlerin tamamını bitirdi, legend: sunucu adını duvara yazdı, joined: sıralamada
+function LegendWall({ isLegend, legend, joined, percent }) {
+  const [list, setList] = useState(null); // null: yükleniyor, false: ulaşılamadı
+  useEffect(() => {
+    let isLive = true;
+    fetchLegends().then((l) => { if (isLive) setList(l); }).catch(() => { if (isLive) setList(false); });
+    return () => { isLive = false; };
+  }, [legend]);
+  return (
+    <div className="lb-duvar">
+      <Ico n="kupa" s={52} />
+      <h3>Efsaneler Duvarı</h3>
+      <p>Görevlerin %100'ünü bitiren kaptanlar, bitirdikleri günle birlikte.</p>
+      {list === null && <p className="lb-durum">Yükleniyor…</p>}
+      {list === false && <p className="lb-durum">Duvara ulaşılamadı. Biraz sonra tekrar aç.</p>}
+      {list && !list.length && <p className="lb-durum">Duvar henüz boş. İlk bitiren kaptanın adı en üste yazılacak.</p>}
+      {list && list.length > 0 && (
+        <ol>{list.map((r, i) => (
+          <li key={r.name} className={i ? undefined : 'ilk'}><b>{i + 1}</b><div><div className="lb-name"><StarName stars={r.yildiz || 0}>{r.name}</StarName></div><small>{i ? '' : 'İlk efsane, '}{day(r.at)}</small></div><Ico n="kupa" s={26} /></li>
+        ))}</ol>
+      )}
+      {!isLegend ? <p className="lb-durum">Sen %{percent.toLocaleString('tr-TR')} bitirdin.</p> : !joined ? <p className="lb-durum">Sen de bitirdin! Sıralamaya katılınca adın buraya yazılır.</p> : !legend && <p className="lb-durum">Bitirdiğin doğrulanıyor. Oynamaya devam et, adın buraya yazılacak.</p>}
+    </div>
+  );
+}
+
+// tab: 'sira' ya da 'duvar'
+export default function Leaderboard({ ranking, account, format, isLegend, percent, tab, onTab, onLogin, onRename, onTitles }) {
+  const { status, joined, list, rank, rival, lag, isStarLate, message } = ranking;
   const [needsGoogle, setNeedsGoogle] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -64,11 +107,19 @@ export default function Leaderboard({ ranking, account, format, onLogin, onRenam
     );
   }
 
+  const tabs = (
+    <div className="lb-sek" role="tablist">
+      {[['sira', 'Sıralama'], ['duvar', 'Efsaneler Duvarı']].map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)}>{n}</button>)}
+    </div>
+  );
+  if (tab === 'duvar') return <><style>{CSS}</style>{tabs}<LegendWall isLegend={isLegend} legend={ranking.legend} joined={joined} percent={percent} /></>;
+
   const mine = list.find((r) => r.me);
   const hasList = status !== 'off' && !isLoading;
   return (
     <>
       <style>{CSS}</style>
+      {tabs}
       <div className="lb-me">
         {status === 'off' ? <p>Sıralama sunucusu henüz bağlanmadı.</p>
           : status === 'name' ? (
@@ -82,10 +133,11 @@ export default function Leaderboard({ ranking, account, format, onLogin, onRenam
                 <div className="lb-rank"><small>Sıran</small>#{rank}</div>
                 <div>
                   <strong>{rank === 1 ? 'Zirvedesin kaptan!' : rival ? `Önünde ${rival.name} var` : 'İlk 50 için kazanmaya devam et'}</strong>
-                  {rival && <p>Geçmek için <b>{format(Math.max(1, rival.gap))}</b> altın daha kazan.</p>}
-                  {rival && mine && <div className="lb-bar"><i style={{ width: `${Math.max(3, Math.min(100, (mine.score / (mine.score + rival.gap)) * 100))}%` }} /></div>}
-                  {rank === 1 && <p>{list.length > 1 ? `Arkandaki ${list[1].name} ile aranda ${format(mine ? mine.score - list[1].score : 0)} altın var.` : 'Kazandıkça puanın artar.'}</p>}
+                  {rival && (rival.stars > 0 ? <p>{rival.stars} yıldız önünde. Yıldız, filon tamamen Seviye 200 olup yeniden doğunca gelir.</p> : <p>Geçmek için <b>{format(Math.max(1, rival.gap))}</b> altın daha kazan.</p>)}
+                  {rival && !rival.stars && mine && <div className="lb-bar"><i style={{ width: `${Math.max(3, Math.min(100, (mine.score / (mine.score + rival.gap)) * 100))}%` }} /></div>}
+                  {rank === 1 && <p>{list.length > 1 && (list[1].yildiz || 0) === ((mine && mine.yildiz) || 0) ? `Arkandaki ${list[1].name} ile aranda ${format(mine ? mine.score - list[1].score : 0)} altın var.` : 'Kazandıkça puanın artar.'}</p>}
                   {lag > 0 && <p style={{ color: '#ffd98a' }}>{format(lag)} puanın doğrulanıyor. Sen oynadıkça eklenir.</p>}
+                  {isStarLate && <p style={{ color: '#ffd98a' }}>Yeni yıldızın doğrulanıyor, birazdan görünür.</p>}
                 </div>
               </div>
             ) : (
@@ -93,7 +145,7 @@ export default function Leaderboard({ ranking, account, format, onLogin, onRenam
                 <b style={{ fontSize: 16 }}>{rank ? `Bu puanla sıran #${rank} olurdu` : 'Henüz ilk 50 dışındasın'}</b>
                 {account ? (
                   <>
-                    <p>Katılırsan kaptan adın, puanın ve seçersen unvanın yurt dışındaki sunucuda saklanır ve herkese görünür. İstediğin an çıkıp silebilirsin.</p>
+                    <p>Katılırsan kaptan adın, puanın, varsa yıldızın, görevlerin tamamını bitirdiğin gün ve seçersen unvanın yurt dışındaki sunucuda saklanır ve herkese görünür. İstediğin an çıkıp silebilirsin.</p>
                     {needsGoogle ? <GoogleButton onSuccess={handleJoin} /> : <button className="pn-gold" onClick={accept}>Kabul et ve katıl</button>}
                   </>
                 ) : <><p>Sıralamaya girmek için Google ile giriş yap.</p><button className="pn-gold" onClick={onLogin}>Giriş yap</button></>}

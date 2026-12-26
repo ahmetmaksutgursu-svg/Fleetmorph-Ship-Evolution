@@ -18,9 +18,12 @@ export const SKINS = [
   { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, note: 'Mor tarlalar', perks: {} },
   { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, note: 'Altın kumullar', perks: {} },
   { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, note: 'Gri ve huzurlu', perks: {} },
+  // Satılmaz, sandıktan çıkmaz: görevlerin tamamını bitirene verilir (Finale.js)
+  { key: 'zafer', name: 'Zafer Denizi', tier: 'final', cost: 0, note: 'Altın yapraklar, mermer kıyılar', perks: {} },
   { key: 'mercan', name: 'Mercan Adası', tier: null, cost: 0, note: 'Yola çıktığın deniz', perks: {} },
 ];
-export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan' };
+export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', final: 'Özel' };
+export const isLocked = (skin, owned) => skin.tier === 'final' && !owned.includes(skin.key);
 export const skinOf = (key) => SKINS.find((s) => s.key === key) || SKINS[SKINS.length - 1];
 
 export const countFeatured = (owned) => SKINS.filter((s) => s.cost > 10 && owned.includes(s.key)).length; // avantajlı temaların sayısı
@@ -65,6 +68,7 @@ export const veteranGems = (level) => (level < 50 ? 0 : 20 + 2 * Math.min(30, le
 // top: üst çubuk, bottom: alt çubuk, card: alt çubuktaki karolar, base: resim inene kadarki zemin, line/wave: su çizgileri, fish: balıklar görünsün mü
 const SEA = { line: 'rgba(150,230,255,.5)', wave: 'rgba(200,250,255,.45)', fish: true };
 export const LOOKS = {
+  zafer: { card: { colors: ['#1E4A8A', '#102B5A'], edge: '#FFD87A', back: 'rgba(13,34,76,.92)', line: 'rgba(255,216,122,.42)' }, path: 'rgba(255,224,150,.88)', glow: '#D9A23A', arrow: '#FFE9B4', slot: ['rgba(10,28,66,.20)', 'rgba(255,236,190,.38)', 'rgba(255,236,190,.54)'], btn: ['#2F6BB4', '#1C4886', '#0F2C5A'], edge: ['#FFD87A', '#08193A'], top: ['rgba(10,28,64,.95)', 'rgba(16,42,88,.72)'], bottom: ['rgba(7,20,50,0)', 'rgba(7,20,50,.95)', '#071432'], base: '#17427a', line: 'rgba(255,240,206,.5)', wave: 'rgba(230,244,255,.5)', fish: true },
   mercan: { card: { colors: ['#0F2547', '#0A192F'], edge: '#00E5FF', back: 'rgba(10,25,55,.9)', line: 'rgba(0,229,255,.3)' }, path: 'rgba(0,255,200,.7)', glow: '#00FFC8', arrow: '#00E5FF', slot: ['rgba(0,229,255,.05)', 'rgba(0,229,255,.2)', 'rgba(0,229,255,.3)'], btn: ['#2C6CB0', '#143F78', '#0C2650'], edge: ['#6FB4E8', '#071A38'], top: ['rgba(10,25,47,.95)', 'rgba(10,25,47,.7)'], bottom: ['rgba(4,15,35,0)', 'rgba(4,15,35,.95)', '#040F23'], base: '#0b78c4', ...SEA },
   gunbatimi: { card: { colors: ['#5E2458', '#37123C'], edge: '#FFC08A', back: 'rgba(66,22,68,.92)', line: 'rgba(255,192,138,.4)' }, path: 'rgba(255,238,190,.9)', glow: '#FF9A4D', arrow: '#FFF0B8', slot: ['rgba(60,16,66,.20)', 'rgba(255,226,170,.42)', 'rgba(255,236,196,.6)'], btn: ['#C2527A', '#7E2F6B', '#481A4E'], edge: ['#FFC08A', '#2A0C33'], top: ['rgba(58,18,62,.95)', 'rgba(84,28,76,.72)'], bottom: ['rgba(44,12,50,0)', 'rgba(44,12,50,.94)', '#2A0B33'], base: '#a04a80', line: 'rgba(255,236,190,.6)', wave: 'rgba(255,226,180,.55)', fish: true },
   mehtap: { card: { colors: ['#142A66', '#0A1743'], edge: '#8FC4FF', back: 'rgba(12,26,74,.92)', line: 'rgba(143,196,255,.35)' }, path: 'rgba(140,240,255,.75)', glow: '#36D6F0', arrow: '#A8F4FF', slot: ['rgba(120,190,255,.07)', 'rgba(140,210,255,.28)', 'rgba(160,220,255,.4)'], btn: ['#2B4C9C', '#172C6C', '#0A1743'], edge: ['#7FB2FF', '#050C28'], top: ['rgba(7,14,44,.96)', 'rgba(9,20,60,.72)'], bottom: ['rgba(4,9,32,0)', 'rgba(4,9,32,.95)', '#040920'], base: '#0e2a66', line: 'rgba(120,235,255,.55)', wave: 'rgba(150,240,255,.5)', fish: true },

@@ -32,7 +32,7 @@ export function useStatus(id) {
   return status;
 }
 
-export const listPlayers = (account, search) => call('GET', `/yonetim?ara=${encodeURIComponent(search)}`, { token: tokenOf(account) });
+export const listPlayers = (account, search, order) => call('GET', `/yonetim?ara=${encodeURIComponent(search)}${order ? `&sirala=${order}` : ''}`, { token: tokenOf(account) });
 export const adminAction = async (account, body) => {
   const r = await call('POST', '/yonetim', { token: tokenOf(account), body });
   window.dispatchEvent(new Event(STATUS_EVENT)); // yönetici kendine işlem yaptıysa canlı bağlantı olmasa da hemen görsün

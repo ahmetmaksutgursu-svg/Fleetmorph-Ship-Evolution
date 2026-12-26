@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import Ico from './Ico';
-import { SKINS, TIER_NAME, perkList } from '../constants/skins';
+import { SKINS, TIER_NAME, isLocked, perkList } from '../constants/skins';
 
 export const PREVIEW = {
+  zafer: require('../../assets/temalar/kucuk/zafer.webp'),
   atlantis: require('../../assets/temalar/kucuk/atlantis.webp'),
   kutup: require('../../assets/temalar/kucuk/kutup.webp'),
   sakura: require('../../assets/temalar/kucuk/sakura.webp'),
@@ -34,6 +35,7 @@ const CSS = `
 .tm-r::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(4,10,28,.10) 30%, rgba(6,14,34,.88)) }
 .tm-rozet { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.3; font-weight: 800; color: #fff; background: linear-gradient(#9a5cf0, #6a2fc4); box-shadow: 0 2px 6px rgba(0,0,0,.4) }
 .efsanevi .tm-rozet { color: #3b2300; background: linear-gradient(#ffe07a, #f5b01e) }
+.tm-k.final::after { box-shadow: inset 0 0 0 2px rgba(255,216,122,.95) } .final .tm-rozet { color: #3b2300; background: linear-gradient(#fff0bd, #f0b93a) }
 .tm-k.siradan::after { box-shadow: inset 0 0 0 1.5px rgba(127,227,210,.4) }
 .tm-ad { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 10px; text-shadow: 0 1px 4px rgba(0,0,0,.7) }
 .tm-ad h3 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 800; color: #fff } .tm-ad p { margin: 1px 0 0; font-size: 12.5px; color: #dbe7f8 }
@@ -61,6 +63,7 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
   }, [asking]);
 
   const button = (s) => {
+    if (isLocked(s, owned)) return <button className="tm-b" disabled>Kilitli</button>;
     if (s.key === active) return <button className="tm-b acik" disabled>Kullanımda</button>;
     if (!s.cost || owned.includes(s.key)) return <button className="tm-b kullan" onClick={() => onUse(s.key)}>Kullan</button>;
     if (diamonds < s.cost) return <div><button className="tm-b" disabled>{s.cost}<Ico n="elmas" s={18} /></button><p className="tm-eksik">{s.cost - diamonds} elmas eksik</p></div>;
@@ -70,7 +73,7 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
 
   // Avantajlı temalar geniş kart, yalnızca görünüm değiştirenler iki sütun küçük kart
   const card = (s) => {
-    const perks = perkList(s);
+    const perks = s.tier === 'final' ? [['kupa', 'Görevlerin %100 ödülü']] : perkList(s);
     return (
       <article key={s.key} className={`tm-k ${s.tier || 'sade'}`} aria-label={s.name}>
         <div className="tm-r">
@@ -82,7 +85,7 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
           {perks.length > 0 && <ul>{perks.map(([icon, text]) => <li key={text}><Ico n={icon} s={22} />{text}</li>)}</ul>}
           <div>
             {button(s)}
-            {s.key !== active && !owned.includes(s.key) && s.cost > 0 && <button className="tm-bak" aria-label={`${s.name} temasını önizle`} onClick={() => onTry(s.key)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>Önizle</button>}
+            {s.key !== active && !owned.includes(s.key) && (s.cost > 0 || s.tier === 'final') && <button className="tm-bak" aria-label={`${s.name} temasını önizle`} onClick={() => onTry(s.key)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>Önizle</button>}
           </div>
         </div>
       </article>
@@ -98,6 +101,8 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
       {of('efsanevi')}
       <h4 className="tm-bas">Destansı</h4>
       {of('destansi')}
+      <h4 className="tm-bas">Özel<span>Satılmaz, yalnızca kazanılır</span></h4>
+      {of('final')}
       <h4 className="tm-bas">Sıradan<span>Yalnızca görünüm, avantajı yok</span></h4>
       <div className="tm-iki">{of('siradan', null)}</div>
     </div>
@@ -127,11 +132,11 @@ export function ThemeTry({ skin, diamonds, onBuy, onBack }) {
     <div className="to" role="status">
       <style>{TRY_CSS}</style>
       <div className="to-k">
-        <p>{skin.name}<span>Önizleme</span></p>
+        <p>{skin.name}<span>{skin.tier === 'final' ? 'Görevlerin %100 ödülü' : 'Önizleme'}</span></p>
         <button onClick={onBack}>Geri</button>
-        <button className={`to-al${isAsking ? ' onay' : ''}`} disabled={missing > 0} aria-label={`${skin.name} temasını ${skin.cost} elmasa al`} onClick={() => { if (isAsking) onBuy(); else setIsAsking(true); }}>
+        {skin.tier !== 'final' && <button className={`to-al${isAsking ? ' onay' : ''}`} disabled={missing > 0} aria-label={`${skin.name} temasını ${skin.cost} elmasa al`} onClick={() => { if (isAsking) onBuy(); else setIsAsking(true); }}>
           {missing > 0 ? `${missing} elmas eksik` : isAsking ? 'Onayla' : <>{skin.cost}<Ico n="elmas" s={18} /></>}
-        </button>
+        </button>}
         <i className="to-sure" />
       </div>
     </div>

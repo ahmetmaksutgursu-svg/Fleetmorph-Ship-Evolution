@@ -3,7 +3,7 @@ import Ico from './Ico';
 import { toast } from './Toast';
 import { adminAction, listPlayers } from '../utils/admin';
 
-// Yönetici paneli: oyuncu arama, elmas, ad, yasak. Her işlemin yetkisini sunucu denetler.
+// Yönetici paneli: oyuncu arama, elmas, ad, yasak; ikinci sekmede oynama süreleri. Her işlemin yetkisini sunucu denetler.
 const CSS = `
 .ad input { width: 100%; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid rgba(133,190,240,.35); border-radius: 12px; outline: none; background: rgba(4,14,34,.55); color: #fff; font: 16px system-ui, sans-serif }
 .ad input:focus { border-color: #7fe3ff } .ad input::placeholder { color: #8fa6c8 }
@@ -18,6 +18,12 @@ const CSS = `
 .ad .ad-btn { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; background: #1e6fb0; color: #fff; font-size: 14px; font-weight: 700 }
 .ad .ad-btn:hover { filter: brightness(1.12) } .ad .ad-btn:disabled { opacity: .45; cursor: default; filter: none }
 .ad .ad-soft { background: rgba(255,255,255,.1) } .ad .ad-danger { background: #b3322b }
+.ad-sekme { display: flex; gap: 4px; margin-bottom: 12px; padding: 4px; border-radius: 14px; background: rgba(4,14,34,.55) }
+.ad .ad-sekme button { flex: 1; min-height: 42px; border-radius: 11px; background: none; color: #a9bddb; font-size: 14px; font-weight: 700 } .ad .ad-sekme button[aria-selected=true] { background: #1e6fb0; color: #fff }
+.ad-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(127,227,255,.1) }
+.ad-top b { display: block; font-size: 27px; line-height: 1.15; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums } .ad-top span { font-size: 12.5px; line-height: 1.35; color: #b9cfec }
+.ad-sure { margin-top: 8px; padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,.05) } .ad-sure > div { display: flex; align-items: center; gap: 10px } .ad-sure em { flex: none; font-style: normal; font-size: 15px; font-weight: 700; color: #ffd75e; font-variant-numeric: tabular-nums } .ad-sure em.ad-yok { color: #8fa6c8; font-weight: 500; font-size: 13px }
+.ad-cubuk { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: rgba(255,255,255,.09); overflow: hidden } .ad-cubuk i { display: block; height: 100%; border-radius: 2px; background: #ffc832 }
 .ad-end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px } .ad-end .ad-btn { flex: 1 1 150px }
 `;
 
@@ -26,6 +32,19 @@ const ago = (ms) => {
   const m = Math.max(0, Math.floor((Date.now() - ms) / 60000));
   return m < 2 ? 'az önce' : m < 60 ? `${m} dk önce` : m < 1440 ? `${Math.floor(m / 60)} sa önce` : `${Math.floor(m / 1440)} gün önce`;
 };
+
+const hours = (ms) => (ms / 3600e3).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+const spent = (ms) => (ms < 3600e3 ? `${Math.floor(ms / 60e3)} dk` : `${hours(ms)} saat`);
+const TimeRow = ({ p, most }) => (
+  <div className="ad-sure">
+    <div>
+      <div className="ad-who"><b>{p.ad}</b><span>{[p.seviye && `Seviye ${p.seviye}`, ago(p.guncel)].filter(Boolean).join(' · ')}</span></div>
+      {p.yasak ? <span className="ad-tag ad-red">Yasaklı</span> : p.ben && <span className="ad-tag">Sen</span>}
+      {p.sure === null ? <em className="ad-yok">Bilinmiyor</em> : <em>{spent(p.sure)}</em>}
+    </div>
+    {p.sure !== null && <span className="ad-cubuk"><i style={{ width: `${most ? Math.max(1, (p.sure / most) * 100) : 0}%` }} /></span>}
+  </div>
+);
 
 // Geri dönüşü oyuncuyu etkileyen işlemler iki dokunuş ister
 const Danger = ({ label, sure, disabled, onClick }) => {
@@ -78,7 +97,8 @@ const Player = ({ p, isOpen, isBusy, format, onToggle, onAct }) => {
 
 export default function AdminPanel({ account, format }) {
   const [search, setSearch] = useState('');
-  const [data, setData] = useState(null); // { oyuncular, toplam }
+  const [tab, setTab] = useState('oyuncu'); // 'oyuncu' ya da 'sure'
+  const [data, setData] = useState(null); // { oyuncular, toplam, sure: { toplam: ms, oyuncu: süresi bilinen oyuncu sayısı } }
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -87,14 +107,17 @@ export default function AdminPanel({ account, format }) {
   const load = async (text) => {
     const n = ++turn.current;
     try {
-      const d = await listPlayers(account, text.trim());
+      const d = await listPlayers(account, text.trim(), tab === 'sure' ? 'sure' : '');
       if (n === turn.current) { setData(d); setError(''); }
     } catch (e) { if (n === turn.current) setError(e.status ? e.message : 'Sunucuya ulaşılamadı.'); }
   };
   useEffect(() => {
     const timer = setTimeout(() => load(search), data ? 300 : 0);
     return () => { clearTimeout(timer); turn.current++; };
-  }, [search]);
+  }, [search, tab]);
+  const isTime = tab === 'sure';
+  const pick = (key) => { if (key === tab) return; setTab(key); setOpenId(null); };
+  const most = data ? data.oyuncular.reduce((m, p) => Math.max(m, p.sure || 0), 0) : 0;
 
   const act = async (p, body, text) => {
     setIsBusy(true);
@@ -115,11 +138,21 @@ export default function AdminPanel({ account, format }) {
   return (
     <div className="ad">
       <style>{CSS}</style>
+      <div className="ad-sekme" role="tablist">
+        {[['oyuncu', 'Oyuncular'], ['sure', 'Oynama süreleri']].map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => pick(key)}>{label}</button>)}
+      </div>
+      {isTime && data && data.sure && (
+        <div className="ad-top">
+          <Ico n="kumsaati" s={46} />
+          <div><b>{hours(data.sure.toplam)} saat</b><span>Bütün oyuncuların toplamı{data.sure.oyuncu > 0 && `. ${data.sure.oyuncu} oyuncu, kişi başı ortalama ${spent(data.sure.toplam / data.sure.oyuncu)}`}</span></div>
+        </div>
+      )}
       <input type="search" aria-label="Oyuncu ara" placeholder="Kaptan adı ara" maxLength={20} autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="ad-note" style={error ? { color: '#ffb4a8' } : undefined}>
-        {error || (!data ? 'Oyuncular yükleniyor…' : !data.oyuncular.length ? 'Bu ada uyan oyuncu yok.' : `Sunucuda ${data.toplam} oyuncu var. Değişiklik açık oyuna genelde hemen, en geç 1 dakikada; kapalı oyuna girince ulaşır.`)}
+        {error || (!data ? 'Oyuncular yükleniyor…' : !data.oyuncular.length ? 'Bu ada uyan oyuncu yok.' : isTime ? 'Süre yalnızca oyun açıkken sayılır. Cihazlar arası kaydı kapalı olanların ve misafirlerin süresi bilinmez, toplama girmez.' : `Sunucuda ${data.toplam} oyuncu var. Değişiklik açık oyuna genelde hemen, en geç 1 dakikada; kapalı oyuna girince ulaşır.`)}
       </p>
-      {data && data.oyuncular.map((p) => <Player key={p.id} p={p} isOpen={openId === p.id} isBusy={isBusy} format={format} onToggle={() => setOpenId(openId === p.id ? null : p.id)} onAct={act} />)}
+      {data && isTime && data.oyuncular.map((p) => <TimeRow key={p.id} p={p} most={most} />)}
+      {data && !isTime && data.oyuncular.map((p) => <Player key={p.id} p={p} isOpen={openId === p.id} isBusy={isBusy} format={format} onToggle={() => setOpenId(openId === p.id ? null : p.id)} onAct={act} />)}
     </div>
   );
 }

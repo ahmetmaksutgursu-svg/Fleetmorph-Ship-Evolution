@@ -37,3 +37,10 @@ export const QUESTS = [
   { key: 'combo', icon: 'roket', title: (n) => `5x altın ve 2x hızı ${n} kez birlikte çalıştır`, stages: [[1, 3, 50], [5, 4, 300], [15, 7, 1200], [30, 9, 5000], [50, 10, 10000], [80, 13, 18000], [120, 15, 27000], [165, 19, 34000], [220, 24, 42000], [300, 26, 50000], [400, 27, 60000], [500, 30, 70000], [600, 32, 80000], [720, 38, 90000]] },
   { key: 'treasure', icon: 'inci', title: (n) => (n === 1 ? 'Çarktan bir hazine bul' : `Çarktan ${n} farklı hazine bul`), stages: [[1, 17, 2000], [2, 34, 6000], [3, 43, 14000], [4, 68, 30000], [5, 51, 40000], [6, 60, 50000], [8, 77, 60000], [10, 94, 70000], [13, 170, 100000]] },
 ];
+
+// Oyunun yüzde kaçı bitti: alınan görev aşaması / bütün aşamalar. Aşağı yuvarlanır, 100 yalnızca hepsi alınınca yazar.
+export const questShare = (claimed) => {
+  const total = QUESTS.reduce((n, q) => n + q.stages.length, 0);
+  const done = QUESTS.reduce((n, q) => n + Math.max(0, Math.min(q.stages.length, claimed[q.key] || 0)), 0);
+  return { done, total, percent: Math.floor((done / total) * 1000) / 10 };
+};

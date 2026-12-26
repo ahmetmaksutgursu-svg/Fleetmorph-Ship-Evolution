@@ -407,9 +407,10 @@ KORSAN = dict(
     sonbahar=dict(yelken='#8a3a24', on='#ab5230', kenar='#33100a', govde='#8a5a2c', tahtaE='#2a1408', direk='#9a6a38', flama='#e8b84a', serit='#ffd98a', top='#2c150a'),
     lavanta=dict(yelken='#6c5a9e', on='#8a78bc', kenar='#231a40', govde='#9a7458', tahtaE='#2e1c1c', direk='#b08c70', flama='#f0e4ff', serit='#e2d4fa', top='#33233a'),
     vaha=dict(yelken='#c79a52', on='#e4bd74', kenar='#4a2f10', govde='#a8682e', tahtaE='#381c08', direk='#8a5a2a', flama='#2fa39c', serit='#fff0c0', top='#3a2008'),
-    yagmur=dict(yelken='#4c6476', on='#637e90', kenar='#16232e', govde='#6e5a48', tahtaE='#1e1610', direk='#7d6a56', flama='#ffc070', serit='#c4d6de', top='#1e2228'))
+    yagmur=dict(yelken='#4c6476', on='#637e90', kenar='#16232e', govde='#6e5a48', tahtaE='#1e1610', direk='#7d6a56', flama='#ffc070', serit='#c4d6de', top='#1e2228'),
+    zafer=dict(yelken='#e9e4f0', on='#ffffff', kenar='#4a3a1c', govde='#2c5c9c', tahtaE='#0e2140', direk='#c9a04a', flama='#ffcf5a', serit='#ffdf90', top='#8a6420'))
 # Melih Tuğra'nın kalyonu her temada kızıl yelkenlidir; gövde temaya uyar
-MELIH = {k: dict(v, yelken='#8f1420', on='#b01c28', kenar='#2c0408', flama='#1a1c24', govde={'mercan': '#3b3540', 'gunbatimi': '#5a2a4a', 'mehtap': '#1f3560', 'buzul': '#3f7598', 'volkan': '#2a2022', 'galaksi': '#2f2950', 'atlantis': '#1f4a4e', 'kutup': '#1c3a5a', 'sakura': '#5e2c3c', 'hayalet': '#26302f', 'sonbahar': '#4a2616', 'lavanta': '#3c3058', 'vaha': '#5a3a1c', 'yagmur': '#2c3a46'}[k], direk='#c9952e', serit=G, top=v['top'] if k in ('mehtap', 'galaksi') else '#ff7a1e', tahtaE='#0d0a10') for k, v in KORSAN.items()}
+MELIH = {k: dict(v, yelken='#8f1420', on='#b01c28', kenar='#2c0408', flama='#1a1c24', govde={'mercan': '#3b3540', 'gunbatimi': '#5a2a4a', 'mehtap': '#1f3560', 'buzul': '#3f7598', 'volkan': '#2a2022', 'galaksi': '#2f2950', 'atlantis': '#1f4a4e', 'kutup': '#1c3a5a', 'sakura': '#5e2c3c', 'hayalet': '#26302f', 'sonbahar': '#4a2616', 'lavanta': '#3c3058', 'vaha': '#5a3a1c', 'yagmur': '#2c3a46', 'zafer': '#23406e'}[k], direk='#c9952e', serit=G, top=v['top'] if k in ('mehtap', 'galaksi') else '#ff7a1e', tahtaE='#0d0a10') for k, v in KORSAN.items()}
 
 
 def korsan(s, tema='mercan', usta=False):

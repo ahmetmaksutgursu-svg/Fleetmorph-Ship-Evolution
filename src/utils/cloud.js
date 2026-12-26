@@ -27,7 +27,9 @@ export const forgetCloud = (id) => { try { window.localStorage.removeItem(KEY + 
 
 const played = (d) => (d && d.clock && d.clock.played) || 0;
 // a kaydı b'nin her bakımdan ilerisinde mi
-const isAhead = (a, b) => played(a) >= played(b) && (a.topLevel || 1) >= (b.topLevel || 1) && (a.totalEarnedCoins || 0) >= (b.totalEarnedCoins || 0);
+// Yeniden doğan filo küçülür: yıldızı çok olan kayıt seviyesine bakılmadan ileridedir
+const stars = (d) => d.yildiz || 0;
+const isAhead = (a, b) => played(a) >= played(b) && (stars(a) > stars(b) || (stars(a) === stars(b) && (a.topLevel || 1) >= (b.topLevel || 1))) && (a.totalEarnedCoins || 0) >= (b.totalEarnedCoins || 0);
 const newVersion = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 const forServer = (d) => { const o = { v: 1, ...d }; LOCAL_ONLY.forEach((k) => delete o[k]); return o; };
 export const adopt = (id, surum, veri) => {

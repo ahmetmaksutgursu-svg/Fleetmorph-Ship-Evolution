@@ -53,12 +53,15 @@ export const deleteRanking = async (id) => {
   }
 };
 
+// Efsaneler Duvarı: görevlerin tamamını bitirenler, ilk bitiren başta: [{ name, at, yildiz }]
+export const fetchLegends = async () => (await call('GET', '/efsaneler')).list;
+
 // account: Google hesabının kayıt anahtarı; misafirde null
-export function useRanking({ active, account, name, title, score, open }) {
-  const [data, setData] = useState({ status: RANK_URL ? 'loading' : 'off', joined: false, top: [], rank: null, best: 0, lag: 0, message: '' });
+export function useRanking({ active, account, name, title, stars, isLegend, score, open }) {
+  const [data, setData] = useState({ status: RANK_URL ? 'loading' : 'off', joined: false, top: [], rank: null, best: 0, stars: 0, legend: 0, lag: 0, message: '' }); // stars: sunucunun kabul ettiği yıldız
   const [joins, setJoins] = useState(0);
   const latest = useRef(null);
-  latest.current = { account, name, title, score };
+  latest.current = { account, name, title, stars, isLegend, score };
 
   useEffect(() => {
     const f = () => setJoins((n) => n + 1);
@@ -75,10 +78,10 @@ export function useRanking({ active, account, name, title, score, open }) {
       const token = readToken(p.account);
       try {
         const r = token
-          ? await call('POST', '/puan', { token, body: { name: p.name, unvan: p.title || null, score: p.score, yeni: !!(readRecord(p.account) || {}).yeni } })
+          ? await call('POST', '/puan', { token, body: { name: p.name, unvan: p.title || null, yildiz: p.stars, tamam: p.isLegend, score: p.score, yeni: !!(readRecord(p.account) || {}).yeni } })
           : await call('GET', '/sira');
         if (token && readToken(p.account) === token) writeRecord(p.account, { t: token });
-        if (alive) setData({ status: 'ok', joined: !!token, top: r.top, rank: r.rank || null, best: r.best || 0, lag: token ? Math.max(0, p.score - r.best) : 0, message: '' });
+        if (alive) setData({ status: 'ok', joined: !!token, top: r.top, rank: r.rank || null, best: r.best || 0, stars: r.yildiz || 0, legend: r.efsane || 0, lag: token ? Math.max(0, p.score - r.best) : 0, message: '' });
       } catch (e) {
         if (e.status === 410 && token) { writeRecord(p.account, null); if (alive) sync(); return; } // başka cihazda sıralamadan çıkılmış
         if (e.status === 401 && token) { writeRecord(p.account, { t: null }); if (alive) sync(); return; }
@@ -88,24 +91,26 @@ export function useRanking({ active, account, name, title, score, open }) {
     sync();
     const timer = setInterval(sync, open ? OPEN_EVERY : readToken(account) ? IDLE_EVERY : GUEST_EVERY);
     return () => { alive = false; clearInterval(timer); };
-  }, [active, account, name, title, open, joins]);
+  }, [active, account, name, title, stars, isLegend, open, joins]);
 
   // İki yenileme arasında oyuncunun kendi satırı anlık puanıyla yer değiştirir
   return useMemo(() => {
     const others = data.top.filter((r) => !r.me);
     const mine = Math.max(score - data.lag, data.best); // lag: sunucunun henüz doğrulamadığı puan
-    const above = others.filter((r) => r.score > mine).length;
+    const above = others.filter((r) => (r.yildiz || 0) > data.stars || ((r.yildiz || 0) === data.stars && r.score > mine)).length; // önce yıldız, sonra puan
     const isComplete = data.top.length < TOP;
-    const list = data.joined ? [...others.slice(0, above), { me: true, name, unvan: title, score: mine }, ...others.slice(above)] : others;
+    const list = data.joined ? [...others.slice(0, above), { me: true, name, unvan: title, yildiz: data.stars, score: mine }, ...others.slice(above)] : others;
     const inList = isComplete || above < others.length;
     return {
       status: data.status,
       joined: data.joined,
+      legend: data.legend, // sunucunun Efsaneler Duvarı'na yazdığı an
       message: data.message,
       lag: data.lag,
+      isStarLate: data.joined && data.status === 'ok' && stars > data.stars,
       list: inList || !data.joined ? list.slice(0, TOP) : others,
       rank: data.status === 'off' || data.status === 'loading' ? null : inList ? above + 1 : data.rank,
-      rival: above > 0 && inList ? { name: others[above - 1].name, gap: others[above - 1].score - mine } : null,
+      rival: above > 0 && inList ? { name: others[above - 1].name, gap: others[above - 1].score - mine, stars: (others[above - 1].yildiz || 0) - data.stars } : null,
     };
-  }, [data, score, name, title]);
+  }, [data, score, name, title, stars]);
 }

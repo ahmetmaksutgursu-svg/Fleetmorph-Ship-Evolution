@@ -27,7 +27,7 @@ const Shell = ({ title, late, children }) => createPortal(
 
 const Choice = ({ title, data, format, onClick, isBest }) => (
   <button className="cp-card" onClick={onClick} style={isBest ? { borderColor: '#FFC832' } : undefined}>
-    <b>{title}{isBest && <span style={{ float: 'right', fontSize: 12, color: '#4be08e' }}>Daha ileride</span>}</b>En iyi gemi: Seviye {data.topLevel || 1}<br />Toplam kazanç: {format(data.totalEarnedCoins || 0)} altın<br />Elmas: {data.diamonds}
+    <b>{title}{isBest && <span style={{ float: 'right', fontSize: 12, color: '#4be08e' }}>Daha ileride</span>}</b>En iyi gemi: Seviye {data.topLevel || 1}{data.yildiz ? `, ${data.yildiz} yıldız` : ''}<br />Toplam kazanç: {format(data.totalEarnedCoins || 0)} altın<br />Elmas: {data.diamonds}
   </button>
 );
 

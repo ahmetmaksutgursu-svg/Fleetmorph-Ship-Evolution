@@ -22,7 +22,7 @@ fs.writeFileSync('C:/GemiOyunu/public/gizlilik.html', `<!DOCTYPE html>
   <body>
     <main>
       <h1>Ship Merge: Gizlilik ve Aydınlatma Metni</h1>
-      <p>Son güncelleme: 25 Aralık 2026</p>
+      <p>Son güncelleme: 27 Aralık 2026</p>
 ${list.map(([h, t]) => `      <h2>${esc(h)}</h2>\n      <p>${esc(t).replaceAll('ahmetmaksutgursu.com', '<a href="https://ahmetmaksutgursu.com">ahmetmaksutgursu.com</a>')}</p>`).join('\n')}
       <p style="margin-top: 32px"><a href="/">Oyuna dön</a></p>
     </main>

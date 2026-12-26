@@ -11,11 +11,12 @@ const { harborList, harborPerks, harborTotal } = await load(read('harbor'));
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const BIG = 50, HUGE = 100;
 
-// port: elması yettikçe limanın en ucuz binasını yükseltir
-export const run = (seed = 1, hours = 150, port = false) => {
+// port: elması yettikçe limanın en ucuz binasını yükseltir. tam: 200'de durmaz, on geminin hepsi 200 olana dek sürer. kat: altın çarpanı (yeniden doğuş yıldızları)
+export const run = (seed = 1, hours = 150, port = false, tam = false, kat = 1) => {
   let liman = {}, etki = harborPerks(liman);
   const rnd = rng(seed), counts = {}, taken = {}, has = new Set(), skins = new Set(), doneAt = {}, rows = {};
   const p = { maxLevel: 1, merges: 0, bought: 0, earned: 50, chests: 0, fleet: 0, track: 0, playerLevel: 1, spins: 0, boosts: 0, deals: 0, played: 0, dailies: 1, spent: 0, exchange: 0, combo: 0, treasure: 0, income: 0, floor: 0, bigBuy: 0, bigMerge: 0, hugeMerge: 0, hugeBuy: 0, lapGems: 0, raids: 0, liman: 0, kalan: 0 };
+  let ilk200 = 0;
   let ships = [1], coins = 50, gems = 3, xp = 0, speed = 0, inc = 0, questGems = 0, turn = 0, t = 0, laps = 0, chest = 0;
   const gainXp = (n) => { xp += n; while (xp >= Math.floor(200 * 1.5 ** (p.playerLevel - 1))) xp -= Math.floor(200 * 1.5 ** (p.playerLevel++ - 1)); };
   const add = (l) => {
@@ -35,10 +36,11 @@ export const run = (seed = 1, hours = 150, port = false) => {
   const uzun = () => 1 + etki.boost / 100;
   const shipCost = (l) => E.getShipCost(l, counts[l] || 0) * (1 - etki.market / 100);
   const earn = (n) => { coins += n; p.earned += n; };
-  for (; t < hours * 3600 && p.maxLevel < E.MAX_LEVEL; t++) {
+  for (; t < hours * 3600 && (p.maxLevel < E.MAX_LEVEL || (tam && !(ships.length === 10 && ships[9] === E.MAX_LEVEL))); t++) {
     const base = ships.reduce((s, l) => s + E.coinPerSecond(l), 0);
     p.income = Math.max(p.income, base);
-    earn(base * (speed > 0 ? 2 : 1) * (inc > 0 ? 5 : 1)); speed--; inc--;
+    if (p.maxLevel === E.MAX_LEVEL && !ilk200) ilk200 = t;
+    earn(base * kat * (speed > 0 ? 2 : 1) * (inc > 0 ? 5 : 1)); speed--; inc--;
     p.played = t / 60;
     const per = E.lapGems(p.maxLevel, has.has('boynuz') ? 1 : 0); // elmas turu
     if (per && (laps += (speed > 0 ? 2 : 1) * 1000 / E.getLapMs(p.maxLevel, p.maxLevel)) >= E.GEM_LAPS) { laps -= E.GEM_LAPS; gems += per; p.lapGems += per; }
@@ -64,15 +66,22 @@ export const run = (seed = 1, hours = 150, port = false) => {
     for (let k = 0; k < 5; k++) { // sandıklara bir yer bırakılır, geride takılan gemi temizlenir
       const low = ships[ships.length - 1]; if (ships.length >= 9 && low < p.maxLevel - 10) { const c = shipCost(low); if (c < coins / 20) { coins -= c; counts[low] = (counts[low] || 0) + 1; p.bought++; add(low); continue; } }
       let best = null;
-      for (let l = Math.max(1, Math.min(p.maxLevel - 14, ships[ships.length - 1])); l <= Math.max(1, p.maxLevel - 3); l++) { if (ships.length >= (rnd() < 0.02 ? 10 : 9) && !ships.includes(l)) continue; const c = shipCost(l); if (!best || c / 2 ** l < best.c / 2 ** best.l) best = { l, c }; }
+      for (let l = Math.max(1, Math.min(p.maxLevel - 14, ships[ships.length - 1])); l <= (p.maxLevel === E.MAX_LEVEL ? E.MAX_LEVEL - 1 : Math.max(1, p.maxLevel - 3)); l++) { if (ships.length >= (rnd() < 0.02 || p.maxLevel === E.MAX_LEVEL ? 10 : 9) && !ships.includes(l)) continue; const c = shipCost(l); if (!best || c / 2 ** l < best.c / 2 ** best.l) best = { l, c }; }
       if (!best || best.c > coins) break;
       coins -= best.c; counts[best.l] = (counts[best.l] || 0) + 1; p.bought++; if (best.l >= BIG) p.bigBuy++; if (best.l >= HUGE) p.hugeBuy++; gainXp(best.l * 5); add(best.l);
     }
     if (!rows[p.maxLevel]) rows[p.maxLevel] = { ...p, questGems, t };
   }
-  return { rows, doneAt, taken, p, questGems, t };
+  return { rows, doneAt, taken, p, questGems, t, ilk200, ships };
 };
 
+if (process.argv[3] === 'dogus') { // node tools/gorev.mjs 1 dogus: ilk 200'e ve on adet 200'e kaç saatte varılır, yıldızlar ne kadar hızlandırır
+  for (const [ad, kat] of [['yıldızsız', 1], ['1 yıldız', 1.5], ['2 yıldız', 2], ['3 yıldız', 2.5], ['5 yıldız', 3.5]]) {
+    const x = run(Number(process.argv[2]) || 1, 150, true, true, kat);
+    console.log(ad.padEnd(10), `ilk 200: ${(x.ilk200 / 3600).toFixed(1)} saat, filo 200: ${(x.t / 3600).toFixed(1)} saat, toplam altın ${x.p.earned.toExponential(2)}, alınan aşama ${Object.values(x.taken).reduce((a, b) => a + b, 0)}/${QUESTS.reduce((a, q) => a + q.stages.length, 0)}, son filo ${x.ships.join(' ')}`);
+  }
+  process.exit();
+}
 const r = run(Number(process.argv[2]) || 1, 150, process.argv[3] === 'liman');
 const LV = [10, 20, 30, 40, 48, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200].filter((l) => r.rows[l]);
 const s = (n) => (n >= 1e6 ? n.toExponential(1) : String(Math.round(n)));

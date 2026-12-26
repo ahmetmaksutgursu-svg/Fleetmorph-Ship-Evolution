@@ -17,7 +17,13 @@ export const TITLES = [
   { key: 'reis', name: 'Liman Reisi', stat: 'port', need: 25, tier: 'efsane', icon: 'liman', how: 'Limandaki bütün binaları son kademeye çıkar' },
   { key: 'hazine', name: 'Hazine Bekçisi', stat: 'treasure', need: 13, tier: 'efsane', icon: 'hazine', how: '13 hazinenin hepsini topla' },
   { key: 'hukumdar', name: 'Okyanus Hâkimi', stat: 'top', need: 200, tier: 'efsane', icon: 'amblem', how: '200. seviye gemiye ulaş' },
+  // stat 'star' olanlar yeniden doğuşla gelir (rebirth.js); sunucu yıldızı yetmeyenden kabul etmez
+  { key: 'kul', name: 'Küllerinden Doğan', stat: 'star', need: 1, tier: 'yildiz', icon: 'yildiz', how: 'Filonun hepsini 200 yapıp yeniden doğ' },
+  { key: 'firtina', name: 'Fırtınanın Efendisi', stat: 'star', need: 2, tier: 'yildiz', icon: 'yildiz', how: '2 kez yeniden doğ' },
+  { key: 'olumsuz', name: 'Ölümsüz Amiral', stat: 'star', need: 3, tier: 'yildiz', icon: 'yildiz', how: '3 kez yeniden doğ' },
+  { key: 'poseidon', name: 'Poseidon\'un Varisi', stat: 'star', need: 5, tier: 'yildiz', icon: 'yildiz', how: '5 kez yeniden doğ' },
+  { key: 'okyanus', name: 'Okyanusun Efsanesi', stat: 'final', need: 1, tier: 'final', icon: 'kupa', how: 'Görevlerin tamamını bitir' },
 ];
-export const TITLE_COLOR = { sik: '#7fe3ff', nadir: '#d9a6ff', efsane: '#ffd84d' };
+export const TITLE_COLOR = { final: '#ffe7a6', sik: '#7fe3ff', nadir: '#d9a6ff', efsane: '#ffd84d', yildiz: '#ffb48a' };
 export const titleBy = (key) => TITLES.find((t) => t.key === key) || null;
 export const isEarned = (t, progress) => (progress[t.stat] || 0) >= t.need;

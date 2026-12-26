@@ -463,6 +463,41 @@ def yagmur():
     return birles(su, k, nes)
 
 
+def zafer():  # görevlerin tamamını bitirene verilen tema: safir su, mermer kıyı, altın yapraklı ağaçlar, suda altın halkalar
+    ton = np.clip(derin + .10 * (gurultu(181, 4) - .5), 0, 1)
+    su = gecis(ton, [(0, 'a8e4ea'), (.06, '5cb6d2'), (.18, '2a7db4'), (.45, '1c5896'), (.75, '16427a'), (1, '123566')])
+    su *= (1 - .36 * golge)[..., None]
+    # Pistin ortasında defne çelengi: iki yandan yukarı kıvrılan altın yapraklar, derinde ve silik
+    def celenk(m, S):
+        for cy, R in ((512, 118), (175, 62), (850, 62)):
+            for y in (-1, 1):
+                for i in range(13):
+                    a = np.pi / 2 - y * (0.22 + i * .2); k = R * .30 * (1 - .45 * i / 13)
+                    x0, y0 = 512 + R * np.cos(a), cy + R * np.sin(a); t = a - y * np.pi / 2
+                    for d in (-.62, .62):
+                        cx, cy2 = x0 + k * .55 * np.cos(t + d), y0 + k * .55 * np.sin(t + d)
+                        cv2.ellipse(m, (int(cx * S), int(cy2 * S)), (int(k * .55 * S), int(k * .19 * S)), np.degrees(t + d), 0, 360, 255, -1, cv2.LINE_AA)
+                yay = [(512 + R * np.cos(np.pi / 2 - y * q), cy + R * np.sin(np.pi / 2 - y * q)) for q in np.linspace(.08, 2.72, 40)]
+                cv2.polylines(m, [np.int32([(p * S, q * S) for p, q in yay])], False, 255, 2 * S, cv2.LINE_AA)
+    c_ = cizgi(celenk, bl=1.0) * (.62 + .38 * gurultu(182, 8)) * (1 - K)
+    su *= (1 - .28 * np.roll(c_, 4, 0))[..., None]
+    su = karis(su, renk('f4bc48'), c_ * .56); su = ekran(su, (blur(c_, 9) * .18)[..., None] * renk('ffd68a'))
+    su = ekran(su, kopuk[..., None] * 1.5 * renk('e8f6ff'))
+    su = ekran(su, parilti(183, .80, .12)[..., None] * renk('ffe6a8') * .36)
+    n = gurultu(184, 9, 4)
+    zumrut = gecis(isik, [(0, '0c2c34'), (.35, '1c5a56'), (.6, '3f8c74'), (.82, '8cc49a'), (1, 'e2f0c4')])
+    altin = gecis(np.clip(isik * 1.05, 0, 1), [(0, '4a2c0c'), (.3, '94661e'), (.55, 'd2a03a'), (.78, 'f3d07a'), (1, 'fff4cc')])
+    bitki = karis(zumrut, altin, st(.44, .54, n))
+    damar = np.abs(gurultu(185, 5, 5, 1.0, 1.6) - .5)
+    mermer = gecis(np.clip(isik_t - .20 * st(.022, 0, damar), 0, 1), [(0, '6a6a78'), (.6, 'b9b8c4'), (.85, 'eceaf0'), (1, 'ffffff')])
+    k = karis(karis(im * renk('f4ecff'), mermer, KUM_T), bitki, BITKI_T)
+    serit = st(3, 5, ic) * st(9, 7, ic) * kara
+    k = karis(k, renk('e2b550'), blur(serit, .7) * KUM * .9)
+    k = ekran(k, isiklar(EVLER, 28, 'ffd98a') * .40)
+    nes = karis(im * renk('b4d4ff'), gecis(isik, [(0, '1c4470'), (.5, 'a89060'), (1, 'fff0c0')]), .50)
+    return birles(su, k, nes)
+
+
 def uzay(cikti):  # Space.js'in gezegen yüzeyi (yatayda dikişsiz) ve halkası
     G, Y = 768, 192; r = np.random.default_rng(9); x = np.linspace(0, 2 * np.pi, G, False)[None, :]; y = np.linspace(0, 1, Y)[:, None]
     kay = sum(a * np.sin(k * x + p + y * q) for a, k, p, q in zip((.022, .014, .010, .007), (2, 3, 5, 9), r.random(4) * 6, (9, -14, 22, 30)))
@@ -476,7 +511,7 @@ def uzay(cikti):  # Space.js'in gezegen yüzeyi (yatayda dikişsiz) ve halkası
 
 
 TEMALAR = {'gunbatimi': gunbatimi, 'mehtap': mehtap, 'buzul': buzul, 'volkan': volkan, 'galaksi': galaksi,
-           'atlantis': atlantis, 'kutup': kutup, 'sakura': sakura, 'hayalet': hayalet, 'sonbahar': sonbahar, 'lavanta': lavanta, 'vaha': vaha, 'yagmur': yagmur}
+           'atlantis': atlantis, 'kutup': kutup, 'sakura': sakura, 'hayalet': hayalet, 'sonbahar': sonbahar, 'lavanta': lavanta, 'vaha': vaha, 'yagmur': yagmur, 'zafer': zafer}
 if __name__ == '__main__':
     cikti = sys.argv[1]; os.makedirs(cikti, exist_ok=True)
     if 'uzay' in sys.argv: uzay(cikti); sys.exit()

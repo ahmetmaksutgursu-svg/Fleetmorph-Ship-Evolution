@@ -60,6 +60,7 @@ const EXTRA = {
   lavanta: () => spread(9, shine('#f4eaff', 4, 74)),
   vaha: () => spread(10, shine('#fff2c0', 4, 74)),
   yagmur: () => spread(20, (i, a, b, c) => <i key={i} className="sea-damla" style={{ left: `${a * 104}%`, animationDuration: `${1.1 + b * 0.6}s`, animationDelay: `${-c * 1.7}s` }} />),
+  zafer: () => spread(12, shine('#ffe39a', 4, 74)),
   gunbatimi: () => spread(16, shine('#fff3c4', 5, 72)),
   mehtap: () => spread(18, shine('#8df8ff', 6, 72)),
   buzul: () => spread(20, (i, a, b, c) => <i key={i} className="sea-kar" style={{ left: `${a * 104 - 2}%`, width: 4 + c * 6, height: 4 + c * 6, '--kay': `${b * 60 - 30}px`, animationDuration: `${9 + b * 8}s`, animationDelay: `${-c * 17}s` }} />),
