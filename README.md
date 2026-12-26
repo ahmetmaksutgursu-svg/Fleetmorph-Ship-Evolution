@@ -51,6 +51,7 @@ Sonra tarayıcıda http://localhost:8081 adresini aç. Sıralama ve cihazlar ara
 | `src/constants/quests.js` | Görevler |
 | `src/constants/rebirth.js` | Yeniden doğuş ve yıldızlar |
 | `src/components/Finale.js` | Görevler bitince oynayan final |
+| `src/utils/pace.js` | Görüntü temposu: telefon ısınmasın diye kare sayısını ayarlar |
 | `src/utils` | Kayıt, ses, sıralama, cihazlar arası bağlantı |
 | `tools` | Gemi, simge, logo ve müzik üreten betikler; denge benzetimi |
 

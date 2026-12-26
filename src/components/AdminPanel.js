@@ -11,7 +11,7 @@ const CSS = `
 .ad-card { margin-top: 8px; border-radius: 14px; background: rgba(255,255,255,.05) } .ad-card.ad-on { box-shadow: inset 0 0 0 1px rgba(127,227,255,.45) }
 .ad .ad-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; border-radius: 14px; background: none; text-align: left }
 .ad-who { flex: 1; min-width: 0 } .ad-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: #fff } .ad-who span { font-size: 12.5px; color: #a9bddb }
-.ad-tag { flex: none; padding: 3px 9px; border-radius: 8px; background: rgba(127,227,255,.16); color: #9be9ff; font-size: 12px; font-weight: 700 } .ad-tag.ad-red { background: rgba(255,90,80,.2); color: #ffb0a8 }
+.ad-tag { flex: none; padding: 3px 9px; border-radius: 8px; background: rgba(127,227,255,.16); color: #9be9ff; font-size: 12px; font-weight: 700 } .ad-tag.ad-gri { background: rgba(255,255,255,.09); color: #a9bddb } .ad-tag.ad-red { background: rgba(255,90,80,.2); color: #ffb0a8 }
 .ad-gem { display: flex; align-items: center; gap: 4px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums }
 .ad-box { padding: 2px 14px 14px } .ad-box h4 { margin: 14px 0 7px; font-size: 13px; color: #c3d4ec }
 .ad-line { display: flex; gap: 8px }
@@ -65,10 +65,11 @@ const Player = ({ p, isOpen, isBusy, format, onToggle, onAct }) => {
       <button className="ad-row" aria-expanded={isOpen} onClick={onToggle}>
         <div className="ad-who"><b>{p.ad}</b><span>{info}</span></div>
         {p.yasak ? <span className="ad-tag ad-red">Yasaklı</span> : p.ben && <span className="ad-tag">Sen</span>}
-        {p.elmas !== null && <span className="ad-gem"><Ico n="elmas" s={18} />{format(Math.max(0, p.elmas + p.yolda))}</span>}
+        {p.elmas === null ? <span className="ad-tag ad-gri">Kaydı kapalı</span> : <span className="ad-gem"><Ico n="elmas" s={18} />{format(Math.max(0, p.elmas + p.yolda))}</span>}
       </button>
       {isOpen && (
         <div className="ad-box">
+          {p.elmas === null && <p className="ad-note">Bu oyuncu cihazlar arası kaydı açmamış; elması, seviyesi ve süresi yalnızca kendi telefonunda duruyor. Yine de elmas gönderebilirsin.</p>}
           <h4>Elmas{p.yolda ? ` (${p.yolda > 0 ? '+' : ''}${p.yolda} yolda)` : ''}</h4>
           <div className="ad-line">
             <input inputMode="numeric" aria-label="Elmas miktarı" placeholder="Miktar" maxLength={6} value={gems} onChange={(e) => setGems(e.target.value.replace(/\D/g, ''))} />
@@ -149,7 +150,7 @@ export default function AdminPanel({ account, format }) {
       )}
       <input type="search" aria-label="Oyuncu ara" placeholder="Kaptan adı ara" maxLength={20} autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="ad-note" style={error ? { color: '#ffb4a8' } : undefined}>
-        {error || (!data ? 'Oyuncular yükleniyor…' : !data.oyuncular.length ? 'Bu ada uyan oyuncu yok.' : isTime ? 'Süre yalnızca oyun açıkken sayılır. Cihazlar arası kaydı kapalı olanların ve misafirlerin süresi bilinmez, toplama girmez.' : `Sunucuda ${data.toplam} oyuncu var. Değişiklik açık oyuna genelde hemen, en geç 1 dakikada; kapalı oyuna girince ulaşır.`)}
+        {error || (!data ? 'Oyuncular yükleniyor…' : !data.oyuncular.length ? 'Bu ada uyan oyuncu yok.' : isTime ? 'Süre yalnızca oyun açıkken sayılır. Cihazlar arası kaydı kapalı olanların ve misafirlerin süresi bilinmez, toplama girmez.' : `Sunucuda ${data.toplam} oyuncu var. Misafirler ve ne sıralamaya katılan ne de kaydını açanlar burada görünmez. Değişiklik açık oyuna genelde hemen, en geç 1 dakikada; kapalı oyuna girince ulaşır.`)}
       </p>
       {data && isTime && data.oyuncular.map((p) => <TimeRow key={p.id} p={p} most={most} />)}
       {data && !isTime && data.oyuncular.map((p) => <Player key={p.id} p={p} isOpen={openId === p.id} isBusy={isBusy} format={format} onToggle={() => setOpenId(openId === p.id ? null : p.id)} onAct={act} />)}

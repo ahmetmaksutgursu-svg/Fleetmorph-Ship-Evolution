@@ -40,11 +40,22 @@ const startMusic = async () => {
   }
 };
 
+// Müzik kapalıyken ve ses çalmıyorken ses donanımı da dinlenir; sonraki seste hemen uyanır
+let restTimer = null;
+const isMusicOn = () => cfg.musicEnabled && cfg.musicVolume > 0;
+const rest = () => {
+  clearTimeout(restTimer);
+  if (!isMusicOn()) restTimer = setTimeout(() => { if (ctx && ctx.state === 'running' && !isMusicOn()) ctx.suspend(); }, 5000);
+};
+const wake = () => ctx.resume().catch(() => {}); // her seferinde yeniden istenir: iPhone dokunuşsuz isteği askıda bırakabiliyor
+
 const applyLevels = () => {
   if (!ctx) return;
   sfxOut.gain.setTargetAtTime(level(cfg.soundEnabled, cfg.soundVolume, 0.55), ctx.currentTime, 0.02);
   musicOut.gain.setTargetAtTime(cfg.musicEnabled ? cfg.musicVolume * MUSIC_GAIN : 0, ctx.currentTime, 0.25);
   startMusic();
+  if (isMusicOn() && ctx.state === 'suspended' && !document.hidden) wake();
+  rest();
 };
 
 export const setAudio = (next) => {
@@ -124,11 +135,12 @@ export const canVibrate = typeof navigator !== 'undefined' && !!navigator.vibrat
 
 export const play = (name) => {
   if (canVibrate && cfg.vibrationEnabled && VIBRATION[name] && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(VIBRATION[name]);
-  if (!ctx || ctx.state !== 'running' || !cfg.soundEnabled || cfg.soundVolume === 0) return;
+  if (!ctx || document.hidden || !cfg.soundEnabled || cfg.soundVolume === 0) return;
   const now = performance.now();
   if (now - (lastPlayed[name] || -1e9) < 35) return; // aynı ses üst üste binmesin
   lastPlayed[name] = now;
-  SOUNDS[name]();
+  rest();
+  if (ctx.state === 'running') SOUNDS[name](); else wake().then(() => { if (ctx.state === 'running' && performance.now() - now < 400) SOUNDS[name](); }); // geç uyanırsa bayat ses çalmasın
 };
 
 // Tarayıcılar sesi ancak ilk dokunuştan sonra açmaya izin verir.
@@ -145,8 +157,9 @@ const unlock = () => {
     musicOut.connect(ctx.destination);
     applyLevels();
   }
-  if (ctx.state !== 'running' && !document.hidden) ctx.resume();
+  if (ctx.state !== 'running' && !document.hidden) wake();
   startMusic();
+  rest();
 };
 
 if (typeof document !== 'undefined') {
@@ -158,6 +171,6 @@ if (typeof document !== 'undefined') {
   // Sekme arka plana geçince müzik de susar
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else ctx.resume();
+    if (document.hidden) ctx.suspend(); else { wake(); rest(); }
   });
 }

@@ -3,6 +3,7 @@ import { Asset } from 'expo-asset';
 import { createPortal } from 'react-dom';
 import Ico from './Ico';
 import { PREVIEW } from './ThemeShop';
+import { ShareFinale } from './ShareFleet';
 import { play } from '../utils/sound';
 
 // Bütün görevler bitince oynayan final: filo gün batımına yelken açar, gökte kaptanın sayıları geçer, sonunda ödül kartı gelir.
@@ -35,16 +36,19 @@ ${SAIL}
 .fn-tema { position: relative; height: 128px; margin: 14px 0 10px; border-radius: 16px; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1.5px rgba(255,216,110,.8) } .fn-tema span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 9px; border-radius: 0 0 16px 16px; background: linear-gradient(transparent, rgba(6,14,38,.9)); font-size: 15.5px; font-weight: 800; text-align: left }
 .fn-kart ul { margin: 0 0 14px; padding: 0; list-style: none; text-align: left } .fn-kart li { display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 14px; line-height: 1.35; color: #e6eefb } .fn-kart li b { color: #ffe7a6 }
 .fn-kart button { box-sizing: border-box; width: 100%; min-height: 46px; margin-top: 8px; border: 0; border-radius: 14px; background: rgba(255,255,255,.1); color: #fff; font: 800 15px system-ui, sans-serif; cursor: pointer } .fn-kart button.ana { background: linear-gradient(#ffd75e, #f7b521); box-shadow: 0 3px 0 #a96f08; color: #3b2300 } .fn-kart button:disabled { cursor: default; background: rgba(60,220,130,.14); box-shadow: none; color: #8dffb8 }
+.fn-kart .fn-iki { display: flex; gap: 8px } .fn-kart .fn-iki button { flex: 1 1 auto; width: auto; padding: 0 12px; white-space: nowrap }
+.fn-kart .sf { margin-top: 12px } .fn-kart .sf-resim { width: min(100%, calc((100vh - 260px) * .8)) } .fn-kart .sf-dugme { gap: 0 8px } .fn-kart .sf-dugme button { flex: 1 1 120px; width: auto; margin-top: 0; padding: 0 12px; white-space: nowrap } .fn-kart .pn-gold { background: linear-gradient(#ffd75e, #f7b521); box-shadow: 0 3px 0 #a96f08; color: #3b2300 }
 .fn button:focus-visible { outline: 2px solid #7fe3ff; outline-offset: 2px }
 @media (max-height: 620px) { .fn-tema { height: 92px } }
 `;
 // [sıra (ekran genişliğinin yüzdesi), gecikme sn]; önce çıkan gemi uzakta kalır, o yüzden sonrakinin arkasında çizilir
 const PLACES = [[0, 0.3], [-52, 2], [52, 2.6], [-14, 5.4], [-88, 7.4], [70, 8.6], [16, 11.6], [-50, 13.6]];
 
-// stats: [[sayı, yazı]], ships: gemi resimleri, onUse: ödül temasını kullan, onWall: Efsaneler Duvarı, canJoin: henüz sıralamada değil
-export default function Finale({ name, stats, ships, isUsed, canJoin, onUse, onWall, onClose }) {
+// stats: [[sayı, yazı, paylaşılan resimdeki kısa yazı (varsa)]], at: bitirdiği an, ships: gemi resimleri, onUse: ödül temasını kullan, onWall: Efsaneler Duvarı, canJoin: henüz sıralamada değil
+export default function Finale({ name, at, stats, ships, isUsed, canJoin, onUse, onWall, onClose }) {
   const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [step, setStep] = useState(isCalm ? stats.length + 2 : 0); // 0 giriş, 1..n sayılar, n+1 kapanış, n+2 ödül kartı
+  const [isSharing, setIsSharing] = useState(false);
   const last = stats.length + 2, isCard = step >= last;
   const shownAt = useRef(isCalm ? 0 : Infinity); // "Geç"e çift dokunuş karttaki düğmeye basmasın
   useEffect(() => {
@@ -54,6 +58,7 @@ export default function Finale({ name, stats, ships, isUsed, canJoin, onUse, onW
     return () => clearTimeout(timer);
   }, [step]);
   const press = (f) => () => { if (Date.now() - shownAt.current > 500) f(); };
+  const show = (isOpen) => press(() => { shownAt.current = Date.now(); setIsSharing(isOpen); });
   const stat = stats[step - 1], time = step === 0 ? INTRO_MS : step === last - 1 ? OUTRO_MS : STAT_MS;
   return createPortal(
     <div className="fn" role="dialog" aria-label="Oyunun finali">
@@ -76,7 +81,16 @@ export default function Finale({ name, stats, ships, isUsed, canJoin, onUse, onW
         </div>
       )}
       {!isCard && <button className="fn-gec" onClick={() => { shownAt.current = Date.now(); setStep(last); }}>Geç</button>}
-      {isCard && (
+      {isCard && isSharing && (
+        <div className="fn-perde">
+          <div className="fn-kart">
+            <h2>Zaferini paylaş</h2>
+            <ShareFinale name={name} at={at} ships={ships} numbers={stats.filter((s) => s[2]).map((s) => [s[0], s[2]])} />
+            <button onClick={show(false)}>Geri</button>
+          </div>
+        </div>
+      )}
+      {isCard && !isSharing && (
         <div className="fn-perde">
           <div className="fn-kart">
             <Ico n="kupa" s={58} />
@@ -88,7 +102,10 @@ export default function Finale({ name, stats, ships, isUsed, canJoin, onUse, onW
               <li><Ico n="amblem" s={26} /><span>{canJoin ? 'Sıralamaya katılırsan adın Efsaneler Duvarı\'na yazılır' : 'Adın Efsaneler Duvarı\'na yazılıyor'}</span></li>
             </ul>
             <button className="ana" disabled={isUsed} onClick={press(onUse)}>{isUsed ? 'Tema kullanımda' : 'Temayı kullan'}</button>
-            <button onClick={press(onWall)}>Efsaneler Duvarı</button>
+            <div className="fn-iki">
+              <button onClick={show(true)}>Paylaş</button>
+              <button onClick={press(onWall)}>Efsaneler Duvarı</button>
+            </div>
             <button onClick={press(onClose)}>Oyuna dön</button>
           </div>
         </div>

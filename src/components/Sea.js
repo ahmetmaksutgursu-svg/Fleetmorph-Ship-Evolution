@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import { LOOKS } from '../constants/skins';
+import { getPace, onGrid, onPace, paceAnimation, useLite, usePaced } from '../utils/pace';
 
 // Deniz süsleri, pistteki gemiler ve sandıklar. Hareketlerin tamamı transform/opacity ile tarayıcının kendi
 // animasyonlarında (CSS ve Web Animations) çalışır: JavaScript her karede iş yapmaz, telefonda takılmaz.
@@ -40,6 +41,7 @@ const CSS = `
 .sea-damla { top: -24px; width: 1.5px; height: 17px; border-radius: 1px; background: linear-gradient(rgba(224,240,248,0), rgba(224,240,248,.5)); animation: sea-damla linear infinite }
 @keyframes sea-damla { to { transform: translate3d(-16px, 106vh, 0) } }
 .sea-sakin { position: absolute; inset: 0; opacity: .5 } .sea-sakin i { animation-duration: 8s !important }
+.sea.sade .sea-line, .sea.sade .sea-wave, .sea.sade > i:nth-of-type(2n), .sea.sade .sea-sakin > i:nth-of-type(2n) { display: none }
 @media (prefers-reduced-motion: reduce) { .sea { display: none } }
 `;
 const LINES = [[120, 25, 80], [220, 40, 100], [340, 35, 70], [460, 50, 90], [560, 30, 110], [180, 55, 60], [400, 45, 85]];
@@ -71,9 +73,10 @@ const EXTRA = {
 };
 
 export const Sea = memo(({ skin }) => {
-  const look = LOOKS[skin];
+  const look = LOOKS[skin], isLite = useLite(), box = useRef(null);
+  usePaced(box, [skin, isLite]);
   return (
-    <div className="sea" aria-hidden="true" style={{ '--cizgi': look.line, '--dalga': look.wave }}>
+    <div ref={box} key={skin} className={isLite ? 'sea sade' : 'sea'} aria-hidden="true" style={{ '--cizgi': look.line, '--dalga': look.wave }}>
       <style>{CSS}</style>
       {look.line && LINES.map(([top, left, width], i) => <i key={`s${top}`} className="sea-line" style={{ top, left: `${left}%`, width, animationDuration: `${2.4 + i * 0.6}s`, animationDelay: `${i * 0.3}s` }} />)}
       {look.wave && WAVES.map((top, i) => <i key={`w${top}`} className="sea-wave" style={{ top, animationDuration: `${8 + i * 2.2}s`, animationDelay: `${i * 1.8}s` }} />)}
@@ -115,32 +118,45 @@ const LAP = (() => {
   return out;
 })();
 
-// Geminin tur animasyonu. Tur bitince onLap çağrılır; duraklayınca gemi olduğu yerde bekler.
+// Geminin tur animasyonu. Tur bitince onLap(pay) çağrılır (pay: gerçek sürenin lapMs'e oranı); duraklayınca gemi olduğu yerde bekler.
 export const LapRunner = ({ lapMs, isFast, isPaused, onLap, style, children }) => {
   const box = useRef(null);
   const run = useRef(null);
   const lap = useRef(onLap);
   lap.current = onLap;
+  const ms = onGrid(lapMs); // tur süresi tempo ızgarasına yuvarlanır (en çok 33 ms); kazanç da aynı oranda verilir
+  const live = useRef(null);
+  live.current = { ms, share: ms / lapMs, rate: isFast ? 2 : 1, isPaused };
+  const pace = () => paceAnimation(run.current, live.current.ms, getPace().step, live.current.rate);
 
   useEffect(() => {
-    const a = box.current.animate(LAP, { duration: lapMs, fill: 'forwards' });
+    const a = box.current.animate(LAP, { duration: ms, fill: 'both' });
     a.pause();
-    a.onfinish = () => { a.currentTime = 0; a.play(); lap.current(); };
+    a.onfinish = () => {
+      // Yeni tur, öncekinin tam bittiği andan başlar: gemi duraksamaz ve tempodan kopmaz
+      const length = live.current.ms / live.current.rate, next = a.startTime === null ? NaN : a.startTime + length;
+      if (live.current.isPaused) { a.pause(); a.currentTime = 0; } else if (document.timeline.currentTime - next < length) a.startTime = next; else { a.currentTime = 0; a.play(); pace(); }
+      lap.current(live.current.share);
+    };
     run.current = a;
-    return () => { a.onfinish = null; a.cancel(); };
+    pace();
+    const off = onPace(pace);
+    return () => { off(); a.onfinish = null; a.cancel(); };
   }, []);
   useEffect(() => {
     const a = run.current;
     const old = a.effect.getTiming().duration;
-    if (old === lapMs) return;
+    if (old === ms) return;
     const done = (a.currentTime || 0) / old; // seviye atlayınca gemi olduğu yerden yeni hızıyla sürer
-    a.effect.updateTiming({ duration: lapMs });
-    a.currentTime = done * lapMs;
-  }, [lapMs]);
+    a.effect.updateTiming({ duration: ms });
+    a.currentTime = done * ms;
+    pace();
+  }, [ms]);
   useEffect(() => {
     const a = run.current;
     a.playbackRate = isFast ? 2 : 1;
     if (isPaused) a.pause(); else a.play();
+    pace();
   }, [isFast, isPaused]);
 
   return <div ref={box} style={style}>{children}</div>;

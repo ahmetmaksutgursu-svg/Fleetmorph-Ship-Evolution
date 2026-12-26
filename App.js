@@ -1,5 +1,7 @@
 import React, { memo, useState, useEffect, useRef, useMemo } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, Image, StatusBar, useWindowDimensions, Switch, AppState } from 'react-native';
+import PaceSetting from './src/components/PaceSetting';
+import { setCovered, startPace } from './src/utils/pace';
 import { Backdrop, Chest, Draggable, LapRunner, Sea } from './src/components/Sea';
 import { LinearGradient } from 'expo-linear-gradient';
 import ThemeChest from './src/components/ThemeChest';
@@ -404,7 +406,7 @@ const LevelBadge = ({ level, isLocked }) => (
 
 const TRACK_SHIP = { position: 'absolute', display: 'flex', width: 45, height: 45, alignItems: 'center', justifyContent: 'center', zIndex: 10, willChange: 'transform' };
 const TrackShip = memo(({ ship, topLevel, onLap, onRecall, isSpeedBoost, isPaused }) => (
-  <LapRunner lapMs={getLapMs(ship.level, topLevel)} isFast={isSpeedBoost} isPaused={isPaused} onLap={() => onLap(ship, lapPay(ship.level, topLevel))} style={TRACK_SHIP}>
+  <LapRunner lapMs={getLapMs(ship.level, topLevel)} isFast={isSpeedBoost} isPaused={isPaused} onLap={(share) => onLap(ship, lapPay(ship.level, topLevel) * share)} style={TRACK_SHIP}>
     <TouchableOpacity activeOpacity={0.8} onPress={() => onRecall(ship.id)} style={styles.shipTouchArea}>
       <Image source={SHIP_IMAGES[ship.level]} style={styles.strictImage} />
       <LevelBadge level={ship.level} />
@@ -906,6 +908,13 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const isWaitingChest = !!guide && guide.no === 3 && chestsOpened === 0;
   useEffect(() => { if (isWaitingChest) clock.chest = Math.max(clock.chest, CHEST_EVERY - 4000); }, [isWaitingChest]); // yeni oyuncu ilk sandığı beklemesin
 
+  // Telefonda pencere denizin üstünü örter: arkadaki süsler durur, gemiler seyrek çizilir
+  useEffect(() => { setCovered(isPanelOpen && width < 700); }, [isPanelOpen, width < 700]);
+  useEffect(() => startPace(() => {
+    try { if (window.localStorage.getItem('shipmerge.sadebilgi')) return; window.localStorage.setItem('shipmerge.sadebilgi', '1'); } catch (e) { return; }
+    toast('Telefonun rahatlasın diye deniz sadeleşti. Ayarlar\'dan değiştirebilirsin.', 'ayar');
+  }), []);
+
   liveRef.current = { levels: grid.filter(s => s && !s.isChest).map(s => Number(s.level)), bonus: goldBonus, topLevel, isGuide, diamonds, isBusy: isPanelOpen || unlockedLevel !== null };
 
   const hasWarned = useRef(false);
@@ -1018,10 +1027,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   useAutoUpdate(!!player && player.type === 'google' && !isSpinning && !isAuthOpen && !isCloudOpen && !isQuizOpen && unlockedLevel === null && cloud.status !== 'conflict' && !raid && !visitor && !isPanelOpen);
 
 
-  useEffect(() => {
+  useEffect(() => { // geri sayım yalnızca penceresi açıkken saniye saniye yazılır: kapalıyken bütün ekranı boşuna çizdiriyordu
     let timer;
     if (lastClaimTime) {
-      timer = setInterval(() => {
+      const look = () => {
         const now = Date.now();
         if (lastClaimTime > now + 60e3) { setLastClaimTime(now); return; } // saat ileri alınıp düzeltilmiş: ödül o tarihe kadar kilitli kalmasın, en çok bir gün beklenir
         const nextClaim = lastClaimTime + (24 * 60 * 60 * 1000); 
@@ -1033,14 +1042,16 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
            const h = Math.floor(diff / (1000 * 60 * 60));
            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
            const s = Math.floor((diff % (1000 * 60)) / 1000);
-           setTimeRemainingStr(`${h}s ${m}d ${s}sn`);
+           setTimeRemainingStr(isDailyOpen ? `${h}s ${m}d ${s}sn` : '...');
         }
-      }, 1000);
+      };
+      timer = setInterval(look, 1000);
+      look();
     } else {
       setTimeRemainingStr('ALINABİLİR');
     }
     return () => clearInterval(timer);
-  }, [lastClaimTime]);
+  }, [lastClaimTime, isDailyOpen]);
 
   const claimDailyReward = () => {
     if (lastClaimTime && Date.now() < lastClaimTime + 24 * 60 * 60 * 1000) return;
@@ -1392,14 +1403,14 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   }, [isAllDone, finalAt, canReceive]);
   const nf = (n) => Math.floor(n || 0).toLocaleString('tr-TR');
   const finaleStats = [
-    [nf(stats.merges), 'gemi birleştirdin'],
+    [nf(stats.merges), 'gemi birleştirdin', 'birleştirme'],
     [nf(shipsBought), 'gemi satın aldın'],
     [nf(chestsOpened), 'hediye sandığı açtın'],
-    [nf(stats.raids), 'korsan gemisi batırdın'],
+    [nf(stats.raids), 'korsan gemisi batırdın', 'korsan'],
     ...(stats.boss > 0 ? [[nf(stats.boss), 'kez Korsan Melih Tuğra\'yı yendin']] : []),
     [nf(stats.spins), 'kez çarkı çevirdin'],
     [formatNumber(totalEarnedCoins), 'altın kazandın'],
-    [nf(clock.played / 3600e3), 'saat denizdeydin'],
+    [nf(clock.played / 3600e3), 'saat denizdeydin', 'saat'],
   ];
 
   const claimTheme = (t) => {
@@ -1432,7 +1443,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       incomeTimer.current = null;
       setCoins(prev => prev + earned);
       setTotalEarnedCoins(prev => prev + earned);
-    }, 200);
+    }, 500);
   };
   const incomeRef = useRef(0);
   const incomeTimer = useRef(null);
@@ -1985,10 +1996,14 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
               {/* Ses ve Müzik */}
               <View style={styles.settingsSection}>
+                <Text style={styles.settingsSectionTitle}>Görüntü</Text>
+                <PaceSetting />
+              </View>
+              <View style={styles.settingsSection}>
                 <Text style={styles.settingsSectionTitle}>Ses ve müzik</Text>
                 <View style={styles.settingsRow}>
                   <Text style={styles.settingsLabel}>Oyun sesleri</Text>
-                  <Switch value={soundEnabled} onValueChange={setSoundEnabled} {...SWITCH} />
+                  <Switch aria-label="Oyun sesleri" value={soundEnabled} onValueChange={setSoundEnabled} {...SWITCH} />
                 </View>
                 {soundEnabled && (
                   <View style={styles.settingsRow}>
@@ -2003,7 +2018,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                 
                 <View style={styles.settingsRow}>
                   <Text style={styles.settingsLabel}>Müzik</Text>
-                  <Switch value={musicEnabled} onValueChange={setMusicEnabled} {...SWITCH} />
+                  <Switch aria-label="Müzik" value={musicEnabled} onValueChange={setMusicEnabled} {...SWITCH} />
                 </View>
                 {musicEnabled && (
                   <View style={styles.settingsRow}>
@@ -2116,7 +2131,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {isFinaleOpen && (
-        <Finale name={playerName} stats={finaleStats} ships={[200, 185, 170, 150, 130, 110, 80, 50].map(l => SHIP_IMAGES[l])} isUsed={skin === 'zafer'} canJoin={!ranking.joined}
+        <Finale name={playerName} at={finalAt || Date.now()} stats={finaleStats} ships={[200, 185, 170, 150, 130, 110, 80, 50].map(l => SHIP_IMAGES[l])} isUsed={skin === 'zafer'} canJoin={!ranking.joined}
           onUse={() => { setSkin('zafer'); play('buy'); }} onWall={() => { setIsFinaleOpen(false); setRankTab('duvar'); setIsLeaderboardOpen(true); }} onClose={() => setIsFinaleOpen(false)} />
       )}
       {unlockedLevel && (
