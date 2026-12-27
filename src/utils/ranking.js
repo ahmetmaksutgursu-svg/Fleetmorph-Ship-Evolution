@@ -93,10 +93,14 @@ export function useRanking({ active, account, name, title, stars, isLegend, scor
     return () => { alive = false; clearInterval(timer); };
   }, [active, account, name, title, stars, isLegend, open, joins]);
 
-  // İki yenileme arasında oyuncunun kendi satırı anlık puanıyla yer değiştirir
+  // İki yenileme arasında oyuncunun kendi satırı anlık puanıyla yer değiştirir. Sunucu puanın gerisindeyse anlık puan gösterilmez:
+  // yoksa satır hızla artıp her yenilemede geri düşer. shown: ekranda görülen puan bir daha azalmaz
+  const shown = useRef({ account, score: 0 });
   return useMemo(() => {
     const others = data.top.filter((r) => !r.me);
-    const mine = Math.max(score - data.lag, data.best); // lag: sunucunun henüz doğrulamadığı puan
+    if (shown.current.account !== account) shown.current = { account, score: 0 };
+    const mine = Math.max(data.lag > 0 ? 0 : score, data.best, data.joined ? shown.current.score : 0); // lag: sunucunun henüz doğrulamadığı puan
+    if (data.joined) shown.current.score = mine;
     const above = others.filter((r) => (r.yildiz || 0) > data.stars || ((r.yildiz || 0) === data.stars && r.score > mine)).length; // önce yıldız, sonra puan
     const isComplete = data.top.length < TOP;
     const list = data.joined ? [...others.slice(0, above), { me: true, name, unvan: title, yildiz: data.stars, score: mine }, ...others.slice(above)] : others;
@@ -112,5 +116,5 @@ export function useRanking({ active, account, name, title, stars, isLegend, scor
       rank: data.status === 'off' || data.status === 'loading' ? null : inList ? above + 1 : data.rank,
       rival: above > 0 && inList ? { name: others[above - 1].name, gap: others[above - 1].score - mine, stars: (others[above - 1].yildiz || 0) - data.stars } : null,
     };
-  }, [data, score, name, title, stars]);
+  }, [data, account, score, name, title, stars]);
 }
