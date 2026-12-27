@@ -60,7 +60,7 @@ export default function UnlockShow({ level, oldImage, newImage, income, gems, la
         <div className="us-new"><div><Image source={newImage} resizeMode="contain" style={{ width: 180, height: 180 }} /></div></div>
         <div className="us-flash" />
       </div>
-      <div className="us-t" style={{ fontSize: 30, fontWeight: 900, color: '#ffd84d', letterSpacing: 1.5, marginTop: 12, textShadow: '0 3px 0 #5a3608' }}>{isLast ? 'SON GEMİ!' : 'YENİ GEMİ!'}</div>
+      <div className="us-t" style={{ fontSize: 30, fontWeight: 900, color: '#ffd84d', letterSpacing: 1.5, marginTop: 12, textShadow: '0 3px 0 #5a3608' }}>{isLast ? 'EN BÜYÜK GEMİ!' : 'YENİ GEMİ!'}</div>
       <div className="us-t" style={{ fontSize: 21, fontWeight: 900, marginTop: 4, animationDelay: '1.32s' }}>Seviye {level}</div>
       <div className="us-t" style={{ fontSize: 14, fontWeight: 700, color: '#9fe8ff', marginTop: 6, animationDelay: '1.44s' }}>Kazanç: {income} altın/sn</div>
       {gems > 0 && <div className="us-t us-odul">Ödül: {gems} <Ico n="elmas" s={26} /></div>}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Ico from './Ico';
+import StarName, { NAME_CSS } from './StarName';
 import { MAX_LEVEL } from '../constants/economy';
 import { STAR_BONUS, STAR_CAP, STAR_GEMS, starInk, starRate } from '../constants/rebirth';
 import { titleBy } from '../constants/titles';
@@ -18,15 +19,9 @@ const CSS = `
 .yd dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; text-align: left } .yd dl > div { padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,.055) } .yd dt { font-size: 12.5px; font-weight: 800 } .yd dd { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: #c3d4ec }
 .yd .pn-gold { width: 100%; margin-top: 16px } .pn .yd .pn-gold:disabled { cursor: default; background: #33496d; box-shadow: none; color: #a9bddb; filter: none; transform: none }
 .yd-emin { margin-top: 14px; padding: 13px; border-radius: 14px; background: rgba(214,62,48,.2); box-shadow: inset 0 0 0 1px rgba(255,140,125,.5) } .yd-emin p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #ffe1dc } .yd-emin .pn-gold { margin-top: 11px } .pn .yd-emin .pn-link { margin-top: 6px; font-size: 13px }
-.yd-ad { display: inline-block; margin-top: 4px; font-size: 24px; font-weight: 800 }
+.yd-ad { margin-top: 4px; font-size: 24px; font-weight: 800 }
 .yd-buyuk { animation: yd-gel .5s cubic-bezier(.2,1.3,.5,1) both } @keyframes yd-gel { from { transform: scale(.3); opacity: 0 } } @media (prefers-reduced-motion: reduce) { .yd-buyuk { animation: none } }
-.sr-ad { background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent }
-`;
-// Yıldızlı kaptanın adı: rengi yıldız sayısından gelir
-export const StarName = ({ stars, className = '', children }) => {
-  const ink = starInk(stars);
-  return ink ? <span className={`sr-ad ${className}`} style={{ backgroundImage: `linear-gradient(100deg, ${ink[0]}, ${ink[1]})` }}>{children}</span> : <span className={className}>{children}</span>;
-};
+${NAME_CSS}`;
 export const REBIRTH_CSS = CSS;
 
 const percent = (n) => `%${n.toLocaleString('tr-TR')}`;
@@ -54,10 +49,10 @@ export function RebirthCard({ stars, ready, count, total, onOpen }) {
   );
 }
 
-// Oyun alanında, pistin alt yayı ile ızgara arasında durur; yalnızca doğuş hazırken görünür
-export const RebirthPill = ({ onOpen }) => (
-  <button onClick={onOpen} style={{ position: 'absolute', left: 95, top: 448, width: 150, height: 30, zIndex: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: 0, border: 0, borderRadius: 15, background: 'linear-gradient(#ffd75e, #f7b521)', boxShadow: '0 3px 0 #a96f08', color: '#3b2300', font: '800 13px/1 system-ui, sans-serif', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
-    <Ico n="yildiz" s={18} />Yeniden doğ
+// Oyun alanında, pistin alt yayı ile ızgara arasında durur. İlk Seviye 200 gemiyle belirir: önce kaç geminin hazır olduğunu, hepsi hazır olunca düğmeyi gösterir
+export const RebirthPill = ({ ready, count, total, onOpen }) => (
+  <button onClick={onOpen} style={{ position: 'absolute', left: 95, top: 448, width: 150, height: 30, zIndex: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: 0, border: 0, borderRadius: 15, background: ready ? 'linear-gradient(#ffd75e, #f7b521)' : 'rgba(4,18,43,.62)', boxShadow: ready ? '0 3px 0 #a96f08' : 'inset 0 0 0 1px rgba(255,215,94,.55)', color: ready ? '#3b2300' : '#ffe7a6', font: '800 13px/1 system-ui, sans-serif', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
+    <Ico n="yildiz" s={18} />{ready ? 'Yeniden doğ' : `Seviye ${MAX_LEVEL}: ${count}/${total}`}
   </button>
 );
 
@@ -84,7 +79,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
         <ul>
           <li><Ico n="altin" s={24} /><span>Bütün altın kazancın artık <b>{rate(stars)} katı</b></span></li>
           <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b> hesabına eklendi</span></li>
-          <li><Ico n="kupa" s={24} /><span>Sıralamada adın renkli ve yıldızlı</span></li>
+          <li><Ico n="kupa" s={24} /><span>Adın artık gökkuşağı renklerinde ve yıldızlı</span></li>
         </ul>
         <button className="pn-gold" onClick={onClose}>Yeni sefere başla</button>
       </div>
@@ -99,7 +94,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
       <ul>
         <li><Ico n="altin" s={24} />{stars < STAR_CAP ? <span>Kalıcı <b>+%{STAR_BONUS} altın</b>: kazancın {rate(stars + 1)} katına çıkar</span> : <span>Altın bonusun en üstte: <b>{rate(stars)} kat</b></span>}</li>
         <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b></span></li>
-        <li><Ico n="yildiz" s={24} /><span>Sıralamada <StarName stars={stars + 1}><strong>renkli isim</strong></StarName>, yıldız ve yıldızı az olanların üstünde yer</span></li>
+        <li><Ico n="yildiz" s={24} /><span>Sıralamada <StarName stars={stars + 1} style={{ fontWeight: 800 }}>gökkuşağı isim</StarName>, yıldız ve yıldızı az olanların üstünde yer</span></li>
         {t && <li><Ico n="madalya" s={24} /><span>Yeni unvan: <b>{t.name}</b></span></li>}
         {start > 1 && <li><Ico n="dumen" s={24} /><span>Zafer Denizi: ilk gemin <b>Seviye {start}</b></span></li>}
       </ul>

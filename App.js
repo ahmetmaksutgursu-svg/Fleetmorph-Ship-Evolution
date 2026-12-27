@@ -37,10 +37,12 @@ import ToastHost, { toast } from './src/components/Toast';
 import UnlockShow from './src/components/UnlockShow';
 import GemLap from './src/components/GemLap';
 import BoostLeft from './src/components/BoostLeft';
+import KeepGoing from './src/components/KeepGoing';
+import StarName, { NAME_CSS } from './src/components/StarName';
 import WelcomeBack from './src/components/WelcomeBack';
 import { BIG_LEVEL, HUGE_LEVEL, QUESTS, questShare } from './src/constants/quests';
 import { RETURN, START_GEMS } from './src/constants/economy';
-import { STAR_GEMS, canRebirth, starInk, starRate, topShips } from './src/constants/rebirth';
+import { STAR_GEMS, canRebirth, starRate, topShips } from './src/constants/rebirth';
 import Finale from './src/components/Finale';
 import Rebirth, { GameProgress, RebirthCard, RebirthPill } from './src/components/Rebirth';
 import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, FLEET_HITS, FLEET_SHIPS, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, spinCoins } from './src/constants/economy';
@@ -369,7 +371,9 @@ const Header = ({ look, stars, isNarrow, isCompact, name, coins, diamonds, playe
             </View>
           </View>
           <View style={[styles.profileInfo, isNarrow && { display: 'none' }]}>
-            <Text style={[styles.playerName, { maxWidth: 76, fontSize: name.length > 8 ? 11 : 14 }, stars > 0 && { color: starInk(stars)[0] }]} numberOfLines={1}>{name}</Text>
+            {stars > 0
+              ? <><style>{NAME_CSS}</style><StarName stars={stars} style={{ maxWidth: 76, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: `800 ${name.length > 8 ? 11 : 14}px/1.25 system-ui, sans-serif` }}>{name}</StarName></>
+              : <Text style={[styles.playerName, { maxWidth: 76, fontSize: name.length > 8 ? 11 : 14 }]} numberOfLines={1}>{name}</Text>}
             <View style={styles.xpContainer}>
               <View style={styles.xpBarBg}>
                 <View style={[styles.xpBarFill, { width: `${progress}%` }]} />
@@ -773,6 +777,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const gemLaps = perks.laps || GEM_LAPS;
   const [isThemesOpen, setIsThemesOpen] = useState(false);
   const [isRepaid, setIsRepaid] = useState(() => !saved || from('telafi', false)); // eski kayıtlara bir kez verilen elmas (veteranGems)
+  const [knowsTop, setKnowsTop] = useState(() => from('bilgi200', false)); // "oyun bitmedi" penceresini gördü mü
+  const [isTopNewsOpen, setIsTopNewsOpen] = useState(false);
+  const topNewsAt = useRef(0);
   const [knowsLaps, setKnowsLaps] = useState(() => from('turBilgi', false)); // elmas turu tanıtım kartını gördü mü
   const [keys, setKeys] = useState(() => from('hazineHakki', 0)); // henüz çevrilmemiş hazine çarkı
   const [boxes, setBoxes] = useState(() => from('sandikHakki', 0)); // henüz açılmamış çark sandığı
@@ -816,7 +823,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const [saveFailed, setSaveFailed] = useState(false);
   snapshotRef.current = player && player.type === 'google' ? {
     id: player.id,
-    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, yildiz: stars, final: finalAt, unvan: title, telafi: isRepaid, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, tur: tour, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
+    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, yildiz: stars, final: finalAt, unvan: title, telafi: isRepaid, bilgi200: knowsTop, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, tur: tour, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
   } : null;
   const persist = () => {
     const s = snapshotRef.current;
@@ -954,7 +961,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   const [isBoostMenuOpen, setIsBoostMenuOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const isPanelOpen = isAdminOpen || isShopOpen || isGoldOpen || isGemOpen || isSettingsOpen || isProfileOpen || isDailyOpen || isLeaderboardOpen || isSpinOpen || isBoostMenuOpen || isOfferOpen || isAlbumOpen || isThemesOpen || isPortOpen || isTitlesOpen || isRebirthOpen || isFinaleOpen || isShareOpen || away !== null;
+  const isPanelOpen = isAdminOpen || isShopOpen || isGoldOpen || isGemOpen || isSettingsOpen || isProfileOpen || isDailyOpen || isLeaderboardOpen || isSpinOpen || isBoostMenuOpen || isOfferOpen || isAlbumOpen || isThemesOpen || isPortOpen || isTitlesOpen || isRebirthOpen || isTopNewsOpen || isFinaleOpen || isShareOpen || away !== null;
 
   // İlk giriş rehberi yalnızca hiç birleştirme yapmamış yeni oyuncuya
   const [isGuide, setIsGuide] = useState(() => !isGuideSeen() && topLevel === 1 && stats.merges === 0);
@@ -1438,6 +1445,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   // Yeniden doğuş (rebirth.js): eski filodan kalan her şey temizlenir, yoksa yeni filoya Seviye 200 kazancı ya da gemisi sızar
   const isRebirthReady = canRebirth(grid);
+  // İlk Seviye 200 gemiden sonra "bitirdim" sanıp bırakmasın diye sıradaki hedef bir kez anlatılır
+  const isTopNews = topLevel >= MAX_LEVEL && !stars && !isRebirthReady && !knowsTop && !isPanelOpen && !isAuthOpen && !isCloudOpen && !raid && !visitor && !trying && unlockedLevel === null;
+  useEffect(() => { if (isTopNews) { topNewsAt.current = Date.now(); setIsTopNewsOpen(true); } }, [isTopNews]);
+  const closeTopNews = () => { if (Date.now() - topNewsAt.current < 700) return; setKnowsTop(true); setIsTopNewsOpen(false); }; // gemi gösterisini geçen dokunuş pencereyi okunmadan kapatmasın
   const nextStarTitle = (TITLES.find(t => t.stat === 'star' && t.need === stars + 1) || {}).key || null;
   const rebirth = () => {
     if (!isRebirthReady || isSpinning || !once(`dogus${stars}`)) return false;
@@ -1803,7 +1814,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
           <View style={{ width: 340, height: 540, transform: [{ scale: appScale }] }}>
             <TrackSystem look={look} trackShips={trackShips} topLevel={maxLevel} {...track} trackRef={trackRef} grid={grid} gridRef={gridRef} speed={isTurbo ? 5 : isSpeedBoost ? 2 : 1} isPaused={isPaused} />
             {gemsPerLaps > 0 && <GemLap laps={clock.gemLaps} total={gemLaps} won={lapWin} level={maxLevel} isAfloat={!!gemShip} isNew={isLapNews} onInfo={showLapInfo} />}
-            {isRebirthReady && <RebirthPill onOpen={() => setIsRebirthOpen(true)} />}
+            {topShips(grid) > 0 && <RebirthPill ready={isRebirthReady} count={topShips(grid)} total={grid.length} onOpen={() => setIsRebirthOpen(true)} />}
             {raid && <Raid raid={raid} skin={view} scale={appScale} onHit={hitRaid} onGone={() => { clock.calm = EVENT_GAP; setRaid(null); }} />}
             {sunk && <Sunk key={sunk.key} index={sunk.index} image={SHIP_IMAGES[sunk.level]} onDone={() => setSunk(null)} />}
             {guide && guide.from && <GuideHand from={guide.from} to={guide.to} />}
@@ -2146,6 +2157,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* YENİDEN DOĞUŞ */}
+      <Panel visible={isTopNewsOpen} width={420} icon="yildiz" title="Oyun bitmedi kaptan!" subtitle={`İlk Seviye ${MAX_LEVEL} gemini yaptın`} onClose={closeTopNews}>
+        <KeepGoing image={SHIP_IMAGES[MAX_LEVEL]} count={topShips(grid)} total={grid.length} percent={share.percent} onClose={closeTopNews} />
+      </Panel>
       <Panel visible={isRebirthOpen} width={420} icon="yildiz" title="Yeniden doğuş" subtitle={stars ? `${stars} yıldızın var` : 'Filonu sıfırla, yıldız kazan'} onClose={closeRebirth}>
         <Rebirth name={playerName} stars={stars} ready={isRebirthReady} count={topShips(grid)} total={grid.length} next={nextStarTitle} start={perks.start} onRebirth={rebirth} onClose={closeRebirth} />
       </Panel>

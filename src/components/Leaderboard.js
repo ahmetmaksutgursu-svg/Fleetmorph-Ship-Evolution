@@ -4,7 +4,8 @@ import { GoogleButton } from './AuthScreen';
 import { toast } from './Toast';
 import { TITLE_COLOR, titleBy } from '../constants/titles';
 import { starInk } from '../constants/rebirth';
-import { REBIRTH_CSS, StarName } from './Rebirth';
+import { REBIRTH_CSS } from './Rebirth';
+import StarName from './StarName';
 import { FIRST_PRIZE_WEEK, MERGE_POINTS, MIN_POINTS, POINTS, PRIZES } from '../constants/race';
 import { shownNow } from '../utils/time';
 import { PRIVACY } from '../constants/privacy';
@@ -35,7 +36,9 @@ const CSS = `${REBIRTH_CSS}
 .lb-duvar li small { display: block; margin-top: 1px; font-size: 12px; color: #cbbf9f } .lb-duvar li.ilk { box-shadow: inset 0 0 0 1.5px #e8bd5c } .lb-durum { margin-top: 12px !important; font-weight: 600; color: #ffd98a !important }
 .lb-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 14px; font-size: 12px; color: #a9bddb } .lb-foot p { width: 100%; margin: 0; text-align: center }
 .lb-kalan { margin: 0 0 10px; text-align: center; font-size: 13px; color: #c3d4ec } .lb-kalan b { color: #ffd75e; font-variant-numeric: tabular-nums }
-.lb-odul { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; font-size: 13px; font-weight: 800; color: #a9ecff } .lb-row .lb-odul { flex: none; height: auto; font-size: 12px } .lb-hafta .lb-seat:nth-child(3) .lb-step { height: 28px } .lb-hafta .lb-score { color: #ffe7a6 }
+.lb-odul { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; font-size: 13px; font-weight: 800; color: #a9ecff } .lb-hafta .lb-seat:nth-child(3) .lb-step { height: 28px } .lb-hafta .lb-score { color: #ffe7a6 }
+.lb-oduller { margin: 0 0 12px; padding: 11px 10px 10px; border-radius: 16px; background: linear-gradient(160deg, #3a2c12, #1d1a30 60%, #14234a); box-shadow: inset 0 0 0 1.5px rgba(232,189,92,.6); text-align: center } .lb-oduller > b { font-size: 14px; color: #ffe7a6 } .lb-oduller ul { display: flex; gap: 6px; margin: 8px 0 7px; padding: 0; list-style: none } .lb-oduller li { flex: 1; min-width: 0; padding: 7px 2px 6px; border-radius: 11px; background: rgba(255,231,166,.09); font-size: 12.5px; color: #e9dfc8 }
+.lb-oduller li span { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px; font-size: 18px; font-weight: 800; color: #a9ecff } .lb-oduller p { margin: 0; font-size: 12px; line-height: 1.4; color: #cbbf9f }
 .lb-kural { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: rgba(4,14,34,.45) } .lb-kural ul { margin: 0; padding: 0; list-style: none } .lb-kural li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13px; color: #dbe7f8 } .lb-kural li b { flex: none; color: #ffd75e; font-variant-numeric: tabular-nums } .lb-kural p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #a9bddb }
 .lb-gecen { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.045); font-size: 13px; color: #c3d4ec } .lb-gecen b { display: block; margin-bottom: 4px; color: #fff } .lb-gecen span { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0 } .lb-gecen span > i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal }
 .lb-gizli h4 { margin: 0 0 3px; font-size: 14px; color: #ffd75e } .lb-gizli p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #d5e1f2 }
@@ -43,10 +46,10 @@ const CSS = `${REBIRTH_CSS}
 const Name = ({ row }) => {
   const t = titleBy(row.unvan), ink = starInk(row.yildiz), me = row.me ? ' (Sen)' : '';
   if (!ink) return <div className="lb-ad"><div className="lb-name">{row.name}{me}</div>{t && <div className="lb-unvan" style={{ color: TITLE_COLOR[t.tier] }}>{t.name}</div>}</div>;
-  // Yeniden doğan kaptan: renkli isim, yıldız ve yer varsa isminin yanında unvanı
+  // Yeniden doğan kaptan: gökkuşağı isim, yıldız ve yer varsa isminin yanında unvanı
   return (
     <div className="lb-ad lb-yildizli">
-      <div className="lb-name"><StarName stars={row.yildiz}>{row.name}{me}</StarName><Ico n="yildiz" s={16} /><span className="lb-say" aria-label={`${row.yildiz} yıldız`}>{row.yildiz}</span></div>
+      <div className="lb-name"><StarName stars={row.yildiz}>{row.name + me}</StarName><Ico n="yildiz" s={16} /><span className="lb-say" aria-label={`${row.yildiz} yıldız`}>{row.yildiz}</span></div>
       {t && <div className="lb-nisan" style={{ color: t.tier === 'yildiz' ? ink[0] : TITLE_COLOR[t.tier] }}>{t.name}</div>}
     </div>
   );
@@ -98,9 +101,9 @@ const Podium = ({ list, Value, format, prizes }) => (
     })}
   </div>
 );
-const Rows = ({ list, Value, format, prizes }) => list.slice(3).map((row, i) => (
+const Rows = ({ list, Value, format }) => list.slice(3).map((row, i) => (
   <div key={row.me ? 'ben' : `${i}${row.name}`} className={`lb-row${row.me ? ' lb-ben' : ''}`}>
-    <span className="lb-no">{i + 4}</span><Name row={row} />{prizes && prizes[i + 3] && row.score >= MIN_POINTS && <Prize n={prizes[i + 3]} />}<Value row={row} format={format} />
+    <span className="lb-no">{i + 4}</span><Name row={row} /><Value row={row} format={format} />
   </div>
 ));
 
@@ -115,6 +118,11 @@ function WeekRace({ week, joined, status, onJoin }) {
   return (
     <div className="lb-hafta">
       <p className="lb-kalan">Yarışın bitmesine <b>{left(end - shownNow())}</b> var</p>
+      <div className="lb-oduller">
+        <b>{prizes ? 'Haftanın ödülleri' : 'Ödüller Pazartesi 00.00\'da başlıyor'}</b>
+        <ul>{['Birinciye', 'İkinciye', 'Üçüncüye'].map((t, i) => <li key={t}>{t}<span><Ico n="elmas" s={20} />{PRIZES[i]}</span></li>)}</ul>
+        <p>Hafta bitince ilk üçe elmas verilir. En az {MIN_POINTS} puan gerekir.</p>
+      </div>
       <div className="lb-me">
         {!joined ? (
           <>
@@ -135,7 +143,7 @@ function WeekRace({ week, joined, status, onJoin }) {
         )}
       </div>
       <Podium list={list} Value={Points} prizes={prizes} />
-      <Rows list={list} Value={Points} prizes={prizes} />
+      <Rows list={list} Value={Points} />
       <button className="pn-link" style={{ display: 'block', margin: '10px auto 8px' }} aria-expanded={showRules} onClick={() => setShowRules((v) => !v)}>{showRules ? 'Kuralları gizle' : 'Puan nasıl kazanılır?'}</button>
       {showRules && (
         <div className="lb-kural">
@@ -143,7 +151,7 @@ function WeekRace({ week, joined, status, onJoin }) {
             {[['Gemi birleştir', `1-${MERGE_POINTS[0]}`], ['Hediye sandığı aç', POINTS.chest], ['Korsan gemisi batır', POINTS.raid], ['Korsan Melih Tuğra\'yı yen', POINTS.raid + POINTS.boss], ['Üç günlük görevi bitir', POINTS.tasks], ['Yeniden doğ', POINTS.rebirth]].map(([t, n]) => <li key={t}><span>{t}</span><b>{n}</b></li>)}
           </ul>
           <p>Birleştirdiğin gemi filonun en büyüğüne ne kadar yakınsa o kadar puan verir. Altın sayılmaz, bu yüzden yeni kaptan da eski kaptanla yarışabilir.</p>
-          <p>{prizes ? 'Yarış' : 'Elmas ödülleri önümüzdeki Pazartesi başlıyor. Yarış'} her Pazartesi 00.00'da yeniden başlar. İlk 10 kaptan en az {MIN_POINTS} puanla elmas kazanır: {PRIZES[0]}, {PRIZES[1]}, {PRIZES[2]}, sonrakiler {PRIZES[3]}. Ödülün oyunu açınca kendiliğinden gelir.</p>
+          <p>Yarış her Pazartesi 00.00'da yeniden başlar. Ödülün oyunu açınca kendiliğinden gelir.</p>
         </div>
       )}
       {past.length > 0 && <div className="lb-gecen"><b>Geçen haftanın ilk üçü</b>{past.map((r, i) => <span key={r.name}><i>{i + 1}. {r.name}</i>{points(r.score)} puan</span>)}</div>}
