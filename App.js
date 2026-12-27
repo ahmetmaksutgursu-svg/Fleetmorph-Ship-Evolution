@@ -732,13 +732,22 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
-  const [daily, setDaily] = useState(() => from('gunluk', null)); // günlük görevler: { day, base, gold, given, boxes }
+  const [daily, setDaily] = useState(() => { // günlük görevler: { day, base, gold, given, boxes }
+    const d = from('gunluk', null), t = from('tur', null);
+    return d && d.base && from('yildiz', 0) && !(t && Number.isFinite(t.kazanc)) ? { ...d, base: { ...d.base, earned: 0 } } : d; // yeni tur sayacı (tour) sıfırdan sayar
+  });
   // Haftalık yarış (race.js): hafta 0 ise henüz öğrenilmedi. raceWon: ödülü alınan son hafta
   const [race, setRace] = useState(() => from('yaris', { hafta: 0, puan: 0 }));
   const [raceWon, setRaceWon] = useState(() => from('yarisOdul', 0));
-  // Genel sıralama yıldızdan sonra son doğuştan beri kazanılan altına bakar. bas: o andaki toplam kazanç, gecen: biten turların kazancı
-  // Bu alan gelmeden önce yeniden doğmuş oyuncunun turu, oyunu ilk açtığı andan sayılır
-  const [tour, setTour] = useState(() => from('tur', from('yildiz', 0) ? { bas: totalEarnedCoins, gecen: Array(from('yildiz', 0)).fill(Math.floor(totalEarnedCoins)) } : { bas: 0, gecen: [] }));
+  // Genel sıralama yıldızdan sonra son doğuştan beri kazanılan altına (kazanc) bakar; gecen: biten turların kazancı, bas: o andaki toplam kazanç.
+  // kazanc ayrı sayılır: 1e65'lik toplamın yanında yeni turun altını yuvarlanıp kaybolur, farkı alınamaz
+  const [tour, setTour] = useState(() => {
+    const t = from('tur', null), n = from('yildiz', 0);
+    if (t && Number.isFinite(t.kazanc)) return t;
+    const kazanc = n ? Math.max(0, coins - 50, t ? totalEarnedCoins - t.bas : 0) : totalEarnedCoins; // sayaç gelmeden önce yeniden doğmuş oyuncu cüzdanındakiyle başlar
+    return { bas: t ? t.bas : n ? totalEarnedCoins : 0, kazanc, gecen: t ? t.gecen : Array(n).fill(Math.floor(totalEarnedCoins)) };
+  });
+  const addEarned = (n) => { setTotalEarnedCoins(x => x + n); setTour(t => ({ ...t, kazanc: t.kazanc + n })); };
   const score = (n) => { if (n) setRace(r => ({ ...r, puan: r.puan + n })); };
   const [claimedStages, setClaimedStages] = useState(() => from('claimedStages', {})); // görev anahtarı -> alınan aşama sayısı
 
@@ -931,7 +940,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     title,
     stars,
     isLegend: !!finalAt,
-    score: Math.max(0, Math.floor(totalEarnedCoins - tour.bas)),
+    score: Math.floor(tour.kazanc),
     tours: tour.gecen,
     race,
     open: isLeaderboardOpen,
@@ -1009,7 +1018,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     if (prize.type === 'coin') {
       const gold = Math.floor(income * prize.seconds * perks.loot);
       setCoins(c => c + gold);
-      setTotalEarnedCoins(c => c + gold);
+      addEarned(gold);
       return { icon: 'altin', text: `+${formatNumber(gold)}`, name: 'altın' };
     }
     if (prize.type === 'diamond') { setDiamonds(d => d + prize.val); return { icon: 'elmas', text: `+${prize.val}`, name: 'elmas' }; }
@@ -1194,7 +1203,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const giveReward = (reward) => {
     if (reward.type === 'coin') {
       setCoins(c => c + reward.val);
-      setTotalEarnedCoins(x => x + reward.val);
+      addEarned(reward.val);
     } else if (reward.type === 'diamond') setDiamonds(d => d + reward.val);
     else if (reward.type === 'speed') addSpeedBoost(reward.val);
     else if (reward.type === 'income') addIncomeBoost(reward.val);
@@ -1299,7 +1308,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       setPlayerXp(currentXp);
       setDiamonds(prev => prev + earnedDiamonds);
       setCoins(prev => prev + earnedCoins);
-      setTotalEarnedCoins(prev => prev + earnedCoins);
+      addEarned(earnedCoins);
     }
   }, [playerXp, playerLevel]);
 
@@ -1339,7 +1348,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   }).sort((a, b) => (b.ready - a.ready) || (a.done - b.done) || (a.order - b.order));
 
   // --- GÜNLÜK GÖREVLER --- 00.00'da yenilenir (kurallar: daily.js); üçü bitince sandık gelir
-  const counters = { merges: stats.merges, bought: shipsBought, chests: chestsOpened, played: clock.played, earned: totalEarnedCoins };
+  const counters = { merges: stats.merges, bought: shipsBought, chests: chestsOpened, played: clock.played, earned: tour.kazanc };
   const dailyRef = useRef(null);
   dailyRef.current = { daily, counters, income, race };
   useEffect(() => {
@@ -1375,7 +1384,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     setDaily(d => ({ ...d, boxes: d.boxes - 1 }));
     play('win');
     return rollBox().map((p) => {
-      if (p.type === 'coin') { const n = Math.floor(income * p.seconds); setCoins(c => c + n); setTotalEarnedCoins(c => c + n); }
+      if (p.type === 'coin') { const n = Math.floor(income * p.seconds); setCoins(c => c + n); addEarned(n); }
       else if (p.type === 'diamond') setDiamonds(d => d + p.val);
       else if (p.type === 'speed') addSpeedBoost(p.val);
       else if (p.type === 'income') addIncomeBoost(p.val);
@@ -1469,8 +1478,8 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     setCoins(50);
     setPurchaseCounts({});
     setTopLevel(perks.start);
-    setDaily(d => (d && !d.given ? { ...d, gold: newDaily(d.day, counters, coinPerSecond(perks.start) * starRate(stars + 1)).gold } : d)); // günün altın hedefi yeni filoya göre
-    setTour(t => ({ bas: totalEarnedCoins, gecen: [...t.gecen, Math.max(0, Math.floor(totalEarnedCoins - t.bas))] }));
+    setDaily(d => (d && !d.given ? { ...d, base: { ...d.base, earned: Math.min(0, d.base.earned - tour.kazanc) }, gold: newDaily(d.day, counters, coinPerSecond(perks.start) * starRate(stars + 1)).gold } : d)); // günün altın hedefi yeni filoya göre
+    setTour(t => ({ bas: totalEarnedCoins, kazanc: 0, gecen: [...t.gecen, Math.floor(t.kazanc)] }));
     setStars(stars + 1);
     setDiamonds(d => d + STAR_GEMS);
     score(POINTS.rebirth);
@@ -1534,7 +1543,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       incomeRef.current -= earned; // kesir bir sonraki tura kalır
       incomeTimer.current = null;
       setCoins(prev => prev + earned);
-      setTotalEarnedCoins(prev => prev + earned);
+      addEarned(earned);
     }, 500);
   };
   const incomeRef = useRef(0);
