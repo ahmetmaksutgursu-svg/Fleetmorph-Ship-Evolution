@@ -8,6 +8,7 @@ const { QUESTS } = await load(read('quests').replace(/import \{[^}]*\} from '.\/
 const { ITEMS, AGAIN_GEMS } = await load(read('items'));
 const { rollSkin, SKINS, againGems } = await load(read('skins'));
 const { harborList, harborPerks, harborTotal } = await load(read('harbor'));
+const { STAR_TASK_EVERY, STAR_TASK_GEMS } = await load(read('rebirth').replace(/import \{[^}]*\} from '.\/economy';/, `const MAX_LEVEL = ${E.MAX_LEVEL};`));
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const BIG = 50, HUGE = 100;
 
@@ -30,7 +31,7 @@ export const run = (seed = 1, hours = 150, port = false, tam = false, kat = 1, z
       gainXp(ships[i] * 10); p.merges++; if (ships[i] >= BIG) p.bigMerge++; if (ships[i] >= HUGE) p.hugeMerge++;
       ships.splice(i, 2, ships[i] + 1);
     }
-    for (let l = p.maxLevel + 1; l <= ships[0]; l++) gems += E.MILESTONES[l] || 0;
+    for (let l = p.maxLevel + 1; l <= ships[0]; l++) gems += kat > 1 ? (l % STAR_TASK_EVERY ? 0 : STAR_TASK_GEMS) : E.MILESTONES[l] || 0; // yıldızlı turda Yıldız görevleri
     p.maxLevel = Math.max(p.maxLevel, ships[0]); p.fleet = Math.max(p.fleet, ships.length); p.track = Math.max(p.track, Math.min(9, ships.length));
     if (ships.length >= 10) p.floor = Math.max(p.floor, ships[ships.length - 1]);
   };

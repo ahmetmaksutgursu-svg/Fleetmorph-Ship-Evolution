@@ -17,7 +17,7 @@ Aynı gemileri birleştirip 200 seviyelik bir filo kurduğun, tarayıcıda çal�
 - 13 deniz teması: 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Bütün ekranı değiştirir; efsanevi ve destansı olanlar kullanıldıkları sürece avantaj verir. Elmasla alınır ya da çark sandığından çıkar
 - Elmasla yükseltilen 5 bina (Liman) ve oynadıkça açılan, sıralamada görünen 21 unvan
 - Görevlerin %100'ünü bitirene final sahnesi, satılmayan ve en güçlü avantajları taşıyan "Zafer Denizi" teması ve Efsaneler Duvarı'nda bir yer
-- Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu; bütün filo 200. seviye olunca yeniden doğuş: filo sıfırlanır, karşılığında yıldız, kalıcı altın bonusu, gökkuşağı isim ve özel unvan gelir. En çok 5 yıldız alınır. Sıralama önce yıldıza, eşitse son doğuştan beri kazanılan altına bakar
+- Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu; bütün filo 200. seviye olunca yeniden doğuş: filo sıfırlanır, karşılığında yıldız, kalıcı altın bonusu, gökkuşağı isim ve özel unvan gelir. Yıldızlı kaptana her turda yenilenen Yıldız görevleri açılır. En çok 5 yıldız alınır. Sıralama önce yıldıza, eşitse son doğuştan beri kazanılan altına bakar
 - Gemi satma: ızgaradan tutulan gemi alttaki çöp kutusuna bırakılınca satılır, 5 saniye içinde geri alınabilir; filonun en büyük gemisi satılmaz
 - Yeni oyuncuya adım adım giriş rehberi, hediye ilk gemi ve 50 elmas; üç gün ve daha uzun aradan dönen kaptana karşılama hediyesi
 - Elmas borç isteyen Keşifçi Oruçhan, haraç isteyen Kaptan Demirkanca ve filosu

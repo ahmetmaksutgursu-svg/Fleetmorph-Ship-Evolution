@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Ico from './Ico';
 import StarName, { NAME_CSS } from './StarName';
 import { MAX_LEVEL } from '../constants/economy';
-import { STAR_BONUS, STAR_CAP, STAR_GEMS, starInk, starRate } from '../constants/rebirth';
+import { STAR_BONUS, STAR_CAP, STAR_TASK_TOTAL, starGems, starInk, starRate } from '../constants/rebirth';
 import { titleBy } from '../constants/titles';
 
 const CSS = `
@@ -78,7 +78,8 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
         {t && <p style={{ marginTop: 2, fontWeight: 700, color: starInk(stars)[0] }}>{t.name}</p>}
         <ul>
           <li><Ico n="altin" s={24} /><span>Bütün altın kazancın artık <b>{rate(stars)} katı</b></span></li>
-          <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b> hesabına eklendi</span></li>
+          <li><Ico n="elmas" s={24} /><span><b>{starGems(stars)} elmas</b> hesabına eklendi</span></li>
+          <li><Ico n="gorev" s={24} /><span>Görevler'de <b>{STAR_TASK_TOTAL.toLocaleString('tr-TR')} elmaslık</b> Yıldız görevleri seni bekliyor</span></li>
           <li><Ico n="kupa" s={24} /><span>Adın artık gökkuşağı renklerinde ve yıldızlı</span></li>
         </ul>
         <button className="pn-gold" onClick={onClose}>Yeni sefere başla</button>
@@ -104,7 +105,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
       <p>{ready ? 'Filonu sıfırlayıp bir yıldızla yeniden başlayabilirsin. İstemezsen böyle oynamaya devam et.' : `Şu an ${count} gemin Seviye ${MAX_LEVEL}. Hepsi tamamlanınca filonu sıfırlayıp yıldız alabilirsin.`}</p>
       <ul>
         <li><Ico n="altin" s={24} /><span>Kalıcı <b>+%{STAR_BONUS} altın</b>: kazancın {rate(stars + 1)} katına çıkar</span></li>
-        <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b></span></li>
+        <li><Ico n="elmas" s={24} /><span><b>{starGems(stars + 1)} elmas</b> ve yeni turda <b>{STAR_TASK_TOTAL.toLocaleString('tr-TR')} elmaslık</b> Yıldız görevleri</span></li>
         <li><Ico n="yildiz" s={24} /><span>Sıralamada <StarName stars={stars + 1} style={{ fontWeight: 800 }}>gökkuşağı isim</StarName>, yıldız ve yıldızı az olanların üstünde yer</span></li>
         {t && <li><Ico n="madalya" s={24} /><span>Yeni unvan: <b>{t.name}</b></span></li>}
         {start > 1 && <li><Ico n="dumen" s={24} /><span>Zafer Denizi: ilk gemin <b>Seviye {start}</b></span></li>}

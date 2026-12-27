@@ -6,7 +6,19 @@ import { MAX_LEVEL } from './economy';
 
 export const STAR_BONUS = 50;
 export const STAR_CAP = 5;
-export const STAR_GEMS = 300; // her yeniden doğuşta bir kez
+export const starGems = (star) => 300 + 100 * (star - 1); // star. yıldızla bir kez gelen elmas: 300, 400 ... 700
+// Yıldız görevleri: kaptanlık görevleri bir kez verilir, onları bitiren yıldızlının elması dörtte bire düşüyordu. Yıldızı olana, yeni filonun
+// her STAR_TASK_EVERY seviyesinde elmas; her doğuşta baştan başlar. Bir turun toplamı 1500 elmas. Oyunun yüzdesine sayılmaz.
+export const STAR_TASK_EVERY = 10;
+export const STAR_TASK_GEMS = 75;
+export const STAR_TASK_COUNT = MAX_LEVEL / STAR_TASK_EVERY;
+export const STAR_TASK_TOTAL = STAR_TASK_COUNT * STAR_TASK_GEMS;
+// level: bu turda ulaşılan en yüksek seviye, taken: bu turda alınan ödül sayısı. Biriken ödüller tek seferde alınır
+export const starTask = (stars, level, taken) => {
+  if (!stars) return null;
+  const count = Math.min(STAR_TASK_COUNT, Math.floor(level / STAR_TASK_EVERY)), left = Math.max(0, count - taken);
+  return { taken, level, goal: (left ? count : Math.min(STAR_TASK_COUNT, taken + 1)) * STAR_TASK_EVERY, ready: left > 0, count, gems: left * STAR_TASK_GEMS };
+};
 export const starRate = (stars) => 1 + (Math.min(STAR_CAP, stars || 0) * STAR_BONUS) / 100;
 export const topShips = (grid) => grid.filter((s) => s && !s.isChest && Number(s.level) >= MAX_LEVEL).length;
 export const canRebirth = (grid) => grid.length > 0 && topShips(grid) === grid.length;

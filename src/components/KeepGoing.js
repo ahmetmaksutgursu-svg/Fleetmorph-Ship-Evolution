@@ -3,7 +3,7 @@ import { Image } from 'react-native';
 import Ico from './Ico';
 import StarName, { NAME_CSS } from './StarName';
 import { MAX_LEVEL } from '../constants/economy';
-import { STAR_BONUS, STAR_GEMS } from '../constants/rebirth';
+import { STAR_BONUS, STAR_TASK_TOTAL, starGems } from '../constants/rebirth';
 
 const CSS = `${NAME_CSS}
 .kg { text-align: center } .kg h3 { margin: 0 0 4px; font-size: 20px; line-height: 1.25; font-weight: 800; color: #fff } .kg > p { margin: 0 auto; max-width: 36ch; font-size: 14px; line-height: 1.45; color: #c3d4ec } .kg > p b { color: #ffd75e }
@@ -23,7 +23,7 @@ export default function KeepGoing({ image, count, total, percent, onClose }) {
       <div className="kg-say">{count}/{total} gemi hazır</div>
       <ul>
         <li><Ico n="altin" s={24} /><span>Her yıldızda kalıcı <b>+%{STAR_BONUS} altın</b></span></li>
-        <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b></span></li>
+        <li><Ico n="elmas" s={24} /><span><b>{starGems(1)} elmas</b> ve yeni turda <b>{STAR_TASK_TOTAL.toLocaleString('tr-TR')} elmaslık</b> Yıldız görevleri</span></li>
         <li><Ico n="kupa" s={24} /><span>Sıralamada yıldız ve <StarName stars={1} style={{ fontWeight: 800 }}>gökkuşağı isim</StarName></span></li>
         <li><Ico n="gorev" s={24} /><span>Görevlerin <b>%{percent.toLocaleString('tr-TR')}</b> tamam. Hepsi bitince final ve Zafer Denizi teması seni bekliyor</span></li>
       </ul>

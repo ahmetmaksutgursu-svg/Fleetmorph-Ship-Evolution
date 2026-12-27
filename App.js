@@ -38,12 +38,13 @@ import UnlockShow from './src/components/UnlockShow';
 import GemLap from './src/components/GemLap';
 import BoostLeft from './src/components/BoostLeft';
 import KeepGoing from './src/components/KeepGoing';
+import StarTasks from './src/components/StarTasks';
 import Trash, { HideOnHold, Undo, holdShip, isOnTrash } from './src/components/Trash';
 import StarName, { NAME_CSS } from './src/components/StarName';
 import WelcomeBack from './src/components/WelcomeBack';
 import { BIG_LEVEL, HUGE_LEVEL, QUESTS, questShare } from './src/constants/quests';
 import { RETURN, START_GEMS } from './src/constants/economy';
-import { STAR_CAP, STAR_GEMS, canRebirth, starRate, topShips } from './src/constants/rebirth';
+import { STAR_CAP, canRebirth, starGems, starRate, starTask, topShips } from './src/constants/rebirth';
 import Finale from './src/components/Finale';
 import Rebirth, { GameProgress, RebirthCard, RebirthPill } from './src/components/Rebirth';
 import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, FLEET_HITS, FLEET_SHIPS, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, sellPrice, spinCoins } from './src/constants/economy';
@@ -790,6 +791,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const spinCost = perks.spin || SPIN_COST;
   const gemLaps = perks.laps || GEM_LAPS;
   const [isThemesOpen, setIsThemesOpen] = useState(false);
+  const [starTaken, setStarTaken] = useState(() => { const t = from('yildizGorev', null); return t && t.yildiz === stars ? t : { yildiz: stars, alinan: 0 }; }); // Yıldız görevleri: bu turda alınan ödül sayısı
   const [isRepaid, setIsRepaid] = useState(() => !saved || from('telafi', false)); // eski kayıtlara bir kez verilen elmas (veteranGems)
   const [knowsTop, setKnowsTop] = useState(() => from('bilgi200', false)); // "oyun bitmedi" penceresini gördü mü
   const [isTopNewsOpen, setIsTopNewsOpen] = useState(false);
@@ -837,7 +839,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const [saveFailed, setSaveFailed] = useState(false);
   snapshotRef.current = player && player.type === 'google' ? {
     id: player.id,
-    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, yildiz: stars, final: finalAt, unvan: title, telafi: isRepaid, bilgi200: knowsTop, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, tur: tour, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
+    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, yildiz: stars, yildizGorev: starTaken, final: finalAt, unvan: title, telafi: isRepaid, bilgi200: knowsTop, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, tur: tour, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
   } : null;
   const persist = () => {
     const s = snapshotRef.current;
@@ -1488,14 +1490,15 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     setDaily(d => (d && !d.given ? { ...d, base: { ...d.base, earned: Math.min(0, d.base.earned - tour.kazanc) }, gold: newDaily(d.day, counters, coinPerSecond(perks.start) * starRate(stars + 1)).gold } : d)); // günün altın hedefi yeni filoya göre
     setTour(t => ({ bas: totalEarnedCoins, kazanc: 0, gecen: [...t.gecen, Math.floor(t.kazanc)] }));
     setStars(stars + 1);
-    setDiamonds(d => d + STAR_GEMS);
+    setStarTaken({ yildiz: stars + 1, alinan: 0 });
+    setDiamonds(d => d + starGems(stars + 1));
     score(POINTS.rebirth);
     if (nextStarTitle && title !== 'okyanus') setTitle(nextStarTitle);
     play('win');
     return true;
   };
-  const written = useRef(`${stars},${finalAt},${raceWon}`);
-  useEffect(() => { const now = `${stars},${finalAt},${raceWon}`; if (now !== written.current) { written.current = now; persist(); } }, [stars, finalAt, raceWon]); // hemen yazılsın
+  const written = useRef(`${stars},${finalAt},${raceWon},${starTaken.alinan}`);
+  useEffect(() => { const now = `${stars},${finalAt},${raceWon},${starTaken.alinan}`; if (now !== written.current) { written.current = now; persist(); } }, [stars, finalAt, raceWon, starTaken]); // hemen yazılsın
   const rebornAt = useRef(0);
   const closeRebirth = () => { if (Date.now() - rebornAt.current > 900) setIsRebirthOpen(false); }; // çift dokunuşun ikincisi kutlamayı kapatmasın
   const share = questShare(claimedStages);
@@ -1529,6 +1532,14 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     toast(`${t.name} tamamlandı: +${t.gems} elmas`, 'elmas');
   };
 
+  const starQuest = starTask(stars, topLevel, starTaken.alinan);
+  const claimStarTask = () => {
+    if (!starQuest || !starQuest.ready || !canReceive || !once(`yildizgorev${stars}.${starTaken.alinan}`)) return;
+    setStarTaken({ yildiz: stars, alinan: starQuest.count });
+    setDiamonds(d => d + starQuest.gems);
+    play('reward');
+    toast(`+${starQuest.gems} elmas`, 'elmas');
+  };
   const handleClaimQuest = (q) => {
     if (!q.ready || !once(`${q.key}${q.claimed}`)) return;
     play('reward');
@@ -1808,7 +1819,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   const cardLook = { backgroundColor: look.card.back, borderColor: look.card.line };
   const canTakeOffer = !!offer && canTake(offer, dealRef.current);
-  const hasUnclaimedQuests = questList.some(q => q.ready);
+  const hasUnclaimedQuests = questList.some(q => q.ready) || (!!starQuest && starQuest.ready);
 
   return (
     <View style={[styles.container, { backgroundColor: look.base }]}>
@@ -1979,6 +1990,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       <Panel visible={isProfileOpen} width={500} icon="gorev" title="Görevler" subtitle={`Seviye ${playerLevel}, ${formatNumber(playerXp)} / ${formatNumber(getXpRequirement(playerLevel))} XP`} chip={['elmas', formatGems(diamonds)]} onClose={() => setIsProfileOpen(false)}>
             <GameProgress share={share} onReplay={finalAt ? () => { setIsProfileOpen(false); setIsFinaleOpen(true); } : null} />
             {bestLevel >= 100 && <RebirthCard stars={stars} ready={isRebirthReady} count={topShips(grid)} total={grid.length} onOpen={() => { setIsProfileOpen(false); setIsRebirthOpen(true); }} />}
+            {starQuest && <StarTasks task={starQuest} onClaim={claimStarTask} />}
             <TitleRow title={title} progress={titleProgress} onOpen={() => { setIsProfileOpen(false); setIsTitlesOpen(true); }} />
             {daily && <DailyTasks list={tasks} boxes={daily.boxes} format={formatNumber} describe={boxText} onOpen={openBox} />}
             <View>
