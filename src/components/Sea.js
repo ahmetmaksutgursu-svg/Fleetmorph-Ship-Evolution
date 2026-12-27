@@ -184,12 +184,15 @@ export const Chest = ({ onOpen, children }) => {
 };
 
 // Izgaradaki geminin sürüklenmesi. Konum doğrudan öğeye yazılır, React her parmak hareketinde çalışmaz.
-// onDrop({ moveX, moveY }, geri): bırakılan yer uygun değilse geri() gemiyi yerine döndürür.
-export const Draggable = ({ onDrop, children }) => {
+// onDrop({ moveX, moveY }, geri): bırakılan yer uygun değilse geri() gemiyi yerine döndürür. onHold({ x, y }): parmağın yeri, bırakılınca null (Trash.js).
+export const Draggable = ({ onDrop, onHold, children }) => {
   const box = useRef(null);
   const drag = useRef(null); // { id, x, y, scale }
   const drop = useRef(onDrop);
   drop.current = onDrop;
+  const hold = useRef(onHold);
+  hold.current = onHold;
+  useEffect(() => () => { if (drag.current) hold.current(null); }, []); // elde tutulurken kaybolan gemi (korsan batırdı)
 
   const back = () => {
     const el = box.current;
@@ -205,11 +208,13 @@ export const Draggable = ({ onDrop, children }) => {
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, scale: el.getBoundingClientRect().width / el.offsetWidth || 1 };
     el.parentElement.style.zIndex = 99; // sürüklenen gemi diğer gözlerin üstünde görünür
     el.style.transform = 'scale(1.2)';
+    hold.current({ x: e.clientX, y: e.clientY });
   };
   const move = (e) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     box.current.style.transform = `translate(${(e.clientX - d.x) / d.scale}px,${(e.clientY - d.y) / d.scale}px) scale(1.2)`;
+    hold.current({ x: e.clientX, y: e.clientY });
   };
   const end = (e) => {
     const d = drag.current;
@@ -217,9 +222,10 @@ export const Draggable = ({ onDrop, children }) => {
     drag.current = null;
     box.current.parentElement.style.zIndex = '';
     drop.current({ moveX: e.clientX, moveY: e.clientY }, back);
+    hold.current(null);
   };
   // Tarayıcı dokunuşu keserse (arama gelmesi, sekme değişmesi) gemi yerine döner
-  const cancel = () => { if (drag.current) { drag.current = null; box.current.parentElement.style.zIndex = ''; back(); } };
+  const cancel = () => { if (drag.current) { drag.current = null; box.current.parentElement.style.zIndex = ''; back(); hold.current(null); } };
 
   return (
     <div ref={box} onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={cancel}

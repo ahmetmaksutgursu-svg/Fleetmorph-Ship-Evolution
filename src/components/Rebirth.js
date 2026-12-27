@@ -43,7 +43,7 @@ export function RebirthCard({ stars, ready, count, total, onOpen }) {
   return (
     <button className={`yd-kart${ready ? ' hazir' : ''}`} onClick={onOpen}>
       <Ico n="yildiz" s={36} />
-      <span><b>{ready ? 'Yeniden doğuş hazır!' : stars ? `Yeniden doğuş: ${stars} yıldız` : 'Yeniden doğuş'}</b><small>{ready ? 'Filonu sıfırla, yıldızını al' : `Seviye ${MAX_LEVEL} gemilerin: ${count}/${total}`}</small></span>
+      <span><b>{ready ? 'Yeniden doğuş hazır!' : stars ? `Yeniden doğuş: ${stars} yıldız` : 'Yeniden doğuş'}</b><small>{stars >= STAR_CAP ? 'En yüksek yıldıza ulaştın' : ready ? 'Filonu sıfırla, yıldızını al' : `Seviye ${MAX_LEVEL} gemilerin: ${count}/${total}`}</small></span>
       <i>›</i>
     </button>
   );
@@ -58,7 +58,7 @@ export const RebirthPill = ({ ready, count, total, onOpen }) => (
 
 const Stars = ({ n }) => (
   <div className="yd-yildiz" aria-label={`${n} yıldız`}>
-    {n > STAR_CAP ? <><Ico n="yildiz" s={44} /><b style={{ fontSize: 24, color: '#ffd75e' }}>×{n}</b></> : Array.from({ length: STAR_CAP }, (_, i) => <span key={i} className={i < n ? undefined : 'sonuk'}><Ico n="yildiz" s={36} /></span>)}
+    {Array.from({ length: STAR_CAP }, (_, i) => <span key={i} className={i < n ? undefined : 'sonuk'}><Ico n="yildiz" s={36} /></span>)}
   </div>
 );
 
@@ -85,6 +85,17 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
       </div>
     );
   }
+  if (stars >= STAR_CAP) {
+    return (
+      <div className="yd">
+        <style>{CSS}</style>
+        <Stars n={stars} />
+        <h3>Beş yıldızı da topladın</h3>
+        <p>Bundan yükseği yok kaptan. Filon ve altının artık sıfırlanmaz; beş yıldızlılar arasında sırayı kazandığın altın belirler.</p>
+        <button className="pn-gold" onClick={onClose}>Tamam</button>
+      </div>
+    );
+  }
   return (
     <div className="yd">
       <style>{CSS}</style>
@@ -92,7 +103,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
       <h3>{ready ? 'Filon zirvede' : `${total} geminin hepsini Seviye ${MAX_LEVEL} yap`}</h3>
       <p>{ready ? 'Filonu sıfırlayıp bir yıldızla yeniden başlayabilirsin. İstemezsen böyle oynamaya devam et.' : `Şu an ${count} gemin Seviye ${MAX_LEVEL}. Hepsi tamamlanınca filonu sıfırlayıp yıldız alabilirsin.`}</p>
       <ul>
-        <li><Ico n="altin" s={24} />{stars < STAR_CAP ? <span>Kalıcı <b>+%{STAR_BONUS} altın</b>: kazancın {rate(stars + 1)} katına çıkar</span> : <span>Altın bonusun en üstte: <b>{rate(stars)} kat</b></span>}</li>
+        <li><Ico n="altin" s={24} /><span>Kalıcı <b>+%{STAR_BONUS} altın</b>: kazancın {rate(stars + 1)} katına çıkar</span></li>
         <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b></span></li>
         <li><Ico n="yildiz" s={24} /><span>Sıralamada <StarName stars={stars + 1} style={{ fontWeight: 800 }}>gökkuşağı isim</StarName>, yıldız ve yıldızı az olanların üstünde yer</span></li>
         {t && <li><Ico n="madalya" s={24} /><span>Yeni unvan: <b>{t.name}</b></span></li>}

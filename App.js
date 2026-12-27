@@ -38,14 +38,15 @@ import UnlockShow from './src/components/UnlockShow';
 import GemLap from './src/components/GemLap';
 import BoostLeft from './src/components/BoostLeft';
 import KeepGoing from './src/components/KeepGoing';
+import Trash, { HideOnHold, Undo, holdShip, isOnTrash } from './src/components/Trash';
 import StarName, { NAME_CSS } from './src/components/StarName';
 import WelcomeBack from './src/components/WelcomeBack';
 import { BIG_LEVEL, HUGE_LEVEL, QUESTS, questShare } from './src/constants/quests';
 import { RETURN, START_GEMS } from './src/constants/economy';
-import { STAR_GEMS, canRebirth, starRate, topShips } from './src/constants/rebirth';
+import { STAR_CAP, STAR_GEMS, canRebirth, starRate, topShips } from './src/constants/rebirth';
 import Finale from './src/components/Finale';
 import Rebirth, { GameProgress, RebirthCard, RebirthPill } from './src/components/Rebirth';
-import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, FLEET_HITS, FLEET_SHIPS, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, spinCoins } from './src/constants/economy';
+import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, FLEET_HITS, FLEET_SHIPS, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, sellPrice, spinCoins } from './src/constants/economy';
 import { TurnPhone, useSideways } from './src/components/TurnPhone';
 import Panel from './src/components/Panel';
 import BoostMenu from './src/components/BoostMenu';
@@ -423,8 +424,9 @@ const TrackShip = memo(({ ship, topLevel, onLap, onRecall, speed, isPaused }) =>
   </LapRunner>
 ));
 
-const DraggableShip = ({ glow, ship, index, onDrop }) => (
-  <Draggable onDrop={(at, back) => onDrop(at, index, ship, back)}>
+// canSell: filonun en yüksek seviyesindeki gemiler satılamaz
+const DraggableShip = ({ glow, ship, index, canSell, onDrop }) => (
+  <Draggable onDrop={(at, back) => onDrop(at, index, ship, back)} onHold={(at) => holdShip({ canSell, gold: sellPrice(ship.level) }, at)}>
     <View style={[styles.glowEffect, { shadowColor: glow }]} />
     <Image source={SHIP_IMAGES[ship.level]} style={styles.strictImage} />
     <LevelBadge level={ship.level} />
@@ -440,6 +442,8 @@ const GhostShip = ({ ship, onRecall }) => (
 
 const ChestCell = ({ cell, onOpen }) => <Chest onOpen={() => onOpen(cell.id)}><Ico n="sandik" s={50} /></Chest>;
 
+const topOf = (grid) => Math.max(0, ...grid.map((s) => (s && !s.isChest ? Number(s.level) : 0)));
+
 const GridSystem = ({ look, grid, gridRef, handleDrop, handleRecallGhost, handleOpenChest }) => (
   <View style={styles.trackInner}>
     <View ref={gridRef} style={styles.gridContainer}>
@@ -451,7 +455,7 @@ const GridSystem = ({ look, grid, gridRef, handleDrop, handleRecallGhost, handle
             ) : cell.isGhost ? (
               <GhostShip ship={cell} onRecall={handleRecallGhost} />
             ) : (
-              <DraggableShip glow={look.glow} key={`${cell.id}_${cell.level}`} ship={cell} index={index} onDrop={handleDrop} />
+              <DraggableShip glow={look.glow} key={`${cell.id}_${cell.level}`} ship={cell} index={index} canSell={Number(cell.level) < topOf(grid)} onDrop={handleDrop} />
             )
           ) : (
             <View style={[styles.emptySlot, { backgroundColor: look.slot[0], borderColor: look.slot[1] }]}>
@@ -478,6 +482,7 @@ const TrackSystem = memo(({ look, trackShips, topLevel, onLap, onRecall, trackRe
       </View>
 
       {trackShips.map(s => <TrackShip key={s.id} ship={s} topLevel={topLevel} onLap={onLap} onRecall={onRecall} speed={speed} isPaused={isPaused} />)}
+      <Trash format={formatNumber} />
       <GridSystem look={look} grid={grid} gridRef={gridRef} handleDrop={handleDrop} handleRecallGhost={onRecall} handleOpenChest={handleOpenChest} />
     </View>
   );
@@ -989,6 +994,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   liveRef.current = { levels: grid.filter(s => s && !s.isChest).map(s => Number(s.level)), bonus: goldBonus, topLevel, isGuide, diamonds, isBusy: isPanelOpen || unlockedLevel !== null };
 
   const hasWarned = useRef(false);
+  const [sold, setSold] = useState(null);
   const [sunk, setSunk] = useState(null); // korsanların batırdığı gemi: { index, level, key }
   const startRaid = (isFleet) => {
     const count = isFleet ? FLEET_SHIPS[Math.floor(Math.random() * FLEET_SHIPS.length)] : 1, max = isFleet ? FLEET_HITS : RAID_HITS;
@@ -1453,7 +1459,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   }, [ranking.week, race]);
 
   // Yeniden doğuş (rebirth.js): eski filodan kalan her şey temizlenir, yoksa yeni filoya Seviye 200 kazancı ya da gemisi sızar
-  const isRebirthReady = canRebirth(grid);
+  const isRebirthReady = stars < STAR_CAP && canRebirth(grid);
   // İlk Seviye 200 gemiden sonra "bitirdim" sanıp bırakmasın diye sıradaki hedef bir kez anlatılır
   const isTopNews = topLevel >= MAX_LEVEL && !stars && !isRebirthReady && !knowsTop && !isPanelOpen && !isAuthOpen && !isCloudOpen && !raid && !visitor && !trying && unlockedLevel === null;
   useEffect(() => { if (isTopNews) { topNewsAt.current = Date.now(); setIsTopNewsOpen(true); } }, [isTopNews]);
@@ -1469,6 +1475,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     dismiss();
     closeOffer();
     setSunk(null);
+    setSold(null);
     Object.assign(clock, { owedShips: [], owedChests: 0, chest: 0, submarine: 0, gemHeat: 0, gemLaps: 0, raid: 0, tax: 0, boss: 0 });
     maxLevelRef.current = perks.start;
     rebornAt.current = Date.now();
@@ -1658,10 +1665,31 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     });
   };
 
+  // Gemi satma (Trash.js). sold: son satış, birkaç saniye geri alınabilir: { key, index, ship, gold }
+  const sellShip = (index, ship, revert) => {
+    const cell = grid[index];
+    if (!cell || cell.id !== ship.id || cell.isGhost || cell.isChest || Number(cell.level) >= topOf(grid)) { revert(); return; }
+    const gold = sellPrice(cell.level);
+    setGrid(g => g.map(s => (s && s.id === cell.id ? null : s)));
+    setCoins(c => c + gold); // kazanç sayılmaz: sıralama puanı ve görevler değişmez
+    setSold({ key: Date.now(), index, ship: cell, gold });
+    play('buy');
+  };
+  const undoSale = () => {
+    if (!sold || !once(`geri${sold.key}`)) return;
+    const { index, ship, gold } = sold, at = grid[index] ? grid.indexOf(null) : index;
+    setSold(null);
+    if (coins < gold || at < 0) { play('error'); toast(at < 0 ? 'Izgarada yer kalmadı, gemi geri alınamadı.' : 'Altını harcadın, gemi geri alınamadı.', 'cop'); return; }
+    setCoins(c => c - gold);
+    setGrid(g => g.map((s, i) => (i === at ? ship : s)));
+    play('click');
+  };
+
   const handleDrop = (gestureState, sIndex, draggedShip, revert) => {
     const mx = gestureState.moveX;
     const my = gestureState.moveY;
     if (pausedRef.current) { revert(); return; } // sürüklerken soru açıldıysa gemi yerine döner
+    if (isOnTrash(mx, my)) { sellShip(sIndex, draggedShip, revert); return; }
 
     if (gridRef.current && trackRef.current) {
       gridRef.current.measureInWindow((gx, gy, gw, gh) => {
@@ -1823,7 +1851,8 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
           <View style={{ width: 340, height: 540, transform: [{ scale: appScale }] }}>
             <TrackSystem look={look} trackShips={trackShips} topLevel={maxLevel} {...track} trackRef={trackRef} grid={grid} gridRef={gridRef} speed={isTurbo ? 5 : isSpeedBoost ? 2 : 1} isPaused={isPaused} />
             {gemsPerLaps > 0 && <GemLap laps={clock.gemLaps} total={gemLaps} won={lapWin} level={maxLevel} isAfloat={!!gemShip} isNew={isLapNews} onInfo={showLapInfo} />}
-            {topShips(grid) > 0 && <RebirthPill ready={isRebirthReady} count={topShips(grid)} total={grid.length} onOpen={() => setIsRebirthOpen(true)} />}
+            {topShips(grid) > 0 && stars < STAR_CAP && !sold && <HideOnHold><RebirthPill ready={isRebirthReady} count={topShips(grid)} total={grid.length} onOpen={() => setIsRebirthOpen(true)} /></HideOnHold>}
+            {sold && <HideOnHold><Undo key={sold.key} sold={sold} format={formatNumber} onUndo={undoSale} onDone={() => setSold(null)} /></HideOnHold>}
             {raid && <Raid raid={raid} skin={view} scale={appScale} onHit={hitRaid} onGone={() => { clock.calm = EVENT_GAP; setRaid(null); }} />}
             {sunk && <Sunk key={sunk.key} index={sunk.index} image={SHIP_IMAGES[sunk.level]} onDone={() => setSunk(null)} />}
             {guide && guide.from && <GuideHand from={guide.from} to={guide.to} />}

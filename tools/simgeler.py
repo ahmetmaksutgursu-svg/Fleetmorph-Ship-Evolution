@@ -641,6 +641,15 @@ def cizme(s):  # çarkın boş dilimi: tabanı ağız gibi açılmış, yamalı,
     s.plate(spline([(-96, K - 150), (-76, K - 158), (-66, K - 110), (-84, K - 74), (-70, K - 44), (-92, K - 56), (-102, K - 88), (-88, K - 118)], closed=True), '#4fae57', b=7, sh=4, o=3.4, edge='#0e3a18', spec=.6)
 
 
+def cop(s):  # gemi satma kovası: kapağı aralık, oluklu çelik kova
+    s.plate(spline([(-52, K - 158), (-46, K - 190), (0, K - 200), (46, K - 190), (52, K - 158)], 10) + [(30, K - 156), (24, K - 172), (-24, K - 172), (-30, K - 156)], '#8fa3ba', b=7, sh=5, o=4.4, edge='#17263c', spec=.8)
+    s.plate([(-122, K - 92), (122, K - 92), (96, K + 172), (72, K + 190), (-72, K + 190), (-96, K + 172)], '#9db2ca', b=26, sh=9, o=5, edge='#17263c', spec=.8, tex=gecis('#5f7691', K - 60, K + 190))
+    for x in (-62, 0, 62):
+        s.plate([(x - 13, K - 56), (x + 13, K - 56), (x * .84 + 10, K + 152), (x * .84 - 10, K + 152)], '#3d5470', b=6, sh=0, o=3, edge='#17263c')
+    s.plate(rect(0, K - 122, 292, 52, 22), '#e2574a', b=13, sh=9, o=5, edge='#4a100c', spec=1)
+    s.glow(spline([(-112, K - 134), (0, K - 137), (90, K - 134)]), '#ffd2cb', 6, .6)
+
+
 def marti(s):  # çarkın hırsızı: gagasında elmasla kaçan martı
     s.plate(spline([(-170, K + 186), (-150, K + 80), (-92, K + 30), (40, K + 40), (96, K + 110), (104, K + 186)], 12), '#f4f8fc', b=26, sh=9, o=5, edge='#1a2a40', tex=gecis('#b6c6d8', K + 80, K + 190))
     s.plate(spline([(-182, K + 186), (-160, K + 96), (-116, K + 66), (-60, K + 110), (-40, K + 186)], 12), '#8fa3ba', b=16, sh=7, o=4.4, edge='#1a2a40')
@@ -751,7 +760,7 @@ def batarya(s):  # top bataryası: taş siperde altın çemberli top
     su(s, 134)
 
 
-HEPSI = dict(liman=liman, tersane=tersane, vinc=vinc, kule=kule, ambar=ambar, batarya=batarya, cizme=cizme, marti=marti, tema=tema, melih=melih, melihgemi=melihgemi, boynuz=boynuz, carksandigi=carksandigi, carksandigi_kapali=carksandigi_kapali, hazine=hazine, barut=barut, harita=harita, kalkan=kalkan, dumen=dumen, kasif=kasif, kaptan=kaptan, korsan=korsan, durbun=durbun, kumsaati=kumsaati, muhur=muhur, fener=fener, album=album, pusula=pusula, altincapa=altincapa, inci=inci, disli=disli, amblem=amblem, ayar=ayar, gorev=gorev, gunluk=gunluk, kupa=kupa, madalya=madalya, cark=cark, simsek=simsek, altin=altin, elmas=elmas,
+HEPSI = dict(liman=liman, tersane=tersane, vinc=vinc, kule=kule, ambar=ambar, batarya=batarya, cizme=cizme, cop=cop, marti=marti, tema=tema, melih=melih, melihgemi=melihgemi, boynuz=boynuz, carksandigi=carksandigi, carksandigi_kapali=carksandigi_kapali, hazine=hazine, barut=barut, harita=harita, kalkan=kalkan, dumen=dumen, kasif=kasif, kaptan=kaptan, korsan=korsan, durbun=durbun, kumsaati=kumsaati, muhur=muhur, fener=fener, album=album, pusula=pusula, altincapa=altincapa, inci=inci, disli=disli, amblem=amblem, ayar=ayar, gorev=gorev, gunluk=gunluk, kupa=kupa, madalya=madalya, cark=cark, simsek=simsek, altin=altin, elmas=elmas,
              roket=roket, kese=kese, sandik=sandik, denizalti=denizalti, zincir=zincir, kasa=kasa, bayrak=bayrak, yildiz=yildizs, hesap=hesap)
 
 HEPSI.update({f'{f.__name__}_{k}': (lambda s, f=f, k=k: f(s, k)) for f in (korsan, melihgemi) for k in KORSAN if k != 'mercan'})

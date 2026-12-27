@@ -15,6 +15,7 @@ export const ICONS = {
   boynuz: require('../../assets/ui/boynuz.webp'),
   cark: require('../../assets/ui/cark.webp'),
   cizme: require('../../assets/ui/cizme.webp'),
+  cop: require('../../assets/ui/cop.webp'),
   denizalti: require('../../assets/ui/denizalti.webp'),
   disli: require('../../assets/ui/disli.webp'),
   durbun: require('../../assets/ui/durbun.webp'),

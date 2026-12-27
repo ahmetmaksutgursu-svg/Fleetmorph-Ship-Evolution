@@ -3,7 +3,8 @@ import Ico from './Ico';
 import { GoogleButton } from './AuthScreen';
 import { toast } from './Toast';
 import { TITLE_COLOR, titleBy } from '../constants/titles';
-import { starInk } from '../constants/rebirth';
+import { STAR_CAP, starInk } from '../constants/rebirth';
+import { MAX_LEVEL } from '../constants/economy';
 import { REBIRTH_CSS } from './Rebirth';
 import StarName from './StarName';
 import { FIRST_PRIZE_WEEK, MERGE_POINTS, MIN_POINTS, POINTS, PRIZES } from '../constants/race';
@@ -34,6 +35,7 @@ const CSS = `${REBIRTH_CSS}
 .lb-duvar { padding: 16px 14px; border-radius: 18px; background: linear-gradient(160deg, #3a2c12, #1d1a30 55%, #14234a); box-shadow: inset 0 0 0 1.5px rgba(232,189,92,.7); text-align: center } .lb-duvar > :first-child { margin: 0 auto } .lb-duvar h3 { margin: 4px 0 3px; font-size: 18px; font-weight: 800; color: #ffe7a6 } .lb-duvar > p { margin: 0 auto; max-width: 34ch; font-size: 13px; line-height: 1.45; color: #d8cfc0 }
 .lb-duvar ol { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 7px } .lb-duvar li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,231,166,.09); text-align: left } .lb-duvar li > b { flex: none; width: 24px; font-size: 15px; font-weight: 800; color: #e8bd5c; font-variant-numeric: tabular-nums } .lb-duvar li > div:nth-child(2) { flex: 1; min-width: 0 }
 .lb-duvar li small { display: block; margin-top: 1px; font-size: 12px; color: #cbbf9f } .lb-duvar li.ilk { box-shadow: inset 0 0 0 1.5px #e8bd5c } .lb-durum { margin-top: 12px !important; font-weight: 600; color: #ffd98a !important }
+.lb-not { display: flex; align-items: center; gap: 11px; margin-top: 10px; padding: 10px 13px 10px 11px; border-radius: 14px; background: rgba(255,215,94,.09); box-shadow: inset 0 0 0 1px rgba(255,215,94,.32) } .lb-not p { margin: 0; font-size: 12.5px; line-height: 1.42; color: #dbe7f8 } .lb-not b { display: block; margin-bottom: 1px; font-size: 13.5px; color: #ffe08a } .lb-score.yeni { font-weight: 600; font-size: 12.5px; color: #c3d4ec }
 .lb-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 14px; font-size: 12px; color: #a9bddb } .lb-foot p { width: 100%; margin: 0; text-align: center }
 .lb-kalan { margin: 0 0 10px; text-align: center; font-size: 13px; color: #c3d4ec } .lb-kalan b { color: #ffd75e; font-variant-numeric: tabular-nums }
 .lb-odul { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; font-size: 13px; font-weight: 800; color: #a9ecff } .lb-hafta .lb-seat:nth-child(3) .lb-step { height: 28px } .lb-hafta .lb-score { color: #ffe7a6 }
@@ -54,7 +56,7 @@ const Name = ({ row }) => {
     </div>
   );
 };
-const Score = ({ row, format }) => <div className="lb-score"><Ico n="altin" s={16} />{format(row.score)}</div>;
+const Score = ({ row, format }) => (row.yildiz && row.score < 1 ? <div className="lb-score yeni">Yeni sefere çıktı</div> : <div className="lb-score"><Ico n="altin" s={16} />{format(row.score)}</div>);
 
 const day = (at) => new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 // isLegend: bu kaptan görevlerin tamamını bitirdi, legend: sunucu adını duvara yazdı, joined: sıralamada
@@ -221,7 +223,7 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
                   <strong>{rank === 1 ? 'Zirvedesin kaptan!' : rival ? `Önünde ${rival.name} var` : 'İlk 50 için kazanmaya devam et'}</strong>
                   {rival && (rival.stars > 0 ? <p>{rival.stars} yıldız önünde. Yıldız, filon tamamen Seviye 200 olup yeniden doğunca gelir.</p> : <p>Geçmek için <b>{format(Math.max(1, rival.gap))}</b> altın daha kazan.</p>)}
                   {rival && !rival.stars && mine && <div className="lb-bar"><i style={{ width: `${Math.max(3, Math.min(100, (mine.score / (mine.score + rival.gap)) * 100))}%` }} /></div>}
-                  {rank === 1 && <p>{list.length > 1 && (list[1].yildiz || 0) === ((mine && mine.yildiz) || 0) ? `Arkandaki ${list[1].name} ile aranda ${format(mine ? mine.score - list[1].score : 0)} altın var.` : 'Kazandıkça puanın artar.'}</p>}
+                  {rank === 1 && <p>{list.length > 1 && mine && (list[1].yildiz || 0) === (mine.yildiz || 0) && mine.score - list[1].score >= 1 ? `Arkandaki ${list[1].name} ile aranda ${format(mine.score - list[1].score)} altın var.` : 'Kazandıkça puanın artar.'}</p>}
                   {lag > 0 && <p style={{ color: '#ffd98a' }}>{format(lag)} puanın doğrulanıyor. Sen oynadıkça eklenir.</p>}
                   {isStarLate && <p style={{ color: '#ffd98a' }}>Yeni yıldızın doğrulanıyor, birazdan görünür.</p>}
                 </div>
@@ -238,6 +240,12 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
               </>
             )}
       </div>
+      {hasList && (
+        <div className="lb-not">
+          <Ico n="yildiz" s={30} style={{ flex: 'none' }} />
+          <p><b>Önce yıldıza, eşitse altına bakılır</b>10 gemisini de Seviye {MAX_LEVEL} yapan kaptan yeniden doğar, 1 yıldız alır ve altını sıfırdan başlar. En çok {STAR_CAP} yıldız alınabilir.</p>
+        </div>
+      )}
       {hasList && <><Podium list={list} Value={Score} format={format} /><Rows list={list} Value={Score} format={format} /></>}
       <div className="lb-foot">
         {hasList && <p style={status === 'error' ? { color: '#ffb4a8' } : undefined}>{status === 'error' ? 'Bağlantı koptu, eski liste gösteriliyor.' : 'Liste 15 saniyede bir yenilenir.'}</p>}

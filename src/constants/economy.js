@@ -15,6 +15,11 @@ export const getLapMs = (l, top) => (rateMs(l) - 600 * (Math.max(MID, Number(l))
 export const lapPay = (l, top) => coinPerSecond(l) * getLapMs(l, top) / 1000;
 export const getShipCost = (level, pCount) => Math.floor(50 * Math.pow(2.2, Math.min(MID, Number(level)) - 1) * Math.pow(LATE_COST, Math.max(0, Math.min(FAR, Number(level)) - MID)) * Math.pow(FAR_COST, Math.max(0, Number(level) - FAR)) * Math.pow(1.15, pCount));
 
+// Satılan geminin altını: marketin ilk fiyatının onda biri. Yer açmak içindir, kazanç yolu değildir; sıralama puanına ve görevlere sayılmaz.
+// Marketin en ucuz hâlinin bile çok altında kalmalı, yoksa al-sat kâr eder.
+export const SELL_RATE = 0.1;
+export const sellPrice = (level) => Math.floor(getShipCost(level, 0) * SELL_RATE);
+
 // Filonun güçlendirmesiz saniyelik kazancı. Gemiler pistte olmasa da sayılır ve en iyi gemiye göre bir taban vardır:
 // gemileri pistten çekerek elmasın fiyatı düşürülemez.
 export const fleetIncome = (levels, topLevel, bonus = 0) => Math.max(
