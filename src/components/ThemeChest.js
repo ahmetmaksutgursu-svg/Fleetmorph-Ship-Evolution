@@ -6,7 +6,7 @@ import { againGems, CHEST_ODDS, TIER_NAME, perkList } from '../constants/skins';
 import { play } from '../utils/sound';
 
 // Çark sandığı: çarkın "Çark sandığı" dilimi gelince aynı pencerede açılır. İçinden bir tema çıkar; tema zaten varsa fiyatının yarısı kadar elmas verir.
-const SHAKE_MS = 950;
+const SHAKE_MS = 450;
 const COLOR = { efsanevi: '#ffd84d', destansi: '#c99bff', siradan: '#7fe3d2' };
 
 const CSS = `
@@ -54,7 +54,7 @@ export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBac
       setIsShaking(false);
       setFound(result);
       play(result.skin.tier === 'siradan' ? 'reward' : 'win');
-    }, isQuick ? 120 : SHAKE_MS);
+    }, isQuick ? 0 : SHAKE_MS);
   };
   const go = (act) => { if (Date.now() >= readyAt.current) act(); };
 

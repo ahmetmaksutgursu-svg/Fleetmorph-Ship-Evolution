@@ -104,7 +104,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, start 
         {start > 1 && <li><Ico n="dumen" s={24} /><span>Zafer Denizi: ilk gemin <b>Seviye {start}</b></span></li>}
       </ul>
       <dl>
-        <div><dt style={{ color: '#ffb3a6' }}>Sıfırlanır</dt><dd>Gemilerin, altının, market fiyatları</dd></div>
+        <div><dt style={{ color: '#ffb3a6' }}>Sıfırlanır</dt><dd>Gemilerin, altının, market fiyatları, sıralamadaki altın puanın</dd></div>
         <div><dt style={{ color: '#8ff0b6' }}>Sende kalır</dt><dd>Elmas, görevler, hazineler, temalar, liman, albüm, toplam kazancın</dd></div>
       </dl>
       {step === 'emin' && ready ? (

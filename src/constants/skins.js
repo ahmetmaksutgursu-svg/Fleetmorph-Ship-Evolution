@@ -1,8 +1,8 @@
-// Deniz temaları (tema mağazası). Avantajlar satın alınınca kalıcıdır ve birikir; hangi görünümün kullanıldığı fark etmez.
+// Deniz temaları (tema mağazası). Yalnızca o an kullanılan temanın avantajı işler; sahip olunan diğerleri birikmez.
 // Resimleri tools/temalar.py üretir. perks: bonus: altın +%, away: sen yokken kazanç +%, chest: sandıklar %... sık, loot: korsan altını +%,
 // boost: güçlendirme süresi +%, market: market %... ucuz, laps: elmas turunun uzunluğu, spin: çarkın elmas fiyatı, boss: Melih Tuğra'yı yenince +elmas,
 // marti: çarktaki martı elmas kapamaz, start: yeniden doğunca ilk geminin seviyesi. Sıradan temaların avantajı yoktur, yalnızca görünümdür.
-// Mağazadaki altın bonuslarının toplamı (%70) ve Zafer Denizi'ninki (%25) sunucudaki puan sınırında da yazar (egri.js); değişirse orası da değişmeli.
+// Sunucudaki puan sınırı (egri.js) avantajların biriktiği zamandan kalma, bugünkünden geniştir: altın bonusu %70'i geçen bir tema eklenirse orası da değişmeli.
 export const DEFAULT_SKIN = 'mercan';
 export const SKINS = [
   { key: 'atlantis', name: 'Kayıp Atlantis', tier: 'efsanevi', cost: 100, note: 'Berrak suyun altında batık bir şehir', perks: { bonus: 12, boss: 5, market: 3 } },
@@ -55,13 +55,12 @@ const TEXT = {
 };
 export const perkList = (skin) => Object.entries(skin.perks).map(([k, n]) => TEXT[k](n)); // [simge, yazı]
 
-// Sahip olunan temaların birleşik etkisi: bonus yüzde olarak, laps ve spin en iyisi (yoksa null), diğerleri kat sayı
+// Kullanılan temanın etkisi: bonus yüzde olarak, laps ve spin yoksa null, diğerleri kat sayı
 // port: limanın katkısı (harbor.js harborPerks), aynı adlı avantajlara eklenir
-export const perksOf = (owned, port = {}) => {
-  const list = SKINS.filter((s) => owned.includes(s.key)).map((s) => s.perks);
-  const sum = (k) => list.reduce((t, p) => t + (p[k] || 0), port[k] || 0);
-  const best = (k) => list.reduce((m, p) => (p[k] && (!m || p[k] < m) ? p[k] : m), null);
-  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: best('laps'), spin: best('spin'), boss: sum('boss'), marti: sum('marti') > 0, start: Math.max(1, sum('start')) };
+export const perksOf = (key, port = {}) => {
+  const { perks } = skinOf(key);
+  const sum = (k) => (perks[k] || 0) + (port[k] || 0);
+  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: perks.laps || null, spin: perks.spin || null, boss: sum('boss'), marti: sum('marti') > 0, start: Math.max(1, sum('start')) };
 };
 
 // Temalar gelmeden önce yüksek seviyeye ulaşmış kaptanlara bir kez verilen elmas: Lv.50'de 20, Lv.80'de 80, Lv.100 ve sonrasında 160

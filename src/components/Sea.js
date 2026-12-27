@@ -120,12 +120,12 @@ const LAP = (() => {
 
 // Geminin tur animasyonu. Hareket hiç bitmeden döner: tur sonunda JavaScript'i beklemediği için yavaş telefonda da takılmaz.
 // Turlar ayrıca sayılır; her turda onLap(share) çağrılır (share: gerçek sürenin lapMs'e oranı). Duraklayınca gemi olduğu yerde bekler.
-export const LapRunner = ({ lapMs, isFast, isPaused, onLap, style, children }) => {
+export const LapRunner = ({ lapMs, speed = 1, isPaused, onLap, style, children }) => {
   const box = useRef(null);
   const run = useRef(null);
   const live = useRef({});
   const ms = onGrid(lapMs); // en çok 17 ms yuvarlanır; kazanç da aynı oranda verilir
-  Object.assign(live.current, { ms, share: ms / lapMs, rate: isFast ? 2 : 1, isPaused, onLap });
+  Object.assign(live.current, { ms, share: ms / lapMs, rate: speed, isPaused, onLap });
 
   // Sıradaki turun biteceği ana sayaç kurar
   const wait = () => {
@@ -167,7 +167,7 @@ export const LapRunner = ({ lapMs, isFast, isPaused, onLap, style, children }) =
     if (isPaused) a.pause(); else a.play();
     pace();
     wait();
-  }, [isFast, isPaused]);
+  }, [speed, isPaused]);
 
   return <div ref={box} style={style}>{children}</div>;
 };

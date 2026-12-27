@@ -17,6 +17,7 @@ const CSS = `
 .gd-tasi { animation: gd-tasi 2s ease-in-out infinite }
 @keyframes gd-tasi { 0% { transform: none; opacity: 0 } 12% { transform: none; opacity: 1 } 24% { transform: scale(.88) } 72% { transform: translate(var(--dx), var(--dy)) scale(.88); opacity: 1 } 88%, 100% { transform: translate(var(--dx), var(--dy)); opacity: 0 } }
 .gd-dokun { animation: gd-dokun .9s ease-in-out infinite } @keyframes gd-dokun { 50% { transform: translateY(9px) scale(.9) } }
+.gd-ustten { top: -50px; left: 50%; margin: 0 0 0 -20px; animation: gd-ustten .9s ease-in-out infinite } @keyframes gd-ustten { from, to { transform: rotate(180deg) } 50% { transform: translateY(9px) rotate(180deg) } }
 .gd-halka { position: absolute; inset: -4px; z-index: 97; border-radius: 15px; border: 3px solid #ffd75e; pointer-events: none; animation: gd-halka 1s ease-in-out infinite alternate } @keyframes gd-halka { to { opacity: .25; transform: scale(1.05) } }
 `;
 
@@ -29,8 +30,8 @@ const Hand = ({ className, style }) => (
 export const GuideHand = ({ from, to }) => (to
   ? <Hand key={`${from}-${to}`} className="gd-tasi" style={{ left: from[0], top: from[1], '--dx': `${to[0] - from[0]}px`, '--dy': `${to[1] - from[1]}px` }} />
   : <Hand key={`${from}`} className="gd-dokun" style={{ left: from[0], top: from[1] }} />);
-// Düğmenin üstünde: parlayan çerçeve ve dokunan el
-export const GuideMark = () => <><div className="gd-halka" /><Hand className="gd-dokun" style={{ left: '50%', top: '42%' }} /></>;
+// Düğmenin çevresinde parlayan çerçeve ve düğmeyi yukarıdan gösteren el (fiyatı kapatmasın)
+export const GuideMark = () => <><div className="gd-halka" /><Hand className="gd-ustten" /></>;
 
 const cell = (i) => [135 + (i % 2) * 70, 130 + Math.floor(i / 2) * 70]; // ızgara gözünün ortası
 // Oyunun o anki hâline göre adım. button: "Hızlı al" düğmesi gösterilir
@@ -38,7 +39,7 @@ export const guideStep = ({ grid, tracked, bought, merges, chests, canAfford }) 
   const at = (f) => grid.findIndex((s) => s && f(s));
   const chest = at((s) => s.isChest), free = at((s) => !s.isChest && !s.isGhost), ghost = at((s) => s.isGhost);
   if (merges > 0) return { no: 5, text: 'Harika kaptan! Birleştirdikçe gemilerin büyür, 200. seviyeye kadar yolun açık. Elmas için Görevler\'e bak.' };
-  if (free < 0 && ghost < 0 && !bought && chest < 0) return { no: 1, text: 'Hoş geldin kaptan! İlk gemini al.', button: true };
+  if (free < 0 && ghost < 0 && !bought && chest < 0) return { no: 1, text: 'Hoş geldin kaptan! İlk gemin hediye, al bakalım.', button: true };
   if (!tracked && free >= 0) return { no: 2, text: 'Gemini kesik çizgili piste sürükle. Her turda altın kazandırır.', from: cell(free), to: [40, 215] };
   const pair = grid.findIndex((s, i) => s && !s.isChest && i !== free && free >= 0 && Number(s.level) === Number(grid[free].level));
   if (pair >= 0) return { no: 4, text: 'Şimdi bu gemiyi aynı seviyedeki geminin üstüne sürükle, birleşsinler!', from: cell(free), to: cell(pair) };

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { GoogleButton } from './AuthScreen';
 import { toast } from './Toast';
 import { heldCredential } from '../utils/api';
+import { joinRanking } from '../utils/ranking';
 
 // Cihazlar arası kaydın pencereleri: ilk soru, denetleniyor, hangi kayıtla devam edilsin
 const CSS = `
@@ -12,6 +13,7 @@ const CSS = `
 .cp h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #fff } .cp p { margin: 0 }
 .cp button { display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 14px; font: inherit; cursor: pointer }
 .cp .cp-main { margin-top: 16px; padding: 12px; border-bottom: 4px solid #B9780F; background: #FFC832; color: #3b2300; font-size: 16px; font-weight: 900 }
+.cp .cp-iki { margin-top: 10px; padding: 11px; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; font-weight: 700 }
 .cp .cp-link { margin-top: 10px; padding: 8px; background: none; color: #9fb6d6 }
 .cp .cp-card { margin-top: 12px; padding: 12px 14px; border: 1.5px solid rgba(0,229,255,.5); background: rgba(255,255,255,.07); color: #fff; text-align: left }
 .cp .cp-card:hover, .cp .cp-card:focus-visible { background: rgba(0,229,255,.18) } .cp-card b { display: block; color: #FFC832; font-size: 16px }
@@ -31,23 +33,27 @@ const Choice = ({ title, data, format, onClick, isBest }) => (
   </button>
 );
 
-export function CloudAsk({ account, cloud, onClose }) {
-  const [needsGoogle, setNeedsGoogle] = useState(false);
-  const isLogin = cloud.status === 'login';
+// joined: oyuncu zaten sıralamada. Değilse tek onayla hem kaydı açılır hem sıralamaya girer; yalnızca kaydı da seçebilir
+export function CloudAsk({ account, cloud, joined, onClose }) {
+  const [needsGoogle, setNeedsGoogle] = useState(null); // Google onayından sonra ne yapılacağı: 'hepsi' ya da 'kayit'
+  const isLogin = cloud.status === 'login', canJoin = !isLogin && !joined;
   const [isBusy, setIsBusy] = useState(false);
-  const enable = async (id, credential) => {
+  const enable = async (id, credential, what) => {
     if (id !== account) return toast('Bu oyunda açık olan Google hesabını seçmelisin.');
     setIsBusy(true);
-    if (await cloud.enable(credential)) onClose();
-    else { setIsBusy(false); toast('Açılamadı. Bağlantını kontrol edip tekrar dene.'); }
+    if (await cloud.enable(credential)) {
+      if (what === 'hepsi') toast(await joinRanking(id, credential) ? 'Hoş geldin kaptan! Kaydın açık, sıralamadasın.' : 'Kaydın açıldı. Sıralamaya şu an bağlanılamadı, Sıralama düğmesinden katılabilirsin.', 'kupa');
+      onClose();
+    }    else { setIsBusy(false); toast('Açılamadı. Bağlantını kontrol edip tekrar dene.'); }
   };
-  const accept = () => { const c = heldCredential(account); if (c) enable(account, c); else setNeedsGoogle(true); };
+  const accept = (what) => { const c = heldCredential(account); if (c) enable(account, c, what); else setNeedsGoogle(what); };
   return (
-    <Shell title={isLogin ? 'Bu cihazı yeniden bağla' : 'Telefonda da bilgisayarda da oyna'}>
-      <p>{isLogin ? 'Google ile doğrulayana kadar bu cihazdaki ilerlemen diğer cihazlarına geçmez.' : 'Açarsan oyundaki ilerlemen yurt dışındaki sunucuda saklanır. Aynı Google hesabıyla girdiğin her cihazda kaldığın yerden devam edersin.'}</p>
-      {needsGoogle ? <GoogleButton onSuccess={enable} /> : <button className="cp-main" disabled={isBusy} onClick={accept}>{isBusy ? 'AÇILIYOR…' : 'KABUL ET VE AÇ'}</button>}
+    <Shell title={isLogin ? 'Bu cihazı yeniden bağla' : canJoin ? 'Kaydını sakla, sıralamaya katıl' : 'Telefonda da bilgisayarda da oyna'}>
+      <p>{isLogin ? 'Google ile doğrulayana kadar bu cihazdaki ilerlemen diğer cihazlarına geçmez.' : canJoin ? 'Kabul edersen ilerlemen yurt dışındaki sunucuda saklanır ve her cihazda kaldığın yerden devam edersin. Kaptan adın, puanların, varsa yıldızın, unvanın ve oyunu bitirdiğin gün sıralamada herkese görünür.' : 'Açarsan oyundaki ilerlemen yurt dışındaki sunucuda saklanır. Aynı Google hesabıyla girdiğin her cihazda kaldığın yerden devam edersin.'}</p>
+      {needsGoogle ? <GoogleButton onSuccess={(id, credential) => enable(id, credential, needsGoogle)} /> : <button className="cp-main" disabled={isBusy} onClick={() => accept(canJoin ? 'hepsi' : 'kayit')}>{isBusy ? 'AÇILIYOR…' : canJoin ? 'KABUL ET VE KATIL' : 'KABUL ET VE AÇ'}</button>}
+      {canJoin && !needsGoogle && !isBusy && <button className="cp-iki" onClick={() => accept('kayit')}>Yalnızca kaydımı sakla</button>}
       <button className="cp-link" onClick={() => { if (!isLogin) cloud.dismiss(); onClose(); }}>Şimdi değil</button>
-      <p className="cp-note">Ayarlardan istediğin an açıp kapatabilirsin. <a href="/gizlilik" target="_blank" rel="noreferrer" style={{ color: '#7fe3ff' }}>Aydınlatma metni</a></p>
+      <p className="cp-note">{canJoin ? 'İkisini de istediğin an kapatıp silebilirsin.' : 'Ayarlardan istediğin an açıp kapatabilirsin.'} <a href="/gizlilik" target="_blank" rel="noreferrer" style={{ color: '#7fe3ff' }}>Aydınlatma metni</a></p>
     </Shell>
   );
 }

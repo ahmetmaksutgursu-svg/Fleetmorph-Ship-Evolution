@@ -4,7 +4,7 @@ import Ico from './Ico';
 
 // Kısa uyarı yazıları. Açık pencerelerin üstünde görünür, dokunmayı engellemez.
 let show = null;
-export const toast = (text, icon) => { if (show) show({ text, icon, key: Date.now() + Math.random() }); };
+export const toast = (text, icon, ms = 2600) => { if (show) show({ text, icon, ms, key: Date.now() + Math.random() }); };
 
 const CSS = `
 @keyframes ts-in { from { transform: translate(-50%, -24px); opacity: 0 } to { transform: translate(-50%, 0); opacity: 1 } }
@@ -19,7 +19,7 @@ export default function ToastHost() {
   useEffect(() => { show = setItem; return () => { show = null; }; }, []);
   useEffect(() => {
     if (!item) return;
-    const timer = setTimeout(() => setItem(null), 2600);
+    const timer = setTimeout(() => setItem(null), item.ms);
     return () => clearTimeout(timer);
   }, [item]);
   return createPortal(

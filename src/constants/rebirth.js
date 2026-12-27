@@ -1,5 +1,5 @@
 // Yeniden doğuş: ızgaradaki 10 geminin hepsi son seviyeye gelince filo sıfırlanır, karşılığında bir yıldız alınır.
-// Sıfırlanan: gemiler, altın, market fiyatları, en yüksek seviye. Kalan: elmas, görevler, hazineler, temalar, liman, unvanlar, albüm, toplam kazanç.
+// Sıfırlanan: gemiler, altın, market fiyatları, en yüksek seviye, genel sıralamanın altın puanı (sıra önce yıldıza bakar). Kalan: elmas, görevler, hazineler, temalar, liman, unvanlar, albüm, toplam kazanç.
 // Her yıldız kazancı kalıcı olarak STAR_BONUS yüzde artırır (en çok STAR_CAP yıldıza kadar; sonrası yalnızca sıralama içindir).
 // Turların süresini "node tools/gorev.mjs 1 dogus" yazar: ~23,5 saat, 1 yıldızla ~19,5, 5 yıldızla ~11. STAR_BONUS ya da STAR_CAP artarsa sunucu da (egri.js) bunu okur.
 import { MAX_LEVEL } from './economy';

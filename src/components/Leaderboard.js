@@ -5,6 +5,8 @@ import { toast } from './Toast';
 import { TITLE_COLOR, titleBy } from '../constants/titles';
 import { starInk } from '../constants/rebirth';
 import { REBIRTH_CSS, StarName } from './Rebirth';
+import { FIRST_PRIZE_WEEK, MERGE_POINTS, MIN_POINTS, POINTS, PRIZES } from '../constants/race';
+import { shownNow } from '../utils/time';
 import { PRIVACY } from '../constants/privacy';
 import { heldCredential } from '../utils/api';
 import { deleteRanking, fetchLegends, joinRanking } from '../utils/ranking';
@@ -32,6 +34,10 @@ const CSS = `${REBIRTH_CSS}
 .lb-duvar ol { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 7px } .lb-duvar li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,231,166,.09); text-align: left } .lb-duvar li > b { flex: none; width: 24px; font-size: 15px; font-weight: 800; color: #e8bd5c; font-variant-numeric: tabular-nums } .lb-duvar li > div:nth-child(2) { flex: 1; min-width: 0 }
 .lb-duvar li small { display: block; margin-top: 1px; font-size: 12px; color: #cbbf9f } .lb-duvar li.ilk { box-shadow: inset 0 0 0 1.5px #e8bd5c } .lb-durum { margin-top: 12px !important; font-weight: 600; color: #ffd98a !important }
 .lb-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 14px; font-size: 12px; color: #a9bddb } .lb-foot p { width: 100%; margin: 0; text-align: center }
+.lb-kalan { margin: 0 0 10px; text-align: center; font-size: 13px; color: #c3d4ec } .lb-kalan b { color: #ffd75e; font-variant-numeric: tabular-nums }
+.lb-odul { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; font-size: 13px; font-weight: 800; color: #a9ecff } .lb-row .lb-odul { flex: none; height: auto; font-size: 12px } .lb-hafta .lb-seat:nth-child(3) .lb-step { height: 28px } .lb-hafta .lb-score { color: #ffe7a6 }
+.lb-kural { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: rgba(4,14,34,.45) } .lb-kural ul { margin: 0; padding: 0; list-style: none } .lb-kural li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13px; color: #dbe7f8 } .lb-kural li b { flex: none; color: #ffd75e; font-variant-numeric: tabular-nums } .lb-kural p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #a9bddb }
+.lb-gecen { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.045); font-size: 13px; color: #c3d4ec } .lb-gecen b { display: block; margin-bottom: 4px; color: #fff } .lb-gecen span { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0 } .lb-gecen span > i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal }
 .lb-gizli h4 { margin: 0 0 3px; font-size: 14px; color: #ffd75e } .lb-gizli p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #d5e1f2 }
 `;
 const Name = ({ row }) => {
@@ -74,7 +80,78 @@ function LegendWall({ isLegend, legend, joined, percent }) {
   );
 }
 
-// tab: 'sira' ya da 'duvar'
+const points = (n) => Math.floor(n).toLocaleString('tr-TR');
+const Points = ({ row }) => <div className="lb-score">{points(row.score)} puan</div>;
+const Prize = ({ n }) => <div className="lb-odul" aria-label={`${n} elmas ödül`}><Ico n="elmas" s={15} />{n}</div>;
+const left = (ms) => { const m = Math.max(1, Math.ceil(ms / 60e3)), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `${d} gün ${h % 24} saat` : h ? `${h} saat ${m % 60} dakika` : `${m} dakika`; };
+const Podium = ({ list, Value, format, prizes }) => (
+  <div className="lb-pod">
+    {[0, 1, 2].map((i) => {
+      const row = list[i];
+      return (
+        <div key={i} className={`lb-seat${!row ? ' lb-bos' : row.me ? ' lb-ben' : ''}`}>
+          <div className="lb-coin">{i + 1}</div>
+          {row ? <><Name row={row} /><Value row={row} format={format} /></> : <div className="lb-name">Boş</div>}
+          <div className="lb-step">{prizes && <Prize n={prizes[i]} />}</div>
+        </div>
+      );
+    })}
+  </div>
+);
+const Rows = ({ list, Value, format, prizes }) => list.slice(3).map((row, i) => (
+  <div key={row.me ? 'ben' : `${i}${row.name}`} className={`lb-row${row.me ? ' lb-ben' : ''}`}>
+    <span className="lb-no">{i + 4}</span><Name row={row} />{prizes && prizes[i + 3] && row.score >= MIN_POINTS && <Prize n={prizes[i + 3]} />}<Value row={row} format={format} />
+  </div>
+));
+
+// Haftalık yarış (race.js, ranking.week). onJoin: katılma onayının olduğu sekmeye götürür
+function WeekRace({ week, joined, status, onJoin }) {
+  const [showRules, setShowRules] = useState(false);
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 20e3); return () => clearInterval(t); }, []);
+  if (!week) return <div className="lb-me"><p>{status === 'loading' ? 'Yarış yükleniyor…' : 'Yarışa ulaşılamıyor. İnternete bağlanınca açılır, topladığın puan kaybolmaz.'}</p></div>;
+  const { rank, rival, points: mine, local, lag, list, past, end, no } = week;
+  const prizes = no >= FIRST_PRIZE_WEEK ? PRIZES : null;
+  return (
+    <div className="lb-hafta">
+      <p className="lb-kalan">Yarışın bitmesine <b>{left(end - shownNow())}</b> var</p>
+      <div className="lb-me">
+        {!joined ? (
+          <>
+            <b style={{ fontSize: 16 }}>{local ? `Bu hafta ${points(local)} puan topladın` : 'Bu haftanın yarışı sürüyor'}</b>
+            <p>Yarışa girmek için sıralamaya katılman yeterli. Şimdiye kadarki puanın da sayılır.</p>
+            <button className="pn-gold" onClick={onJoin}>Sıralamaya katıl</button>
+          </>
+        ) : (
+          <div className="lb-stat">
+            <div className="lb-rank"><small>Bu hafta</small>{rank ? `#${rank}` : '–'}</div>
+            <div>
+              <strong>{points(mine)} puan</strong>
+              <p>{!mine ? 'Gemi birleştirince yarışa girersin.' : rank === 1 ? 'Yarışın lideri sensin!' : rival ? <>Önünde {rival.name} var. Geçmek için <b>{points(rival.gap)}</b> puan topla.</> : 'İlk 50 için puan topla.'}</p>
+              {prizes && mine > 0 && mine < MIN_POINTS && <p>Ödül alabilmek için en az {MIN_POINTS} puan gerekiyor.</p>}
+              {lag > 0 && <p style={{ color: '#ffd98a' }}>{points(lag)} puanın doğrulanıyor.</p>}
+            </div>
+          </div>
+        )}
+      </div>
+      <Podium list={list} Value={Points} prizes={prizes} />
+      <Rows list={list} Value={Points} prizes={prizes} />
+      <button className="pn-link" style={{ display: 'block', margin: '10px auto 8px' }} aria-expanded={showRules} onClick={() => setShowRules((v) => !v)}>{showRules ? 'Kuralları gizle' : 'Puan nasıl kazanılır?'}</button>
+      {showRules && (
+        <div className="lb-kural">
+          <ul>
+            {[['Gemi birleştir', `1-${MERGE_POINTS[0]}`], ['Hediye sandığı aç', POINTS.chest], ['Korsan gemisi batır', POINTS.raid], ['Korsan Melih Tuğra\'yı yen', POINTS.raid + POINTS.boss], ['Üç günlük görevi bitir', POINTS.tasks], ['Yeniden doğ', POINTS.rebirth]].map(([t, n]) => <li key={t}><span>{t}</span><b>{n}</b></li>)}
+          </ul>
+          <p>Birleştirdiğin gemi filonun en büyüğüne ne kadar yakınsa o kadar puan verir. Altın sayılmaz, bu yüzden yeni kaptan da eski kaptanla yarışabilir.</p>
+          <p>{prizes ? 'Yarış' : 'Elmas ödülleri önümüzdeki Pazartesi başlıyor. Yarış'} her Pazartesi 00.00'da yeniden başlar. İlk 10 kaptan en az {MIN_POINTS} puanla elmas kazanır: {PRIZES[0]}, {PRIZES[1]}, {PRIZES[2]}, sonrakiler {PRIZES[3]}. Ödülün oyunu açınca kendiliğinden gelir.</p>
+        </div>
+      )}
+      {past.length > 0 && <div className="lb-gecen"><b>Geçen haftanın ilk üçü</b>{past.map((r, i) => <span key={r.name}><i>{i + 1}. {r.name}</i>{points(r.score)} puan</span>)}</div>}
+    </div>
+  );
+}
+
+// tab: 'sira', 'hafta' ya da 'duvar'
 export default function Leaderboard({ ranking, account, format, isLegend, percent, tab, onTab, onLogin, onRename, onTitles }) {
   const { status, joined, list, rank, rival, lag, isStarLate, message } = ranking;
   const [needsGoogle, setNeedsGoogle] = useState(false);
@@ -109,10 +186,11 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
 
   const tabs = (
     <div className="lb-sek" role="tablist">
-      {[['sira', 'Sıralama'], ['duvar', 'Efsaneler Duvarı']].map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)}>{n}</button>)}
+      {[['sira', 'Genel'], ['hafta', 'Haftalık'], ['duvar', 'Efsaneler']].map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)}>{n}</button>)}
     </div>
   );
   if (tab === 'duvar') return <><style>{CSS}</style>{tabs}<LegendWall isLegend={isLegend} legend={ranking.legend} joined={joined} percent={percent} /></>;
+  if (tab === 'hafta') return <><style>{CSS}</style>{tabs}<WeekRace week={ranking.week} joined={joined} status={status} onJoin={() => onTab('sira')} /></>;
 
   const mine = list.find((r) => r.me);
   const hasList = status !== 'off' && !isLoading;
@@ -145,32 +223,14 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
                 <b style={{ fontSize: 16 }}>{rank ? `Bu puanla sıran #${rank} olurdu` : 'Henüz ilk 50 dışındasın'}</b>
                 {account ? (
                   <>
-                    <p>Katılırsan kaptan adın, puanın, varsa yıldızın, görevlerin tamamını bitirdiğin gün ve seçersen unvanın yurt dışındaki sunucuda saklanır ve herkese görünür. İstediğin an çıkıp silebilirsin.</p>
+                    <p>Katılırsan kaptan adın, puanın, haftalık yarış puanın, varsa yıldızın, görevlerin tamamını bitirdiğin gün ve seçersen unvanın yurt dışındaki sunucuda saklanır ve herkese görünür. İstediğin an çıkıp silebilirsin.</p>
                     {needsGoogle ? <GoogleButton onSuccess={handleJoin} /> : <button className="pn-gold" onClick={accept}>Kabul et ve katıl</button>}
                   </>
                 ) : <><p>Sıralamaya girmek için Google ile giriş yap.</p><button className="pn-gold" onClick={onLogin}>Giriş yap</button></>}
               </>
             )}
       </div>
-      {hasList && (
-        <div className="lb-pod">
-          {[0, 1, 2].map((i) => {
-            const row = list[i];
-            return (
-              <div key={i} className={`lb-seat${!row ? ' lb-bos' : row.me ? ' lb-ben' : ''}`}>
-                <div className="lb-coin">{i + 1}</div>
-                {row ? <><Name row={row} /><Score row={row} format={format} /></> : <div className="lb-name">Boş</div>}
-                <div className="lb-step" />
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {hasList && list.slice(3).map((row, i) => (
-        <div key={row.me ? 'ben' : `${i}${row.name}`} className={`lb-row${row.me ? ' lb-ben' : ''}`}>
-          <span className="lb-no">{i + 4}</span><Name row={row} /><Score row={row} format={format} />
-        </div>
-      ))}
+      {hasList && <><Podium list={list} Value={Score} format={format} /><Rows list={list} Value={Score} format={format} /></>}
       <div className="lb-foot">
         {hasList && <p style={status === 'error' ? { color: '#ffb4a8' } : undefined}>{status === 'error' ? 'Bağlantı koptu, eski liste gösteriliyor.' : 'Liste 15 saniyede bir yenilenir.'}</p>}
         {joined && <button className="pn-link" onClick={onTitles}>Unvanını seç</button>}

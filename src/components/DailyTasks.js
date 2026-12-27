@@ -3,6 +3,7 @@ import Ico from './Ico';
 import { BOX_PRIZES } from '../constants/economy';
 import { untilMidnight } from '../constants/daily';
 import { formatChance } from '../constants/items';
+import { shownNow } from '../utils/time';
 
 const CSS = `
 .gg { margin-bottom: 18px; padding: 14px 12px 12px; border-radius: 18px; background: linear-gradient(180deg, rgba(47,127,184,.34), rgba(18,58,104,.3)); box-shadow: inset 0 0 0 1px rgba(133,190,240,.3) }
@@ -22,7 +23,7 @@ const CSS = `
 @keyframes gg-pop { 0% { transform: scale(.85); opacity: 0 } 60% { transform: scale(1.03) } }
 @media (prefers-reduced-motion: reduce) { .gg-hazir > *, .gg-win { animation: none !important } }
 `;
-const left = () => { const m = Math.ceil(untilMidnight() / 60e3); return m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
+const left = () => { const m = Math.ceil(untilMidnight(shownNow()) / 60e3); return m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
 
 // list: dailyList(...). onOpen sandığı açar ve çıkanları döndürür: [{ icon | image, label }]. describe(prize): ödülün yazısı
 export default function DailyTasks({ list, boxes, format, describe, onOpen }) {

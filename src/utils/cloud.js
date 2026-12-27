@@ -7,6 +7,7 @@ import { claimTab, loadSave, ownsTab, writeSave } from './save';
 
 // Cihazlar arası kayıt: oyuncu açarsa ilerlemesi sunucuda da durur. Kapalıyken sunucuya ilerleme gitmez.
 // Tarayıcıdaki kayıt: { on, asked, t: oturum anahtarı, base: sunucudaki son bilinen sürüm, basePlayed: o andaki oyun süresi,
+//   davet: kayıt ve sıralama birlikte soruldu (27 Ara 2026'dan önce yalnızca kayıt sorulurdu, kabul etmeyene bir kez daha sorulur),
 //   pending / pendingPlayed: gönderilip cevabı henüz gelmeyen sürüm, reasked: anahtarı olmayan eski girişe bir kez daha soruldu }
 // Hesabın sunucuda kaydı varsa o hesapla girilen her cihaz ona bağlanır; tek hesap iki ayrı oyun olamaz.
 // Aynı anda tek cihaz oynar: oyun bir cihazda açılınca diğeri son halini kaydedip durur ('taken'), yeni cihaz o kayıtla başlar.
@@ -22,7 +23,7 @@ const LOCAL_ONLY = ['soundEnabled', 'soundVolume', 'musicEnabled', 'musicVolume'
 export const readCloud = (id) => { try { return JSON.parse(window.localStorage.getItem(KEY + id)) || {}; } catch (e) { return {}; } };
 const patch = (id, p) => { try { window.localStorage.setItem(KEY + id, JSON.stringify({ ...readCloud(id), ...p })); } catch (e) { /* depolama kapalı */ } };
 const setBase = (id, base, basePlayed) => patch(id, { base, basePlayed, pending: null, pendingPlayed: null });
-const turnOff = (id) => { try { window.localStorage.setItem(KEY + id, JSON.stringify({ on: false, asked: true, t: readCloud(id).t })) ; } catch (e) { /* depolama kapalı */ } };
+const turnOff = (id) => { try { window.localStorage.setItem(KEY + id, JSON.stringify({ on: false, asked: true, davet: true, t: readCloud(id).t })) ; } catch (e) { /* depolama kapalı */ } };
 export const forgetCloud = (id) => { try { window.localStorage.removeItem(KEY + id); } catch (e) { /* depolama kapalı */ } };
 
 const played = (d) => (d && d.clock && d.clock.played) || 0;
@@ -96,7 +97,7 @@ export const cloudLogin = async (id, credential) => {
 
 // Kaydı açık olmayan hesabın sunucuya soru sorabileceği anahtar. Yoksa oyuncuya bir kez daha sorulur.
 export const tokenOf = (id) => readCloud(id).t || rankToken(id);
-const isAsked = (id) => { const r = id ? readCloud(id) : {}; return !id || r.on || !!(r.asked && (tokenOf(id) || r.reasked)); };
+const isAsked = (id) => { const r = id ? readCloud(id) : {}; return !id || r.on || !!(r.asked && (r.davet || rankToken(id)) && (tokenOf(id) || r.reasked)); };
 
 // id: Google hesabının kayıt anahtarı (misafirde null). getData: oyunun o anki kaydı. onLoad: sunucudaki kayıt cihaza yazıldı, oyunu yeniden kur.
 export function useCloud({ id, active, getData, onLoad, onOff }) {
@@ -271,7 +272,7 @@ export function useCloud({ id, active, getData, onLoad, onOff }) {
   return {
     ...state,
     held: id ? !!heldCredential(id) : false,
-    dismiss: () => { patch(id, { asked: true, reasked: true }); set({ asked: true }); },
+    dismiss: () => { patch(id, { asked: true, reasked: true, davet: true }); set({ asked: true }); },
     resume: () => setRound((n) => n + 1), // diğer cihazdan oyunu geri al
     enable: async (credential) => {
       try {

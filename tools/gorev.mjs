@@ -84,8 +84,8 @@ if (process.argv[3] === 'dogus') { // node tools/gorev.mjs 1 dogus: ilk 200'e ve
   }
   process.exit();
 }
-if (process.argv[3] === 'zafer') { // node tools/gorev.mjs 1 zafer: Zafer Denizi yıldız turunu ne kadar kısaltır (bütün hazine ve mağaza temaları varken)
-  const z = SKINS.find((s) => s.key === 'zafer').perks, dolu = 2.13;
+if (process.argv[3] === 'zafer') { // node tools/gorev.mjs 1 zafer: Zafer Denizi yıldız turunu ne kadar kısaltır (bütün hazineler varken)
+  const z = SKINS.find((s) => s.key === 'zafer').perks, dolu = 1.43; // dört hazine; temalar birikmez
   for (const [ad, yildiz] of [['1 yıldız', 1.5], ['3 yıldız', 2.5], ['5 yıldız', 3.5]]) {
     const saat = (x) => x.t / 3600, a = run(Number(process.argv[2]) || 1, 150, true, true, yildiz * dolu), b = run(Number(process.argv[2]) || 1, 150, true, true, yildiz * (dolu + z.bonus / 100), z);
     console.log(ad.padEnd(10), `temasız ${saat(a).toFixed(1)} saat, Zafer Denizi ile ${saat(b).toFixed(1)} saat (%${Math.round((1 - b.t / a.t) * 100)} kısa); elmas ${a.p.lapGems} → ${b.p.lapGems} (tur)`);

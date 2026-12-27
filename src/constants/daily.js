@@ -1,4 +1,4 @@
-// Günlük görevler: her gün oyuncunun kendi saatiyle 00.00'da yenilenir. Beş kolay görevden üçü seçilir (herkeste aynı); üçü bitince bir sandık gelir.
+// Günlük görevler: her gün Türkiye saatiyle 00.00'da yenilenir (saat: utils/time.js). Beş kolay görevden üçü seçilir (herkeste aynı); üçü bitince bir sandık gelir.
 // Hepsi elmas harcamadan, 10-15 dakikalık oyunla biter.
 export const TASKS = {
   merges: { icon: 'zincir', goal: 20, title: () => '20 gemi birleştir' },
@@ -10,11 +10,12 @@ export const TASKS = {
 const KEYS = Object.keys(TASKS);
 const TRIOS = KEYS.flatMap((a, i) => KEYS.slice(i + 1).flatMap((b, j) => KEYS.slice(i + j + 2).map((c) => [a, b, c])));
 
-export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const TURKEY = 3 * 3600e3;
+export const dayKey = (ms) => new Date(ms + TURKEY).toISOString().slice(0, 10);
 export const dayNumber = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 864e5);
 export const tasksOf = (day) => TRIOS[(dayNumber(day) * 3) % TRIOS.length];
 // Yarın 00.00'a kalan süre (ms)
-export const untilMidnight = (now = new Date()) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+export const untilMidnight = (ms) => 864e5 - ((ms + TURKEY) % 864e5);
 
 const GOLD_SECONDS = 5 * 60;
 const nice = (n) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.max(1, Math.round(n / p)) * p; };

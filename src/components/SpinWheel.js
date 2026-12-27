@@ -99,8 +99,8 @@ const Grad = ({ id, a, b }) => (
   </radialGradient>
 );
 
-// isTreasure: hazine çarkı; elmasla değil, kazanılan hakla (spins) çevrilir. waitText: hazine çarkı ya da çark sandığı birazdan açılacak
-export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, waitText, owned, onStart, onFinish, onBack }) {
+// isTreasure: hazine çarkı; elmasla değil, kazanılan hakla (spins) çevrilir. nextText: kazanılan hazine çarkı ya da çark sandığı birazdan kendiliğinden açılır, düğme (onNext) hemen açar
+export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, nextText, onNext, owned, onStart, onFinish, onBack }) {
   const parts = slices(rewards);
   const treasure = parts.find((_, i) => rewards[i].type === 'treasure');
   const treasureMid = treasure ? treasure.mid : null;
@@ -123,8 +123,9 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
 
   useEffect(() => () => { cancelAnimationFrame(rafRef.current); clearTimeout(waitRef.current); clearTimeout(calmRef.current); }, []);
 
-  const canSpin = !spinning && !waitText && (isTreasure ? spins > 0 : diamonds >= cost);
+  const canSpin = !spinning && !nextText && (isTreasure ? spins > 0 : diamonds >= cost);
   const canSeries = canSpin && !isTreasure && diamonds >= cost * SERIES;
+  const isNext = !spinning && !!nextText;
   const isDone = isTreasure && !spinning && !spins; // hak bitti, düğme ana çarka döndürür
 
   const isEarly = () => {
@@ -377,14 +378,14 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8, alignSelf: 'stretch', marginTop: 8 }}>
-      <TouchableOpacity onPress={spinning ? skipNow : isDone ? goBack : () => spin(1)} disabled={!canSpin && !isDone && !spinning} style={{ flex: 1, paddingVertical: 13, borderRadius: 14, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', backgroundColor: canSpin ? '#FFC832' : isDone || spinning ? '#1d4f94' : '#3a4a63', borderBottomWidth: 4, borderBottomColor: canSpin ? '#B9780F' : isDone || spinning ? '#0c2650' : '#263448' }}>
-        <Text style={{ color: canSpin ? '#3b2300' : isDone || spinning ? '#fff' : '#9fb0c8', fontWeight: '800', fontSize: 16 }}>
-          {spinning ? 'Atla' : waitText ? waitText : isDone ? 'Kaptanın çarkına dön' : isTreasure ? 'Hazineyi çevir' : diamonds < cost ? `${cost} elmas gerekli` : `Çevir: ${cost}`}
+      <TouchableOpacity onPress={spinning ? skipNow : isNext ? onNext : isDone ? goBack : () => spin(1)} disabled={!canSpin && !isNext && !isDone && !spinning} style={{ flex: 1, paddingVertical: 13, borderRadius: 14, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', backgroundColor: canSpin || isNext ? '#FFC832' : isDone || spinning ? '#1d4f94' : '#3a4a63', borderBottomWidth: 4, borderBottomColor: canSpin || isNext ? '#B9780F' : isDone || spinning ? '#0c2650' : '#263448' }}>
+        <Text style={{ color: canSpin || isNext ? '#3b2300' : isDone || spinning ? '#fff' : '#9fb0c8', fontWeight: '800', fontSize: 16 }}>
+          {spinning ? 'Atla' : isNext ? nextText : isDone ? 'Kaptanın çarkına dön' : isTreasure ? 'Hazineyi çevir' : diamonds < cost ? `${cost} elmas gerekli` : `Çevir: ${cost}`}
         </Text>
         {canSpin && !isTreasure && <Ico n="elmas" s={22} style={{ marginLeft: 6 }} />}
       </TouchableOpacity>
 
-      {!isTreasure && !spinning && !waitText && (
+      {!isTreasure && !spinning && !nextText && (
         <TouchableOpacity onPress={() => spin(SERIES)} disabled={!canSeries} style={{ flex: 1, paddingVertical: 13, borderRadius: 14, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', backgroundColor: canSeries ? '#2f8fe0' : '#3a4a63', borderBottomWidth: 4, borderBottomColor: canSeries ? '#154f86' : '#263448' }}>
           <Text style={{ color: canSeries ? '#fff' : '#9fb0c8', fontWeight: '800', fontSize: 16 }}>{`${SERIES} kez: ${cost * SERIES}`}</Text>
           <Ico n="elmas" s={22} style={{ marginLeft: 6, opacity: canSeries ? 1 : 0.5 }} />

@@ -78,6 +78,10 @@ export const rollBox = (rnd = Math.random()) => {
 
 // --- Sen yokken kazanç --- filonun güçlendirmesiz kazancının küçük bir kısmı, sınırlı süre için. Sıralama puanına ve görevlere sayılmaz.
 // Bir gece (10 saat) uzak kalmak 2 saatlik kazanç eder: yaklaşık 1-3 seviye (tools/denge.mjs yazar).
+export const START_GEMS = 50; // yeni oyuncunun elması
+// Uzun süre girmeyen kaptana dönünce verilen hediye. minutes: kaç dakikalık altın (sıralamaya eklenmez), boost: 5x altın ve 5x hızın süresi.
+// offline: ayrı kaldığı sırada internetsiz bundan uzun oynadıysa aslında ayrı kalmamıştır, hediye gelmez
+export const RETURN = { after: 3 * 864e5, gems: 25, minutes: 20, boost: 5 * 60e3, offline: 10 * 60e3 };
 export const AWAY_RATE = 0.2;
 export const AWAY_MAX_MS = 10 * 3600e3;
 export const AWAY_MIN_MS = 5 * 60e3; // bundan kısa ayrılık sayılmaz
