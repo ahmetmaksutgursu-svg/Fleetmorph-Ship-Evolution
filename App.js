@@ -10,7 +10,7 @@ import { harborList, harborPerks, harborTotal } from './src/constants/harbor';
 import { TITLES, isEarned } from './src/constants/titles';
 import Harbor from './src/components/Harbor';
 import Titles, { TitleRow } from './src/components/Titles';
-import { DEFAULT_SKIN, LOOKS, countFeatured, isLocked, perksOf, rollSkin, skinOf, veteranGems } from './src/constants/skins';
+import { DEFAULT_SKIN, LOOKS, againGems, countFeatured, isLocked, perksOf, rollSkin, skinOf, veteranGems } from './src/constants/skins';
 import SpinWheel, { isSkipOn } from './src/components/SpinWheel';
 import MathCheck from './src/components/MathCheck';
 import AuthScreen from './src/components/AuthScreen';
@@ -1150,7 +1150,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     const isNew = !skins.includes(s.key);
     setBoxes(n => Math.max(0, n - 1));
     if (isNew) setSkins(list => (list.includes(s.key) ? list : [...list, s.key]));
-    else setDiamonds(d => d + s.cost);
+    else setDiamonds(d => d + againGems(s));
     return { skin: s, isNew };
   };
   // Zaten girmiş oyuncu Google'dan döndü: belge bellekte tutulur, onayı yine düğmeye basarak kendisi verir
@@ -1371,15 +1371,15 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     closeOffer();
     setSunk(null);
     Object.assign(clock, { owedShips: [], owedChests: 0, chest: 0, submarine: 0, gemHeat: 0, gemLaps: 0, raid: 0, tax: 0, boss: 0 });
-    maxLevelRef.current = 1;
+    maxLevelRef.current = perks.start;
     rebornAt.current = Date.now();
     setStats(s => ({ ...s, eskiAlim: (s.eskiAlim || 0) + bigBuys }));
-    setGrid(Array(grid.length).fill(null));
+    setGrid(grid.map((_, i) => (i === 0 && perks.start > 1 ? { id: `yeni-${Date.now()}`, level: perks.start } : null))); // Zafer Denizi'nin hediyesi
     setTrackShips([]);
     setCoins(50);
     setPurchaseCounts({});
-    setTopLevel(1);
-    setDaily(d => (d && !d.given ? { ...d, gold: newDaily(d.day, counters, coinPerSecond(1) * starRate(stars + 1)).gold } : d)); // günün altın hedefi yeni filoya göre
+    setTopLevel(perks.start);
+    setDaily(d => (d && !d.given ? { ...d, gold: newDaily(d.day, counters, coinPerSecond(perks.start) * starRate(stars + 1)).gold } : d)); // günün altın hedefi yeni filoya göre
     setStars(stars + 1);
     setDiamonds(d => d + STAR_GEMS);
     if (nextStarTitle && title !== 'okyanus') setTitle(nextStarTitle);
@@ -2064,7 +2064,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
       {/* YENİDEN DOĞUŞ */}
       <Panel visible={isRebirthOpen} width={420} icon="yildiz" title="Yeniden doğuş" subtitle={stars ? `${stars} yıldızın var` : 'Filonu sıfırla, yıldız kazan'} onClose={closeRebirth}>
-        <Rebirth name={playerName} stars={stars} ready={isRebirthReady} count={topShips(grid)} total={grid.length} next={nextStarTitle} onRebirth={rebirth} onClose={closeRebirth} />
+        <Rebirth name={playerName} stars={stars} ready={isRebirthReady} count={topShips(grid)} total={grid.length} next={nextStarTitle} start={perks.start} onRebirth={rebirth} onClose={closeRebirth} />
       </Panel>
 
       {/* FİLONU PAYLAŞ */}

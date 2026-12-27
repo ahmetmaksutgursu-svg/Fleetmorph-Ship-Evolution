@@ -16,7 +16,7 @@ Aynı gemileri birleştirip 200 seviyelik bir filo kurduğun, tarayıcıda çal�
 - 80. seviyeden sonra en yüksek geminin her 25 turunda elmas
 - 13 deniz teması: 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Bütün ekranı değiştirir; efsanevi ve destansı olanlar kalıcı avantaj verir. Elmasla alınır ya da çark sandığından çıkar
 - Elmasla yükseltilen 5 bina (Liman) ve oynadıkça açılan, sıralamada görünen 21 unvan
-- Görevlerin %100'ünü bitirene final sahnesi, satılmayan "Zafer Denizi" teması ve Efsaneler Duvarı'nda bir yer
+- Görevlerin %100'ünü bitirene final sahnesi, satılmayan ve en güçlü avantajları taşıyan "Zafer Denizi" teması ve Efsaneler Duvarı'nda bir yer
 - Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu; bütün filo 200. seviye olunca yeniden doğuş: filo sıfırlanır, karşılığında yıldız, kalıcı altın bonusu, renkli isim ve özel unvan gelir
 - Yeni oyuncuya adım adım giriş rehberi
 - Elmas borç isteyen Keşifçi Oruçhan, haraç isteyen Kaptan Demirkanca ve filosu

@@ -68,7 +68,7 @@ const Stars = ({ n }) => (
 );
 
 // next: bu doğuşla gelen unvanın anahtarı ya da null. onRebirth true dönerse doğuş gerçekleşmiştir.
-export default function Rebirth({ name, stars, ready, count, total, next, onRebirth, onClose }) {
+export default function Rebirth({ name, stars, ready, count, total, next, start = 1, onRebirth, onClose }) { // start: yeni filonun ilk gemisinin seviyesi (Zafer Denizi)
   const [step, setStep] = useState('bilgi'); // bilgi, emin, bitti
   const won = step === 'bitti';
   const [title] = useState(next); // doğuştan sonra değişmesin
@@ -101,6 +101,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, onRebi
         <li><Ico n="elmas" s={24} /><span><b>{STAR_GEMS} elmas</b></span></li>
         <li><Ico n="yildiz" s={24} /><span>Sıralamada <StarName stars={stars + 1}><strong>renkli isim</strong></StarName>, yıldız ve yıldızı az olanların üstünde yer</span></li>
         {t && <li><Ico n="madalya" s={24} /><span>Yeni unvan: <b>{t.name}</b></span></li>}
+        {start > 1 && <li><Ico n="dumen" s={24} /><span>Zafer Denizi: ilk gemin <b>Seviye {start}</b></span></li>}
       </ul>
       <dl>
         <div><dt style={{ color: '#ffb3a6' }}>Sıfırlanır</dt><dd>Gemilerin, altının, market fiyatları</dd></div>
@@ -108,7 +109,7 @@ export default function Rebirth({ name, stars, ready, count, total, next, onRebi
       </dl>
       {step === 'emin' && ready ? (
         <div className="yd-emin">
-          <p>{total} gemin ve bütün altının silinecek, Seviye 1'den başlayacaksın. Bu geri alınamaz.</p>
+          <p>{total} gemin ve bütün altının silinecek, {start > 1 ? `Seviye ${start} bir gemiyle` : 'Seviye 1\'den'} başlayacaksın. Bu geri alınamaz.</p>
           <button className="pn-gold" onClick={() => { if (onRebirth()) setStep('bitti'); }}>Evet, yeniden doğ</button>
           <button className="pn-link" onClick={() => setStep('bilgi')}>Vazgeç</button>
         </div>

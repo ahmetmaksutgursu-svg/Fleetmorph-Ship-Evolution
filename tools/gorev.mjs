@@ -6,18 +6,20 @@ const read = (f) => fs.readFileSync(new URL(`../src/constants/${f}.js`, import.m
 const E = await load(read('economy'));
 const { QUESTS } = await load(read('quests').replace(/import \{[^}]*\} from '.\/economy';/, `const NUMBER_UNITS = ${JSON.stringify(E.NUMBER_UNITS)}; const MAX_LEVEL = ${E.MAX_LEVEL};`));
 const { ITEMS, AGAIN_GEMS } = await load(read('items'));
-const { rollSkin } = await load(read('skins'));
+const { rollSkin, SKINS, againGems } = await load(read('skins'));
 const { harborList, harborPerks, harborTotal } = await load(read('harbor'));
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const BIG = 50, HUGE = 100;
 
 // port: elması yettikçe limanın en ucuz binasını yükseltir. tam: 200'de durmaz, on geminin hepsi 200 olana dek sürer. kat: altın çarpanı (yeniden doğuş yıldızları)
-export const run = (seed = 1, hours = 150, port = false, tam = false, kat = 1) => {
-  let liman = {}, etki = harborPerks(liman);
+export const run = (seed = 1, hours = 150, port = false, tam = false, kat = 1, zafer = null) => {
+  const limanEtki = (l) => { const e = harborPerks(l); return zafer ? { ...e, boost: (e.boost || 0) + zafer.boost } : e; }; // zafer: Zafer Denizi'nin avantajları
+  const TUR = zafer ? zafer.laps : E.GEM_LAPS, CARK = zafer ? zafer.spin : E.SPIN_COST;
+  let liman = {}, etki = limanEtki(liman);
   const rnd = rng(seed), counts = {}, taken = {}, has = new Set(), skins = new Set(), doneAt = {}, rows = {};
-  const p = { maxLevel: 1, merges: 0, bought: 0, earned: 50, chests: 0, fleet: 0, track: 0, playerLevel: 1, spins: 0, boosts: 0, deals: 0, played: 0, dailies: 1, spent: 0, exchange: 0, combo: 0, treasure: 0, income: 0, floor: 0, bigBuy: 0, bigMerge: 0, hugeMerge: 0, hugeBuy: 0, lapGems: 0, raids: 0, liman: 0, kalan: 0 };
+  const p = { maxLevel: zafer ? zafer.start : 1, merges: 0, bought: 0, earned: 50, chests: 0, fleet: 0, track: 0, playerLevel: 1, spins: 0, boosts: 0, deals: 0, played: 0, dailies: 1, spent: 0, exchange: 0, combo: 0, treasure: 0, income: 0, floor: 0, bigBuy: 0, bigMerge: 0, hugeMerge: 0, hugeBuy: 0, lapGems: 0, raids: 0, liman: 0, kalan: 0 };
   let ilk200 = 0;
-  let ships = [1], coins = 50, gems = 3, xp = 0, speed = 0, inc = 0, questGems = 0, turn = 0, t = 0, laps = 0, chest = 0;
+  let ships = [zafer ? zafer.start : 1], coins = 50, gems = 3, xp = 0, speed = 0, inc = 0, questGems = 0, turn = 0, t = 0, laps = 0, chest = 0;
   const gainXp = (n) => { xp += n; while (xp >= Math.floor(200 * 1.5 ** (p.playerLevel - 1))) xp -= Math.floor(200 * 1.5 ** (p.playerLevel++ - 1)); };
   const add = (l) => {
     ships.push(l);
@@ -43,7 +45,7 @@ export const run = (seed = 1, hours = 150, port = false, tam = false, kat = 1) =
     earn(base * kat * (speed > 0 ? 2 : 1) * (inc > 0 ? 5 : 1)); speed--; inc--;
     p.played = t / 60;
     const per = E.lapGems(p.maxLevel, has.has('boynuz') ? 1 : 0); // elmas turu
-    if (per && (laps += (speed > 0 ? 2 : 1) * 1000 / E.getLapMs(p.maxLevel, p.maxLevel)) >= E.GEM_LAPS) { laps -= E.GEM_LAPS; gems += per; p.lapGems += per; }
+    if (per && (laps += (speed > 0 ? 2 : 1) * 1000 / E.getLapMs(p.maxLevel, p.maxLevel)) >= TUR) { laps -= TUR; gems += per; p.lapGems += per; }
     if (t % 480 === 479) p.raids++; // korsanların yarısı batırılır
     if (t % 1200 === 900 && p.maxLevel >= E.BOSS_FROM) gems += rnd() < 0.6 ? E.BOSS_GEMS : -Math.min(gems, E.BOSS_TAKES); // Melih Tuğra on savaşın altısında yenilir
     if ((chest += 1) >= 30 * (1 - etki.chest / 100) && ships.length < 10) { chest = 0; add(Math.max(1, p.maxLevel - 5)); p.chests++; }
@@ -55,12 +57,12 @@ export const run = (seed = 1, hours = 150, port = false, tam = false, kat = 1) =
       const i = taken[q.key] || 0, st = q.stages[i];
       if (st && p[q.key] >= st[0]) { taken[q.key] = i + 1; gems += st[1]; questGems += st[1]; gainXp(st[2]); if (i + 1 === q.stages.length) doneAt[q.key] = p.maxLevel; }
     }
-    if (port && t % 60 === 0) { const b = harborList(liman).filter((x) => x.cost).sort((a, c) => a.cost - c.cost)[0]; if (b && gems >= b.cost + 5) { gems -= b.cost; p.spent += b.cost; liman = { ...liman, [b.key]: b.level + 1 }; etki = harborPerks(liman); p.liman = harborTotal(liman); } }
+    if (port && t % 60 === 0) { const b = harborList(liman).filter((x) => x.cost).sort((a, c) => a.cost - c.cost)[0]; if (b && gems >= b.cost + 5) { gems -= b.cost; p.spent += b.cost; liman = { ...liman, [b.key]: b.level + 1 }; etki = limanEtki(liman); p.liman = harborTotal(liman); } }
     p.kalan = gems;
     if (gems >= (port && p.liman < 25 ? 10 + gemKeep() : 10) && turn % 2 === 0) {
-      turn++; gems -= E.SPIN_COST; p.spent += E.SPIN_COST; p.spins++;
+      turn++; gems -= CARK; p.spent += CARK; p.spins++;
       let r = rnd() * 100, z = null; for (const x of E.SPIN_PRIZES) { if ((r -= x.weight) < 0) { z = x; break; } }
-      if (!z || z.type === 'treasure') { let x = rnd() * 100; const it = ITEMS.find((i) => (x -= i.chance) < 0) || ITEMS[0]; if (has.has(it.key)) gems += AGAIN_GEMS; else { has.add(it.key); p.treasure++; } } else if (z.type === 'sandik') { const s = rollSkin(rnd(), rnd()); if (skins.has(s.key)) gems += s.cost; else skins.add(s.key); } else if (z.type === 'coin') earn(E.spinCoins(z.base, p.maxLevel)); else if (z.type === 'marti') gems = Math.max(0, gems - z.val); else if (z.type === 'bos') { /* çizme */ } else if (z.type === 'diamond') gems += z.val; else if (z.type === 'ship') { if (ships.length < 10) add(Math.max(1, p.maxLevel - z.below)); } else { p.boosts++; if (z.type === 'speed') speed = Math.max(0, speed) + z.val / 1e3 * uzun(); else inc = Math.max(0, inc) + z.val / 1e3 * uzun(); }
+      if (!z || z.type === 'treasure') { let x = rnd() * 100; const it = ITEMS.find((i) => (x -= i.chance) < 0) || ITEMS[0]; if (has.has(it.key)) gems += AGAIN_GEMS; else { has.add(it.key); p.treasure++; } } else if (z.type === 'sandik') { const s = rollSkin(rnd(), rnd()); if (skins.has(s.key)) gems += againGems(s); else skins.add(s.key); } else if (z.type === 'coin') earn(E.spinCoins(z.base, p.maxLevel)); else if (z.type === 'marti') gems = Math.max(0, gems - z.val); else if (z.type === 'bos') { /* çizme */ } else if (z.type === 'diamond') gems += z.val; else if (z.type === 'ship') { if (ships.length < 10) add(Math.max(1, p.maxLevel - z.below)); } else { p.boosts++; if (z.type === 'speed') speed = Math.max(0, speed) + z.val / 1e3 * uzun(); else inc = Math.max(0, inc) + z.val / 1e3 * uzun(); }
       if (speed > 0 && inc > 0) p.combo += rnd() < 0.3 ? 1 : 0;
     } else if (gems >= 10 && speed <= 0 && inc <= 0) { turn++; gems -= 10; p.spent += 10; p.boosts += 2; p.combo++; speed = 60 * uzun(); inc = 30 * uzun(); }
     for (let k = 0; k < 5; k++) { // sandıklara bir yer bırakılır, geride takılan gemi temizlenir
@@ -79,6 +81,14 @@ if (process.argv[3] === 'dogus') { // node tools/gorev.mjs 1 dogus: ilk 200'e ve
   for (const [ad, kat] of [['yıldızsız', 1], ['1 yıldız', 1.5], ['2 yıldız', 2], ['3 yıldız', 2.5], ['5 yıldız', 3.5]]) {
     const x = run(Number(process.argv[2]) || 1, 150, true, true, kat);
     console.log(ad.padEnd(10), `ilk 200: ${(x.ilk200 / 3600).toFixed(1)} saat, filo 200: ${(x.t / 3600).toFixed(1)} saat, toplam altın ${x.p.earned.toExponential(2)}, alınan aşama ${Object.values(x.taken).reduce((a, b) => a + b, 0)}/${QUESTS.reduce((a, q) => a + q.stages.length, 0)}, son filo ${x.ships.join(' ')}`);
+  }
+  process.exit();
+}
+if (process.argv[3] === 'zafer') { // node tools/gorev.mjs 1 zafer: Zafer Denizi yıldız turunu ne kadar kısaltır (bütün hazine ve mağaza temaları varken)
+  const z = SKINS.find((s) => s.key === 'zafer').perks, dolu = 2.13;
+  for (const [ad, yildiz] of [['1 yıldız', 1.5], ['3 yıldız', 2.5], ['5 yıldız', 3.5]]) {
+    const saat = (x) => x.t / 3600, a = run(Number(process.argv[2]) || 1, 150, true, true, yildiz * dolu), b = run(Number(process.argv[2]) || 1, 150, true, true, yildiz * (dolu + z.bonus / 100), z);
+    console.log(ad.padEnd(10), `temasız ${saat(a).toFixed(1)} saat, Zafer Denizi ile ${saat(b).toFixed(1)} saat (%${Math.round((1 - b.t / a.t) * 100)} kısa); elmas ${a.p.lapGems} → ${b.p.lapGems} (tur)`);
   }
   process.exit();
 }

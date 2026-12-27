@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import Ico from './Ico';
 import { PREVIEW } from './ThemeShop';
-import { CHEST_ODDS, TIER_NAME, perkList } from '../constants/skins';
+import { againGems, CHEST_ODDS, TIER_NAME, perkList } from '../constants/skins';
 import { play } from '../utils/sound';
 
-// Çark sandığı: çarkın "Çark sandığı" dilimi gelince aynı pencerede açılır. İçinden bir tema çıkar; tema zaten varsa değeri kadar elmas verir.
+// Çark sandığı: çarkın "Çark sandığı" dilimi gelince aynı pencerede açılır. İçinden bir tema çıkar; tema zaten varsa fiyatının yarısı kadar elmas verir.
 const SHAKE_MS = 950;
 const COLOR = { efsanevi: '#ffd84d', destansi: '#c99bff', siradan: '#7fe3d2' };
 
@@ -79,7 +79,7 @@ export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBac
       </div>
       <div className="sn-bilgi" role="status">
         {!found ? <p>{isShaking ? 'Açılıyor…' : 'Çarktan bir sandık çıktı. İçinde bir deniz teması var.'}</p>
-          : !found.isNew ? <><p>Bu tema sende vardı. Değeri kadar elmas kazandın:</p><p className="elmas">+{skin.cost}<Ico n="elmas" s={24} /></p></>
+          : !found.isNew ? <><p>Bu tema sende vardı. Fiyatının yarısını kazandın:</p><p className="elmas">+{againGems(skin)}<Ico n="elmas" s={24} /></p></>
             : perks.length ? perks.map(([icon, text]) => <p key={text}><Ico n={icon} s={21} />{text}</p>)
               : <p>Yeni tema artık senin. Yalnızca görünümü değiştirir.</p>}
       </div>
@@ -91,7 +91,7 @@ export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBac
           </>
         )}
       </div>
-      <p className="sn-oran">{`Şanslar: ${Object.entries(CHEST_ODDS).map(([t, n]) => `${TIER_NAME[t].toLocaleLowerCase('tr-TR')} %${n}`).join(', ')}. Sende olan tema çıkarsa fiyatı kadar elmas alırsın.`}</p>
+      <p className="sn-oran">{`Şanslar: ${Object.entries(CHEST_ODDS).map(([t, n]) => `${TIER_NAME[t].toLocaleLowerCase('tr-TR')} %${n}`).join(', ')}. Sende olan tema çıkarsa fiyatının yarısı kadar elmas alırsın.`}</p>
     </div>
   );
 }

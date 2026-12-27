@@ -73,7 +73,7 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
 
   // Avantajlı temalar geniş kart, yalnızca görünüm değiştirenler iki sütun küçük kart
   const card = (s) => {
-    const perks = s.tier === 'final' ? [['kupa', 'Görevlerin %100 ödülü']] : perkList(s);
+    const perks = perkList(s);
     return (
       <article key={s.key} className={`tm-k ${s.tier || 'sade'}`} aria-label={s.name}>
         <div className="tm-r">

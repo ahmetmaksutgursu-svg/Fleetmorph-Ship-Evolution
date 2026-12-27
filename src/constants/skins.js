@@ -1,8 +1,8 @@
 // Deniz temaları (tema mağazası). Avantajlar satın alınınca kalıcıdır ve birikir; hangi görünümün kullanıldığı fark etmez.
 // Resimleri tools/temalar.py üretir. perks: bonus: altın +%, away: sen yokken kazanç +%, chest: sandıklar %... sık, loot: korsan altını +%,
 // boost: güçlendirme süresi +%, market: market %... ucuz, laps: elmas turunun uzunluğu, spin: çarkın elmas fiyatı, boss: Melih Tuğra'yı yenince +elmas,
-// marti: çarktaki martı elmas kapamaz. Sıradan temaların avantajı yoktur, yalnızca görünümdür.
-// Altın bonuslarının toplamı (%70) sunucudaki puan sınırında da yazar (egri.js); değişirse orası da değişmeli.
+// marti: çarktaki martı elmas kapamaz, start: yeniden doğunca ilk geminin seviyesi. Sıradan temaların avantajı yoktur, yalnızca görünümdür.
+// Mağazadaki altın bonuslarının toplamı (%70) ve Zafer Denizi'ninki (%25) sunucudaki puan sınırında da yazar (egri.js); değişirse orası da değişmeli.
 export const DEFAULT_SKIN = 'mercan';
 export const SKINS = [
   { key: 'atlantis', name: 'Kayıp Atlantis', tier: 'efsanevi', cost: 100, note: 'Berrak suyun altında batık bir şehir', perks: { bonus: 12, boss: 5, market: 3 } },
@@ -18,8 +18,9 @@ export const SKINS = [
   { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, note: 'Mor tarlalar', perks: {} },
   { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, note: 'Altın kumullar', perks: {} },
   { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, note: 'Gri ve huzurlu', perks: {} },
-  // Satılmaz, sandıktan çıkmaz: görevlerin tamamını bitirene verilir (Finale.js)
-  { key: 'zafer', name: 'Zafer Denizi', tier: 'final', cost: 0, note: 'Altın yapraklar, mermer kıyılar', perks: {} },
+  // Satılmaz, sandıktan çıkmaz: görevlerin tamamını bitirene verilir (Finale.js). Her avantajı oyundaki en iyisidir; asıl yararı yıldız turlarındadır.
+  // Çark 4 elmasın altına inmez: çarktan dönen saf elmas (2,38) bunu geçerse sınırsız elmas olur. Tur süresine etkisi: node tools/gorev.mjs 1 zafer
+  { key: 'zafer', name: 'Zafer Denizi', tier: 'final', cost: 0, note: 'Görevlerin %100 ödülü', perks: { bonus: 25, start: 40, laps: 18, boost: 20, spin: 4 } },
   { key: 'mercan', name: 'Mercan Adası', tier: null, cost: 0, note: 'Yola çıktığın deniz', perks: {} },
 ];
 export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', final: 'Özel' };
@@ -29,7 +30,8 @@ export const skinOf = (key) => SKINS.find((s) => s.key === key) || SKINS[SKINS.l
 export const countFeatured = (owned) => SKINS.filter((s) => s.cost > 10 && owned.includes(s.key)).length; // avantajlı temaların sayısı
 
 // Çark sandığı (economy.js SPIN_PRIZES 'sandik'): içinden bir tema çıkar. Önce türü seçilir (yüzde), sonra o türün temalarından biri.
-// Çıkan tema zaten varsa mağaza fiyatı kadar elmas verir.
+// Çıkan tema zaten varsa mağaza fiyatının yarısını verir (againGems).
+export const againGems = (skin) => Math.floor(skin.cost / 2);
 export const CHEST_ODDS = { siradan: 85, destansi: 12, efsanevi: 3 };
 export const rollSkin = (a = Math.random(), b = Math.random()) => {
   let x = a * 100;
@@ -48,6 +50,7 @@ const TEXT = {
   loot: (n) => ['korsan', `Korsan altını %${n} fazla`],
   boss: (n) => ['melih', `Melih Tuğra +${n} elmas`],
   marti: () => ['marti', 'Martı elmas kapamaz'],
+  start: (n) => ['yildiz', `Yeniden doğunca Lv.${n} gemiyle başla`],
   away: (n) => ['kumsaati', `Sen yokken +%${n} altın`],
 };
 export const perkList = (skin) => Object.entries(skin.perks).map(([k, n]) => TEXT[k](n)); // [simge, yazı]
@@ -58,7 +61,7 @@ export const perksOf = (owned, port = {}) => {
   const list = SKINS.filter((s) => owned.includes(s.key)).map((s) => s.perks);
   const sum = (k) => list.reduce((t, p) => t + (p[k] || 0), port[k] || 0);
   const best = (k) => list.reduce((m, p) => (p[k] && (!m || p[k] < m) ? p[k] : m), null);
-  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: best('laps'), spin: best('spin'), boss: sum('boss'), marti: sum('marti') > 0 };
+  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: best('laps'), spin: best('spin'), boss: sum('boss'), marti: sum('marti') > 0, start: Math.max(1, sum('start')) };
 };
 
 // Temalar gelmeden önce yüksek seviyeye ulaşmış kaptanlara bir kez verilen elmas: Lv.50'de 20, Lv.80'de 80, Lv.100 ve sonrasında 160

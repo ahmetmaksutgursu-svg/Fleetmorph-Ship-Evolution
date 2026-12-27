@@ -17,7 +17,7 @@ export const ITEMS = [
   { key: 'muhur', name: 'Tüccar Mührü', chance: 4, effect: 'Market %5 ucuz' },
   { key: 'dumen', name: 'Altın Dümen', chance: 8, effect: 'Sen yokken kazanç %25 fazla' },
 ];
-export const AGAIN_GEMS = 100; // zaten sende olan hazine çıkınca
+export const AGAIN_GEMS = 50; // zaten sende olan hazine çıkınca. 100 iken her şeyi toplamış oyuncu 4 elmaslık çarkta saatlerin üçte birini kârla bitiriyordu
 export const itemBonus = (owned) => ITEMS.reduce((s, it) => s + (owned.includes(it.key) ? it.bonus || 0 : 0), 0);
 export const itemText = (it) => it.effect || `Altın +%${it.bonus}`;
 export const chestSpeed = (owned) => (owned.includes('durbun') ? 0.85 : 1); // sandık aralığının katı

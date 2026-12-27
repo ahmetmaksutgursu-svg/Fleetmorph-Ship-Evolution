@@ -3,8 +3,11 @@ import { Asset } from 'expo-asset';
 import { createPortal } from 'react-dom';
 import Ico from './Ico';
 import { PREVIEW } from './ThemeShop';
+import { skinOf } from '../constants/skins';
 import { ShareFinale } from './ShareFleet';
 import { play } from '../utils/sound';
+
+const ZAFER = skinOf('zafer').perks;
 
 // Bütün görevler bitince oynayan final: filo gün batımına yelken açar, gökte kaptanın sayıları geçer, sonunda ödül kartı gelir.
 // Bir kez kendiliğinden açılır, "Geç" her an çalışır; sonra Görevler penceresinden yeniden izlenir. Hareketler yalnızca transform/opacity.
@@ -98,6 +101,7 @@ export default function Finale({ name, at, stats, ships, isUsed, canJoin, onUse,
             <p>Bu ödüller başka hiçbir yoldan alınamaz.</p>
             <div className="fn-tema" style={{ backgroundImage: `url(${Asset.fromModule(PREVIEW.zafer).uri})` }}><span>Zafer Denizi teması</span></div>
             <ul>
+              <li><Ico n="altin" s={26} /><span>Temayla <b>+%{ZAFER.bonus} altın</b> ve oyunun en iyi avantajları</span></li>
               <li><Ico n="madalya" s={26} /><span>Yeni unvan: <b>Okyanusun Efsanesi</b></span></li>
               <li><Ico n="amblem" s={26} /><span>{canJoin ? 'Sıralamaya katılırsan adın Efsaneler Duvarı\'na yazılır' : 'Adın Efsaneler Duvarı\'na yazılıyor'}</span></li>
             </ul>
