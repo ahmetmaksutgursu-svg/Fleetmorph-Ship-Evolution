@@ -5,7 +5,10 @@
       "namespace": "android_app",
       "package_name": "online.ahmetmaksutgursu.shipmerge",
       "sha256_cert_fingerprints": [
-        "80:B4:D0:D7:AD:C2:AF:AF:31:6D:8D:6D:99:89:96:D5:8F:71:53:AE:35:8A:D0:70:44:86:95:87:CB:FB:39:0F"
+        "80:B4:D0:D7:AD:C2:AF:AF:31:6D:8D:6D:99:89:96:D5:8F:71:53:AE:35:8A:D0:70:44:86:95:87:CB:FB:39:0F",
+        "41:8F:6C:C6:7C:04:E9:25:B3:D1:59:26:6D:26:35:48:5E:97:35:23:98:7E:A5:D2:C2:F6:DC:BB:C7:2A:D4:4F",
+        "D0:4F:89:CD:E6:61:18:70:55:B6:C8:58:66:D0:46:5C:B4:DB:67:D8:05:AC:B1:FC:E9:14:19:56:D1:72:42:13",
+        "A1:CB:1A:0D:A7:31:AC:FB:36:E4:E0:64:45:C8:86:51:11:CB:2E:6B:F7:55:33:BE:60:73:35:C2:66:8F:35:CA"
       ]
     }
   }
