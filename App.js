@@ -15,7 +15,7 @@ import SpinWheel, { isSkipOn } from './src/components/SpinWheel';
 import MathCheck from './src/components/MathCheck';
 import AuthScreen from './src/components/AuthScreen';
 import InstallBox from './src/components/InstallBox';
-import { AGAIN_GEMS, ITEMS, awayBoost, bossPower, boostLength, chestLevel, chestSpeed, extraLapGems, hitPower, isShielded, itemBonus, marketRate, scoutExtra } from './src/constants/items';
+import { AGAIN_GEMS, ITEMS, awayBoost, awayHours, boxExtra, isHooked, bossPower, boostLength, chestLevel, chestSpeed, extraLapGems, hitPower, isShielded, itemBonus, marketRate, scoutExtra } from './src/constants/items';
 import { dailyList, dayKey, isStale, newDaily } from './src/constants/daily';
 import { POINTS, mergePoints, weekOf } from './src/constants/race';
 import { startTime, trustedNow } from './src/utils/time';
@@ -47,7 +47,7 @@ import { RETURN, START_GEMS } from './src/constants/economy';
 import { STAR_CAP, canRebirth, starGems, starRate, starTask, topShips } from './src/constants/rebirth';
 import Finale from './src/components/Finale';
 import Rebirth, { GameProgress, RebirthCard, RebirthPill } from './src/components/Rebirth';
-import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, FLEET_HITS, FLEET_SHIPS, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, sellPrice, spinCoins } from './src/constants/economy';
+import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, makeFleet, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, sellPrice, spinCoins } from './src/constants/economy';
 import { TurnPhone, useSideways } from './src/components/TurnPhone';
 import Panel from './src/components/Panel';
 import BoostMenu from './src/components/BoostMenu';
@@ -570,7 +570,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   // seen: oyunun en son aktığı an, sunucunun saatiyle (time.js). since: internet yokken o andan beri oynanan süre; saat öğrenilince ayrı kalınan süreden düşülür. Sayfa kapalıyken, arka plandayken ya da soru açıkken ilerlemez; aradaki süre "sen yokken kazanç" olur.
   const [away, setAway] = useState(null); // { ms, gold, gift: uzun ayrılığın hediye altını }
   const liveRef = useRef({}); // oyun saatinin okuduğu güncel değerler
-  const [raid, setRaid] = useState(null); // { isFleet, max, ships: [{ hp, end, loot }] }
+  const [raid, setRaid] = useState(null); // { isFleet, ships: [{ hp, max, kind, end, loot }] }
   const raidRef = useRef(null);
   raidRef.current = raid;
   const [visitor, setVisitor] = useState(null); // { who: 'kasif' | 'bol' | 'az' | 'kaptan' | 'melih', gems }
@@ -595,7 +595,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       const missed = time && clock.seen ? time - clock.seen - clock.since : 0;
       const isBack = missed >= RETURN.after && clock.since < RETURN.offline;
       if (time) { clock.seen = time; clock.since = 0; } else clock.since += dt;
-      const gold = Math.floor(awayGold(live.levels, missed, live.bonus) * awayBoost(itemsRef.current) * perksRef.current.away);
+      const gold = Math.floor(awayGold(live.levels, missed, live.bonus, AWAY_MAX_MS + awayHours(itemsRef.current) * 3600e3) * awayBoost(itemsRef.current) * perksRef.current.away);
       if (isBack) {
         const gift = goldForMinutes(RETURN.minutes, maxLevelRef.current);
         setCoins(c => c + gold + gift);
@@ -999,19 +999,18 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const [sold, setSold] = useState(null);
   const [sunk, setSunk] = useState(null); // korsanların batırdığı gemi: { index, level, key }
   const startRaid = (isFleet) => {
-    const count = isFleet ? FLEET_SHIPS[Math.floor(Math.random() * FLEET_SHIPS.length)] : 1, max = isFleet ? FLEET_HITS : RAID_HITS;
     if (!isFleet) clock.raid = 0;
     clock.raidLeft = isFleet ? FLEET_STAYS : RAID_STAYS;
-    raidRef.current = { isFleet, max, ships: Array.from({ length: count }, () => ({ hp: max, end: null })) };
+    raidRef.current = { isFleet, ships: isFleet ? makeFleet() : [{ hp: RAID_HITS, max: RAID_HITS, end: null }] };
     setRaid(raidRef.current);
     play('korsan');
-    if (isFleet) toast('Korsan filosu saldırıyor! Vur, yoksa altınını çalar, gemini batırırlar.', 'korsan');
+    if (isFleet) toast('Korsan Emirhan filosuyla saldırıyor! Vur, yoksa altınını çalar, gemini batırırlar.', 'emirhan');
     else if (!stats.raids || !hasWarned.current) toast(isShielded(items) ? 'Korsan baskını! Batırmak için gemisine dokun.' : 'Korsan baskını! Gemisine dokun, hiç vurmazsan bir gemini batırır.', 'korsan');
     hasWarned.current = true;
   };
   const startBoss = () => {
     clock.raidLeft = BOSS_STAYS;
-    raidRef.current = { isFleet: false, boss: { ...bossTurn(BOSS_STAYS), getLeft: () => clock.raidLeft }, max: BOSS_HITS, ships: [{ hp: BOSS_HITS, end: null }] };
+    raidRef.current = { isFleet: false, boss: { ...bossTurn(BOSS_STAYS), getLeft: () => clock.raidLeft }, ships: [{ hp: BOSS_HITS, max: BOSS_HITS, end: null }] };
     setRaid(raidRef.current);
     play('korsan');
     toast('Hızlı vur! Altın kalkanı kalkıkken vuruşların işlemez.', 'melih');
@@ -1030,17 +1029,20 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       return { icon: 'altin', text: `+${formatNumber(gold)}`, name: 'altın' };
     }
     if (prize.type === 'diamond') { setDiamonds(d => d + prize.val); return { icon: 'elmas', text: `+${prize.val}`, name: 'elmas' }; }
+    if (prize.type === 'income') { addIncomeBoost(prize.val); return { icon: 'kese', text: `${prize.val / 1e3} sn 5x`, name: 'altın' }; }
+    if (prize.type === 'speed') { addSpeedBoost(prize.val); return { icon: 'roket', text: `${prize.val / 1e3} sn 2x`, name: 'hız' }; }
+    if (prize.type === 'ship') { const level = Math.max(1, maxLevel - prize.below); giveShip(level); return { icon: 'sandik', image: SHIP_IMAGES[level], text: `Seviye ${level}`, name: 'gemi' }; }
     clock.owedChests += 1;
     clock.owedWait = 3000;
-    return { icon: 'sandik', text: 'Sandık' };
+    return { icon: 'sandik', text: 'Sandık', name: '' };
   };
   const hitRaid = (i) => {
     const r = raidRef.current, ship = r && r.ships[i];
     if (!ship || ship.end || pausedRef.current) return;
     if (r.boss && r.boss.isGuarded) { play('kalkan'); return; }
     const hp = Math.max(0, ship.hp - (r.boss ? bossPower(items) : hitPower(items)));
-    const loot = hp > 0 ? null : giveLoot(r.boss ? { type: 'diamond', val: BOSS_GEMS + perks.boss } : r.isFleet ? rollLoot() : rollRaid());
-    raidRef.current = { ...r, ships: r.ships.map((s, k) => (k === i ? { hp, end: hp > 0 ? null : 'batti', loot: r.isFleet || r.boss ? loot : null } : s)) }; // hızlı dokunuşlar ekran yenilenmeden de sayılsın
+    const loot = hp > 0 ? null : giveLoot(r.boss ? { type: 'diamond', val: BOSS_GEMS + perks.boss } : r.isFleet ? rollLoot(!!ship.kind, Math.random(), isHooked(items)) : rollRaid(Math.random(), isHooked(items)));
+    raidRef.current = { ...r, ships: r.ships.map((s, k) => (k === i ? { ...s, hp, end: hp > 0 ? null : 'batti', loot: r.isFleet || r.boss ? loot : null } : s)) }; // hızlı dokunuşlar ekran yenilenmeden de sayılsın
     setRaid(raidRef.current);
     play('top');
     if (hp > 0) return;
@@ -1048,6 +1050,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     score(POINTS.raid + (r.boss ? POINTS.boss : 0));
     play('win');
     if (r.boss) { clock.boss = 0; bump('boss'); toast(`Korsan Melih Tuğra'yı yendin! ${BOSS_GEMS + perks.boss} elmas senin.`, 'melih'); }
+    else if (ship.kind === 'emirhan') toast(`Korsan Emirhan'ı batırdın! Ganimet: ${loot.text} ${loot.name}`, 'emirhan');
     else if (r.isFleet) { if (raidRef.current.ships.every(s => s.end)) toast('Korsan filosu battı, ganimet senin!', 'korsan'); }
     else if (loot.icon === 'sandik') toast(freeSlots > 0 ? 'Korsan battı: sandığı senin!' : 'Korsan battı. Sandığı yer açılınca inecek.', 'sandik');
     else toast(`Korsan battı: ${loot.text} ${loot.name}`, loot.icon);
@@ -1066,7 +1069,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     const r = raidRef.current, left = r.ships.filter(s => !s.end).length;
     raidRef.current = { ...r, ships: r.ships.map(s => (s.end ? s : { ...s, end: 'kacti' })) };
     setRaid(raidRef.current);
-    const lost = r.boss || r.ships.every(s => !s.end && s.hp === r.max) ? sinkShip() : null;
+    const lost = r.boss || r.ships.every(s => !s.end && s.hp === s.max) ? sinkShip() : null;
     if (r.boss) {
       clock.boss = 0;
       const hasGems = diamonds >= BOSS_TAKES, gold = hasGems ? 0 : Math.floor(coins * BOSS_STEAL);
@@ -1391,7 +1394,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     if (!daily || daily.boxes < 1 || !once(`sandik${daily.day}.${daily.given}.${daily.boxes}`)) return null;
     setDaily(d => ({ ...d, boxes: d.boxes - 1 }));
     play('win');
-    return rollBox().map((p) => {
+    return rollBox(Math.random(), boxExtra(items)).map((p) => {
       if (p.type === 'coin') { const n = Math.floor(income * p.seconds); setCoins(c => c + n); addEarned(n); }
       else if (p.type === 'diamond') setDiamonds(d => d + p.val);
       else if (p.type === 'speed') addSpeedBoost(p.val);
@@ -2231,7 +2234,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* SEN YOKKEN KAZANÇ */}
-      <Panel visible={away !== null} width={380} icon={away && away.gift ? 'kaptan' : 'kumsaati'} title={away && away.gift ? 'Kaptan, neredeydin?' : 'Hoş geldin kaptan'} subtitle={away ? `${spell(away.ms)} yoktun` : ''} footer={`Sen yokken filon %${Math.round(AWAY_RATE * 100 * awayBoost(items) * perks.away)} hızla, en çok ${AWAY_MAX_MS / 3600e3} saat çalışır. Bu altın sıralama puanına eklenmez.`} onClose={() => setAway(null)}>
+      <Panel visible={away !== null} width={380} icon={away && away.gift ? 'kaptan' : 'kumsaati'} title={away && away.gift ? 'Kaptan, neredeydin?' : 'Hoş geldin kaptan'} subtitle={away ? `${spell(away.ms)} yoktun` : ''} footer={`Sen yokken filon %${Math.round(AWAY_RATE * 100 * awayBoost(items) * perks.away)} hızla, en çok ${AWAY_MAX_MS / 3600e3 + awayHours(items)} saat çalışır. Bu altın sıralama puanına eklenmez.`} onClose={() => setAway(null)}>
         {away && (
           <View style={{ alignItems: 'center' }}>
             {away.gift ? <WelcomeBack gems={RETURN.gems} gold={formatNumber(away.gold + away.gift)} minutes={RETURN.boost / 60e3} /> : <>

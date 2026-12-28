@@ -19,7 +19,7 @@ const TALK = {
   kasif: (n) => `Merhaba kaptan! Define arıyorum. Bana ${n} elmas verir misin? 2 dakikaya geri getireceğim.`,
   bol: (n) => `Kaptan, defineyi buldum! Hakkını fazlasıyla getirdim: ${n} elmas senin!`,
   az: (n) => `Korsanlar saldırdı kaptan! Ancak bu kadarını kurtarabildim: ${n} elmas.`,
-  kaptan: (n) => `${n} elmas haraç ver, yoksa filom saldırır!`,
+  kaptan: (n) => `${n} elmas haraç ver, yoksa Korsan Emirhan\'ı üstüne salarım!`,
   melih: (n) => `Yenersen ${n} elmas senin. Yenilirsen bir gemin ve 5 elmasın gider!`,
   tur: (n, laps) => `Pistteki en yüksek gemin artık her ${laps} turda ${n} elmas kazandırır.`,
 };

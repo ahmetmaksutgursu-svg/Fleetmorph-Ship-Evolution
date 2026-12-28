@@ -15,7 +15,7 @@ export const TITLES = [
   { key: 'moda', name: 'Yedi Denizin Şıkı', stat: 'skins', need: 5, tier: 'efsane', icon: 'tema', how: 'Destansı ya da efsanevi 5 deniz teması topla' },
   { key: 'sadik', name: 'Sadık Kaptan', stat: 'dailies', need: 30, tier: 'efsane', icon: 'gunluk', how: 'Günlük ödülü 30 kez al' },
   { key: 'reis', name: 'Liman Reisi', stat: 'port', need: 25, tier: 'efsane', icon: 'liman', how: 'Limandaki bütün binaları son kademeye çıkar' },
-  { key: 'hazine', name: 'Hazine Bekçisi', stat: 'treasure', need: 13, tier: 'efsane', icon: 'hazine', how: '13 hazinenin hepsini topla' },
+  { key: 'hazine', name: 'Hazine Bekçisi', stat: 'treasure', need: 13, tier: 'efsane', icon: 'hazine', how: '13 farklı hazine topla' },
   { key: 'hukumdar', name: 'Okyanus Hâkimi', stat: 'top', need: 200, tier: 'efsane', icon: 'amblem', how: '200. seviye gemiye ulaş' },
   // stat 'star' olanlar yeniden doğuşla gelir (rebirth.js); sunucu yıldızı yetmeyenden kabul etmez
   { key: 'kul', name: 'Küllerinden Doğan', stat: 'star', need: 1, tier: 'yildiz', icon: 'yildiz', how: 'Filonun hepsini 200 yapıp yeniden doğ' },

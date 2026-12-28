@@ -10,7 +10,7 @@ Aynı gemileri birleştirip 200 seviyelik bir filo kurduğun, tarayıcıda çal�
 
 - 200 farklı gemi: kayıktan "Okyanusların Hükümdarı"na kadar, beşerli temalar halinde ([bütün gemiler](tum_gemiler.png))
 - Pistte yüzen gemilerle altın kazanma, sandıklar, güçlendirmeler ve denizaltı teklifleri
-- Parmakla savrularak ya da düğmeyle çevrilen (tek tek ya da beşli) şans çarkı, kalıcı etkisi olan 13 hazinenin çıktığı ikinci çark, 200. seviyeye kadar süren 24 görev
+- Parmakla savrularak ya da düğmeyle çevrilen (tek tek ya da beşli) şans çarkı, kalıcı etkisi olan 17 hazinenin çıktığı ikinci çark, 200. seviyeye kadar süren 24 görev
 - Her gece yenilenen üç günlük görev ve sandığı, günlük ödüller
 - Beşerli temalara ayrılmış gemi albümü
 - 80. seviyeden sonra en yüksek geminin her 25 turunda elmas
@@ -20,7 +20,7 @@ Aynı gemileri birleştirip 200 seviyelik bir filo kurduğun, tarayıcıda çal�
 - Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu; bütün filo 200. seviye olunca yeniden doğuş: filo sıfırlanır, karşılığında yıldız, kalıcı altın bonusu, gökkuşağı isim ve özel unvan gelir. Yıldızlı kaptana her turda yenilenen Yıldız görevleri açılır. En çok 5 yıldız alınır. Sıralama önce yıldıza, eşitse son doğuştan beri kazanılan altına bakar
 - Gemi satma: ızgaradan tutulan gemi alttaki çöp kutusuna bırakılınca satılır, 5 saniye içinde geri alınabilir; filonun en büyük gemisi satılmaz
 - Yeni oyuncuya adım adım giriş rehberi, hediye ilk gemi ve 50 elmas; üç gün ve daha uzun aradan dönen kaptana karşılama hediyesi
-- Elmas borç isteyen Keşifçi Oruçhan, haraç isteyen Kaptan Demirkanca ve filosu
+- Elmas borç isteyen Keşifçi Oruçhan, haraç isteyen Kaptan Demirkanca ve filosuyla saldıran Korsan Emirhan
 - 20 dakikada bir gelen güçlü rakip Korsan Melih Tuğra: yenersen 20 elmas, yenilirsen bir gemin gider
 - Dokundukça batan korsan gemileri, oyun kapalıyken küçük bir kazanç
 - Filonu resim olarak paylaşma

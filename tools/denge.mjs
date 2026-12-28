@@ -19,7 +19,7 @@ export const run = (mode, seed = 1, hours = 150) => {
     if (top >= E.GEM_LAP_FROM && (laps += (speed > 0 ? 2 : 1) * 1000 / E.getLapMs(top, top)) >= E.GEM_LAPS) { laps -= E.GEM_LAPS; gems += 1; lapGems += 1; } // elmas turu
     if (t % 30 === 29 && ships.length < 10) add(Math.max(1, top - 5));
     const income = E.fleetIncome(ships, top);
-    if (mode.raid && top >= E.RAID_FROM && t % (E.RAID_EVERY / 1e3) === 200) { const p = E.rollRaid(rnd()); if (p.type === 'coin') coins += income * p.seconds; else if (p.type === 'diamond') gems += p.val; else if (ships.length < 10) add(Math.max(1, top - 3)); }
+    if (mode.raid && top >= E.RAID_FROM && t % (E.RAID_EVERY / 1e3) === 200) { const p = E.rollRaid(rnd()); if (p.type === 'coin') coins += income * p.seconds; else if (p.type === 'diamond') gems += p.val; else if (p.type === 'speed') speed = Math.max(0, speed) + p.val / 1e3; else if (p.type === 'income') inc = Math.max(0, inc) + p.val / 1e3; else if (ships.length < 10) add(Math.max(1, top - 3)); }
     if (mode.awayAt === top && !mode.from) { mode.from = t; coins += E.awayGold(ships, mode.ms); }
     if (mode.from && t - mode.from === 600) return { top };
     heat = mode.flat ? 0 : Math.max(0, heat - 1000 / E.GEM_COOL_MS);

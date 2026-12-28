@@ -1,21 +1,25 @@
 // Hazineler: ana çarkın "Hazine çarkı" dilimi (economy.js) ikinci bir çark açar, hazine oradan çıkar. Kalıcıdır; aynısı yine çıkarsa elmas verir.
 // chance: hazine çarkındaki yüzde şans (toplam 100, güçlü olan nadir), bonus: yüzde altın artışı, effect: altın dışındaki etkisi.
-// Altın bonuslarının toplamı (%43) sunucudaki puan sınırında da yazar; yeni hazineler bu yüzden başka işe yarar.
+// Altın bonuslarının toplamı %58. Sunucudaki puan sınırı (egri.js) hazine ve tema için birlikte %113'e yer ayırır, tema en çok %25 ekler: toplam %88'i geçmemeli.
 // Sıra çarktaki sıradır: ince dilimler genişlerin arasında durur.
 export const ITEMS = [
-  { key: 'pusula', name: 'Gümüş Pusula', chance: 17.5, bonus: 3 },
+  { key: 'pusula', name: 'Gümüş Pusula', chance: 16.6, bonus: 3 },
   { key: 'inci', name: 'Kraken İncisi', chance: 1.8, bonus: 10 },
-  { key: 'harita', name: 'Define Haritası', chance: 14, effect: 'Oruçhan +2 elmas getirir' },
+  { key: 'harita', name: 'Define Haritası', chance: 13, effect: 'Oruçhan +2 elmas getirir' },
+  { key: 'yonca', name: 'Dört Yapraklı Yonca', chance: 1.6, effect: 'Günlük sandıkta 1 sürpriz daha' },
   { key: 'kumsaati', name: 'Tılsımlı Kum Saati', chance: 5, effect: 'Güçlendirme %15 uzun' },
-  { key: 'kalkan', name: 'Kalyon Kalkanı', chance: 11, effect: 'Korsanlar gemini batıramaz' },
+  { key: 'ejder', name: 'Ejder Yakutu', chance: 0.8, bonus: 15 },
+  { key: 'kalkan', name: 'Kalyon Kalkanı', chance: 10.5, effect: 'Korsanlar gemini batıramaz' },
   { key: 'disli', name: 'Poseidon\'un Mızrağı', chance: 1, bonus: 25 },
-  { key: 'barut', name: 'Barut Fıçısı', chance: 14.5, effect: 'Korsana vuruşun 2 kat, Melih Tuğra\'ya 1,5 kat' },
+  { key: 'barut', name: 'Barut Fıçısı', chance: 13, effect: 'Korsana vuruşun 2 kat, Melih Tuğra\'ya 1,5 kat' },
   { key: 'boynuz', name: 'Bereket Boynuzu', chance: 1.5, effect: 'Elmas turunda +1 elmas' },
-  { key: 'altincapa', name: 'Altın Çapa', chance: 9, bonus: 5 },
+  { key: 'altincapa', name: 'Altın Çapa', chance: 8.5, bonus: 5 },
   { key: 'fener', name: 'Hayalet Fener', chance: 1.2, effect: 'Sandık gemisi +1 seviye' },
-  { key: 'durbun', name: 'Kaptanın Dürbünü', chance: 11.5, effect: 'Sandıklar %15 sık gelir' },
+  { key: 'durbun', name: 'Kaptanın Dürbünü', chance: 11, effect: 'Sandıklar %15 sık gelir' },
+  { key: 'kanca', name: 'Emirhan\'ın Kancası', chance: 1.6, effect: 'Korsandan gemi ve bonus daha sık çıkar' },
   { key: 'muhur', name: 'Tüccar Mührü', chance: 4, effect: 'Market %5 ucuz' },
-  { key: 'dumen', name: 'Altın Dümen', chance: 8, effect: 'Sen yokken kazanç %25 fazla' },
+  { key: 'arp', name: 'Denizkızı Arpı', chance: 1.4, effect: 'Sen yokken kazanç 4 saat daha sürer' },
+  { key: 'dumen', name: 'Altın Dümen', chance: 7.5, effect: 'Sen yokken kazanç %25 fazla' },
 ];
 export const AGAIN_GEMS = 50; // zaten sende olan hazine çıkınca. 100 iken her şeyi toplamış oyuncu 4 elmaslık çarkta saatlerin üçte birini kârla bitiriyordu
 export const itemBonus = (owned) => ITEMS.reduce((s, it) => s + (owned.includes(it.key) ? it.bonus || 0 : 0), 0);
@@ -29,6 +33,9 @@ export const bossPower = (owned) => (owned.includes('barut') ? 1.5 : 1); // Meli
 export const scoutExtra = (owned) => (owned.includes('harita') ? 2 : 0);
 export const awayBoost = (owned) => (owned.includes('dumen') ? 1.25 : 1);
 export const extraLapGems = (owned) => (owned.includes('boynuz') ? 1 : 0); // elmas turu (economy.js GEM_LAPS)
+export const awayHours = (owned) => (owned.includes('arp') ? 4 : 0);
+export const boxExtra = (owned) => (owned.includes('yonca') ? 1 : 0);
+export const isHooked = (owned) => owned.includes('kanca');
 export const isShielded = (owned) => owned.includes('kalkan');
 // 0.001 -> "%0,001"
 export const formatChance = (x) => `%${x.toLocaleString('tr-TR', { maximumFractionDigits: 3 })}`;

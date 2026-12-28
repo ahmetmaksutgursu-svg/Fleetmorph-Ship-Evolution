@@ -18,6 +18,8 @@ const CSS = `
 .rd-kalkan.var { opacity: 1; transform: none }
 .rd-dev .rd-can { left: 2px; right: 2px; height: 9px } .rd-dev .rd-can.korunur i { background: linear-gradient(#ffe48a, #e2a21c) }
 .rd-ad { position: absolute; left: -40px; right: -40px; top: 43px; display: flex; justify-content: center; pointer-events: none } .rd-ad span { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 8px; white-space: nowrap; background: rgba(44,6,12,.86); box-shadow: 0 0 0 1px rgba(255,190,90,.65); font: 800 11px/1.45 system-ui, sans-serif; color: #ffe6b8 }
+.rd-zor .rd-can { height: 9px } .rd-zirhli .rd-can i { background: linear-gradient(#c9dcf0, #6f8fb4) } .rd-emirhan .rd-can i { background: linear-gradient(#ffe48a, #e2a21c) }
+.rd-emirhan .rd-ad span { background: rgba(6,32,40,.88); box-shadow: 0 0 0 1px rgba(63,240,220,.7); color: #d4fff8; font-size: 13px }
 .rd-batti { animation: rd-batti .9s ease-in forwards }
 @keyframes rd-batti { 25% { transform: rotate(-12deg) } to { transform: translateY(46px) rotate(38deg) scale(.6); opacity: 0 } }
 .rd-kacti { animation: rd-kacti 1.1s ease-in forwards }
@@ -36,6 +38,9 @@ const BOSS_X = [0, -62, 62]; // Melih Tuğra kalkanı kalkıkken bu yerler aras�
 // Temanın kendi korsan gemisi yoksa klasik olanı
 const art = (name, skin) => (ICONS[`${name}_${skin}`] ? `${name}_${skin}` : name);
 
+// Filonun zor batan iki gemisi (economy.js TOUGH)
+const NAME = { emirhan: 'Korsan Emirhan', zirhli: 'Zırhlı korsan gemisi' };
+
 const Ship = ({ ship, max, place, boss, skin, onHit }) => {
   const el = useRef(null);
   const hit = (e) => {
@@ -45,18 +50,20 @@ const Ship = ({ ship, max, place, boss, skin, onHit }) => {
     onHit();
   };
   return (
-    <div className={boss ? 'rd rd-dev' : 'rd'} style={{ left: place.x, top: place.y, transform: `scale(${place.size})`, '--yon': place.dir, '--sal': `${place.sway}px` }}>
+    <div className={boss ? 'rd rd-dev' : ship.kind ? `rd rd-zor rd-${ship.kind}` : 'rd'} style={{ left: place.x, top: place.y, transform: `scale(${place.size})`, '--yon': place.dir, '--sal': `${place.sway}px` }}>
       <div className="rd-kay" style={boss && { transform: `translateX(${BOSS_X[boss.spot]}px)` }}>
       <div className="rd-gir" style={{ animationDelay: `${place.delay}ms` }}>
         <div className={ship.end ? `rd-${ship.end}` : ''}>
-          <div className="rd-salla" role="button" aria-label={`${boss ? 'Korsan Melih Tuğra' : 'Korsan gemisi'}, canı ${Math.ceil(ship.hp)}. Vurmak için dokun`} onPointerDown={hit} style={ship.end ? { pointerEvents: 'none' } : undefined}>
-            <div ref={el}><Ico n={art(boss ? 'melihgemi' : 'korsan', skin)} s={70} style={{ marginLeft: 3 }} /></div>
+          <div className="rd-salla" role="button" aria-label={`${boss ? 'Korsan Melih Tuğra' : NAME[ship.kind] || 'Korsan gemisi'}, canı ${Math.ceil(ship.hp)}. Vurmak için dokun`} onPointerDown={hit} style={ship.end ? { pointerEvents: 'none' } : undefined}>
+            <div ref={el}><Ico n={art(boss ? 'melihgemi' : ship.kind === 'emirhan' ? 'emirhangemi' : 'korsan', skin)} s={70} style={{ marginLeft: 3 }} /></div>
             {boss && <div className={`rd-kalkan${boss.isGuarded && !ship.end ? ' var' : ''}`} />}
+            {ship.kind === 'zirhli' && !ship.end && <Ico n="kalkan" s={25} style={{ position: 'absolute', left: -5, bottom: -9, zIndex: 1 }} />}
             {!ship.end && <div className={`rd-can${boss && boss.isGuarded ? ' korunur' : ''}`}><i style={{ width: `${(ship.hp / max) * 100}%` }} /></div>}
           </div>
           {boss && !ship.end && <div className="rd-ad"><span>Melih Tuğra<BoostLeft get={boss.getLeft} style={{ color: '#ff9f8a', fontSize: 11, fontWeight: '800', fontVariant: ['tabular-nums'] }} /></span></div>}
         </div>
-        {ship.loot && <div className="rd-ganimet"><Ico n={ship.loot.icon} s={24} />{ship.loot.text}</div>}
+        {ship.kind === 'emirhan' && !ship.end && <div className="rd-ad"><span>Emirhan</span></div>}
+        {ship.loot && <div className="rd-ganimet">{ship.loot.image ? <img src={Asset.fromModule(ship.loot.image).uri} alt="" width="30" height="30" style={{ objectFit: 'contain' }} /> : <Ico n={ship.loot.icon} s={24} />}{ship.loot.text}</div>}
       </div>
       </div>
     </div>
@@ -65,7 +72,7 @@ const Ship = ({ ship, max, place, boss, skin, onHit }) => {
 
 // scale: oyun alanının ekrandaki ölçeği; küçük ekranda korsan parmakla vurulabilecek boyda kalır
 // raid.boss: { isGuarded, spot, getLeft } yalnızca Korsan Melih Tuğra'da
-// raid: { isFleet, boss, max, ships: [{ hp, end: null | 'batti' | 'kacti', loot }] }
+// raid: { isFleet, boss, ships: [{ hp, max, kind: null | 'zirhli' | 'emirhan', end: null | 'batti' | 'kacti', loot }] }
 export default function Raid({ raid, skin, scale, onHit, onGone }) {
   const big = Math.min(1.5, 1 / scale);
   const gone = useRef(onGone);
@@ -80,8 +87,8 @@ export default function Raid({ raid, skin, scale, onHit, onGone }) {
     <>
       <style>{CSS}</style>
       {raid.ships.map((ship, i) => (
-        <Ship key={i} ship={ship} max={raid.max} boss={raid.boss} skin={skin} onHit={() => onHit(i)} place={raid.isFleet
-          ? { x: SLOTS[i][0], y: SLOTS[i][1], size: Math.min(1.4, big) * 0.68, dir: SLOTS[i][0] < 170 ? 1 : -1, sway: 7, delay: i * 180 }
+        <Ship key={i} ship={ship} max={ship.max} boss={raid.boss} skin={skin} onHit={() => onHit(i)} place={raid.isFleet
+          ? { x: SLOTS[i][0], y: SLOTS[i][1], size: Math.min(1.4, big) * (ship.kind === 'emirhan' ? 0.84 : ship.kind ? 0.74 : 0.68), dir: SLOTS[i][0] < 170 ? 1 : -1, sway: 7, delay: i * 180 }
           : raid.boss ? { x: 170, y: 104 - 40 * big, size: big * 1.18, dir: 1, sway: 9, delay: 0 }
           : { x: 170, y: 104 - 40 * big, size: big, dir: 1, sway: 20, delay: 0 }} />
       ))}

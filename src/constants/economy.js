@@ -77,8 +77,10 @@ export const BOX_PRIZES = [
   { type: 'diamond', val: 20, weight: 2 },
   { type: 'ship', below: 2, weight: 1 },
 ];
-export const rollBox = (rnd = Math.random()) => {
-  return [BOX_PRIZES[0], pick(BOX_PRIZES.filter((p) => p.weight), rnd)];
+// extra: Dört Yapraklı Yonca hazinesinin eklediği sürpriz sayısı
+export const rollBox = (rnd = Math.random(), extra = 0) => {
+  const list = BOX_PRIZES.filter((p) => p.weight);
+  return [BOX_PRIZES[0], pick(list, rnd), ...Array.from({ length: extra }, () => pick(list, Math.random()))];
 };
 
 // --- Sen yokken kazanç --- filonun güçlendirmesiz kazancının küçük bir kısmı, sınırlı süre için. Sıralama puanına ve görevlere sayılmaz.
@@ -90,7 +92,7 @@ export const RETURN = { after: 3 * 864e5, gems: 25, minutes: 20, boost: 5 * 60e3
 export const AWAY_RATE = 0.2;
 export const AWAY_MAX_MS = 10 * 3600e3;
 export const AWAY_MIN_MS = 5 * 60e3; // bundan kısa ayrılık sayılmaz
-export const awayGold = (levels, ms, bonus = 0) => (ms < AWAY_MIN_MS ? 0 : Math.floor(levels.reduce((s, l) => s + coinPerSecond(l), 0) * (1 + bonus / 100) * AWAY_RATE * Math.min(ms, AWAY_MAX_MS) / 1e3));
+export const awayGold = (levels, ms, bonus = 0, maxMs = AWAY_MAX_MS) => (ms < AWAY_MIN_MS ? 0 : Math.floor(levels.reduce((s, l) => s + coinPerSecond(l), 0) * (1 + bonus / 100) * AWAY_RATE * Math.min(ms, maxMs) / 1e3));
 
 // --- Korsan baskını --- bir kez olsun vurulursa kaçırmanın cezası yoktur. seconds: kaç saniyelik kazanç, weight: yüzde şans
 export const RAID_EVERY = 4 * 60e3;
@@ -98,11 +100,19 @@ export const RAID_STAYS = 16e3;
 export const RAID_HITS = 12; // batırmak için gereken dokunuş
 export const RAID_FROM = 3; // en yüksek gemi bu seviyeye gelince baskınlar başlar
 export const RAID_PRIZES = [
-  { type: 'coin', seconds: 30, weight: 60 },
-  { type: 'chest', weight: 35 },
+  { type: 'coin', seconds: 30, weight: 45 },
+  { type: 'chest', weight: 38 },
+  { type: 'income', val: 20e3, weight: 6 },
+  { type: 'speed', val: 30e3, weight: 6 },
   { type: 'diamond', val: 3, weight: 5 },
 ];
-export const rollRaid = (rnd = Math.random()) => pick(RAID_PRIZES, rnd);
+// rich: Emirhan'ın Kancası hazinesi. Altın dışındaki ödüllerin payını yarısı kadar artırır, altının payı o kadar düşer
+const richer = (list) => {
+  const others = list.reduce((s, p) => s + (p.type === 'coin' ? 0 : p.weight), 0), k = Math.min(1.5, 100 / others);
+  return list.map((p) => ({ ...p, weight: p.type === 'coin' ? 100 - others * k : p.weight * k }));
+};
+const rollPrize = (list, rich, rnd) => pick(rich ? richer(list) : list, rnd);
+export const rollRaid = (rnd = Math.random(), rich = false) => rollPrize(RAID_PRIZES, rich, rnd);
 
 // --- Ziyaretçiler --- süreler oyun saatiyle işler; aynı anda tek olay olur, aralarında en az EVENT_GAP geçer
 export const EVENT_GAP = 15e3;
@@ -113,19 +123,35 @@ export const SCOUT_OUT = 2 * 60e3;
 export const SCOUT_COST = 10;
 export const SCOUT_FROM = 5;
 export const rollScout = (rnd = Math.random()) => (rnd < 0.5 ? (rnd < 0.25 ? 17 : 18) : (rnd < 0.75 ? 2 : 3));
-// Korsan kaptan: haraç verilmezse filosu saldırır. Süre bitince batmayan her gemi eldeki altının FLEET_STEAL kadarını çalar.
+// Korsan kaptan: haraç verilmezse Korsan Emirhan'ın filosu saldırır. Süre bitince batmayan her gemi eldeki altının FLEET_STEAL kadarını çalar.
+// Altı geminin ikisi zor batar ama ganimeti iyidir: zırhlı gemi ve Emirhan'ın kendisi. Hepsi 30 vuruş, süre 26 saniye.
 export const TAX_EVERY = 10 * 60e3;
 export const TAX_COST = 5;
 export const TAX_FROM = 10;
-export const FLEET_SHIPS = [5, 6];
+export const FLEET_SIZE = 6;
 export const FLEET_HITS = 4;
+export const TOUGH = { zirhli: 6, emirhan: 8 }; // batırmak için gereken dokunuş
 export const FLEET_STAYS = 26e3;
 export const FLEET_STEAL = 0.02;
 export const FLEET_PRIZES = [ // batan her gemiden
-  { type: 'coin', seconds: 15, weight: 72 },
-  { type: 'chest', weight: 18 },
+  { type: 'coin', seconds: 15, weight: 48 },
+  { type: 'chest', weight: 28 },
+  { type: 'speed', val: 20e3, weight: 8 },
+  { type: 'income', val: 10e3, weight: 6 },
   { type: 'diamond', val: 1, weight: 10 },
 ];
+export const TOUGH_PRIZES = [ // zırhlı gemiden ve Emirhan'dan
+  { type: 'ship', below: 3, weight: 36 },
+  { type: 'income', val: 20e3, weight: 20 },
+  { type: 'speed', val: 30e3, weight: 19 },
+  { type: 'diamond', val: 3, weight: 15 },
+  { type: 'coin', seconds: 60, weight: 10 },
+];
+// Zor iki geminin yeri her saldırıda değişir
+export const makeFleet = (rnd = Math.random) => {
+  const lead = Math.floor(rnd() * FLEET_SIZE), armor = (lead + 1 + Math.floor(rnd() * (FLEET_SIZE - 1))) % FLEET_SIZE;
+  return Array.from({ length: FLEET_SIZE }, (_, i) => { const kind = i === lead ? 'emirhan' : i === armor ? 'zirhli' : null, max = TOUGH[kind] || FLEET_HITS; return { kind, max, hp: max, end: null }; });
+};
 // Korsan Melih Tuğra: tek başına gelen güçlü korsan. Can çubuğu süre dolmadan bitmezse kazanır: bir gemi batırır (pickVictim), BOSS_TAKES elmas alır,
 // o kadar elmas yoksa altının BOSS_STEAL kadarını çalar. Her BOSS_CYCLE'ın sonunda kalkan kaldırıp yer değiştirir; vuruş yalnızca ilk BOSS_OPEN'da işler.
 // 30 saniyenin 21'i vuruşa açıktır: saniyede ~4,5 dokunuşla yenilir.
@@ -147,7 +173,7 @@ export const pickVictim = (ships, rnd = Math.random()) => {
   const weak = ships.filter((s) => Number(s.level) < top);
   return weak.length ? weak[Math.floor(rnd * weak.length)] : null;
 };
-export const rollLoot = (rnd = Math.random()) => pick(FLEET_PRIZES, rnd);
+export const rollLoot = (isTough, rnd = Math.random(), rich = false) => rollPrize(isTough ? TOUGH_PRIZES : FLEET_PRIZES, rich, rnd);
 
 // --- Denizaltı teklifleri --- normal fiyatın %40-60 altında. Gemi ve sandıklar oyuncunun o anki market fiyatından hesaplanır.
 const GEM_SECONDS = 24; // 30 sn'lik 5x altın düğmesinde 1 elmasın getirdiği kazanç (sn)
