@@ -68,6 +68,7 @@ import { canVibrate, getAudioPrefs, play, setAudio } from './src/utils/sound';
 const scaleCoins = (base, maxLevel) => Math.floor(base * Math.max(1, coinRate(maxLevel) / coinRate(5)));
 // Oyun saati aralıkları (yalnızca oyun akarken işler)
 const CHEST_EVERY = 30 * 1000;
+const CHEST_LAND = 1500; // ızgara doluyken gelen sandık bekler, yer açılınca bu kadar sonra iner
 const OFFER_EVERY = 3 * 60 * 1000; // denizaltı teklifi yan menüde belirir
 const OFFER_STAYS = 40 * 1000; // ilgilenilmezse sessizce gider
 const AWAY_SHOW = 30 * 60 * 1000; // daha kısa ayrılığın kazancı pencere açmadan, kısa bir yazıyla bildirilir
@@ -644,7 +645,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
           return i < 0 ? prev : prev.map((v, k) => (k === i ? { id: Date.now().toString() + Math.random(), level } : v));
         });
       }
-      if ((clock.chest += dt) >= CHEST_EVERY * chestSpeed(itemsRef.current) * perksRef.current.chest) { clock.chest = 0; dropChest(); }
+      // Izgara doluyken sayaç inişe az kala durur: tek sandık bekler, birikmez; açılan yeri oyuncunun elinden hemen kapmaz
+      const chestEvery = CHEST_EVERY * chestSpeed(itemsRef.current) * perksRef.current.chest;
+      if (freeSlotsRef.current > 0 || clock.chest < chestEvery - CHEST_LAND) clock.chest += dt;
+      if (clock.chest >= chestEvery && freeSlotsRef.current > 0) { clock.chest = 0; freeSlotsRef.current -= 1; dropChest(); }
       // Izgaraya sığmayan hediye sandıkları yer açıldıkça iner
       if (clock.owedChests > 0 && (clock.owedWait += dt) >= 3000 && freeSlotsRef.current > 0) { clock.owedWait = 0; clock.owedChests -= 1; dropChest(3); }
       if (clock.offerLeft > 0) {
@@ -2224,7 +2228,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
       {/* TEMA MAĞAZASI */}
       <Panel visible={isPortOpen} width={460} icon="liman" title="Liman" subtitle="Binaları elmasla yükselt" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve kullandığın temanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
-        <Harbor port={port} diamonds={diamonds} onBuy={buyPort} />
+        <Harbor port={port} diamonds={diamonds} chest={[CHEST_EVERY / 1000, CHEST_EVERY / 1000 * chestSpeed(items) * perks.chest]} onBuy={buyPort} />
       </Panel>
       <Panel visible={isTitlesOpen} width={460} icon="madalya" title="Unvanlar" subtitle="Oynadıkça açılır" footer="Seçtiğin unvan, sıralamaya katıldıysan adının altında herkese görünür." onClose={() => setIsTitlesOpen(false)}>
         <Titles title={title} progress={titleProgress} onPick={(key) => { setTitle(key); play('buy'); }} />

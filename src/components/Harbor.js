@@ -3,7 +3,7 @@ import Ico from './Ico';
 import { harborList } from '../constants/harbor';
 
 const CSS = `
-.lm { display: grid; gap: 10px }
+.lm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
 .lm-k { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 18px; background: linear-gradient(180deg, rgba(47,127,184,.30), rgba(18,58,104,.28)); box-shadow: inset 0 0 0 1px rgba(133,190,240,.26) }
 .lm-k.lm-tam { background: linear-gradient(180deg, rgba(214,158,46,.26), rgba(96,66,16,.26)); box-shadow: inset 0 0 0 1px rgba(255,215,94,.5) }
 .lm-r { flex: none; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 15px; background: rgba(4,14,34,.42) }
@@ -17,8 +17,12 @@ const CSS = `
 @media (max-width: 359px) { .lm-k { gap: 9px; padding: 9px } .lm-r { width: 54px; height: 54px } .pn .lm-b, .lm-son { min-width: 72px; font-size: 14px } }
 `;
 
-// port: { bina: kademe }. onBuy(key) bir kademe yükseltir
-export default function Harbor({ port, diamonds, onBuy }) {
+const sec = (n) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+// Yük Vinci'nin notu: yüzde küçük kaldığı için gerçek süre yazılır (tema ve dürbün dahil)
+const chestNote = ([base, now]) => (now < base ? `Sandık ${sec(base)} yerine ${sec(now)} saniyede iner` : `Sandık ${sec(base)} saniyede bir iner`);
+
+// port: { bina: kademe }. chest: [sandığın etkisiz süresi, şu anki süresi] saniye. onBuy(key) bir kademe yükseltir
+export default function Harbor({ port, diamonds, chest, onBuy }) {
   const [asking, setAsking] = useState(null); // yanlış dokunuş elmas harcamasın: düğme bir kez de onay ister
   const tapped = useRef(0); // peş peşe hızlı dokunuşlar ne kendiliğinden onaylasın ne de ikinci kademeyi alsın
   const wait = (ms) => { const now = performance.now(); if (now < tapped.current) return true; tapped.current = now + ms; return false; };
@@ -35,8 +39,8 @@ export default function Harbor({ port, diamonds, onBuy }) {
           <div className="lm-r"><Ico n={b.key} s={56} /></div>
           <div className="lm-o">
             <h3>{b.name}</h3>
-            <p>{b.note}</p>
-            <p className="lm-e">{b.level ? b.text(b.level * b.step) : null}{b.cost ? <i style={{ whiteSpace: 'nowrap' }}>{b.level ? ` → %${(b.level + 1) * b.step}` : b.text(b.step)}</i> : null}</p>
+            <p>{b.perk === 'chest' ? chestNote(chest) : b.note}</p>
+            <p className="lm-e">{b.level ? b.text(b.level * b.step) : null}{b.cost ? <i style={b.level ? { whiteSpace: 'nowrap' } : null}>{b.level ? ` → %${(b.level + 1) * b.step}` : b.text(b.step)}</i> : null}</p>
             <div className="lm-c" aria-hidden="true">{b.costs.map((c, i) => <i key={c} className={i < b.level ? 'dolu' : ''} />)}</div>
           </div>
           {!b.cost ? <span className="lm-son">Son kademe</span>
