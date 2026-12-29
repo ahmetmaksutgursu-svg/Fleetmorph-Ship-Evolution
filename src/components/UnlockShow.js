@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Image } from 'react-native';
 import { createPortal } from 'react-dom';
+import { useBack } from '../utils/back';
 import Ico from './Ico';
 import { play } from '../utils/sound';
 
@@ -47,6 +48,7 @@ export default function UnlockShow({ level, oldImage, newImage, income, gems, la
     return () => clearTimeout(timer);
   }, []);
   const skip = () => { if (Date.now() - openedAt.current > 350) done.current(); }; // gemiyi bırakan dokunuş animasyonu kapatmasın
+  useBack(skip);
 
   return createPortal(
     <div className="us" onClick={skip} role="status">

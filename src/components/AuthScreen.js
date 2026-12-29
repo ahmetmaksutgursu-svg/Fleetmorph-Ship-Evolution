@@ -7,6 +7,7 @@ import { rememberCredential } from '../utils/api';
 import { cloudLogin } from '../utils/cloud';
 import { toast } from './Toast';
 import { GUEST_ID, accountIdFromCredential, loadSave } from '../utils/save';
+import { useBack } from '../utils/back';
 import { hasReturned, takeReturned, usesRedirect } from '../utils/googleReturn';
 import { useInstall } from '../utils/install';
 import InstallBox from './InstallBox';
@@ -130,6 +131,11 @@ export default function AuthScreen({ visible, startView = 'menu', player, backgr
 
   const isAccount = !!player && player.type === 'google';
   const { isInstalled } = useInstall();
+  useBack(() => {
+    if (isBusy) return undefined;
+    if (view === 'menu' || startView === 'nick') return player ? onClose() : false;
+    return go('menu');
+  }, visible);
   const submitNick = () => {
     const name = form.name.trim().normalize('NFC');
     const err = nameError(name);

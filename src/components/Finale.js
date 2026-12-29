@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import { createPortal } from 'react-dom';
+import { useBack } from '../utils/back';
 import Ico from './Ico';
 import { PREVIEW } from './ThemeShop';
 import { skinOf } from '../constants/skins';
@@ -62,6 +63,7 @@ export default function Finale({ name, at, stats, ships, isUsed, canJoin, onUse,
   }, [step]);
   const press = (f) => () => { if (Date.now() - shownAt.current > 500) f(); };
   const show = (isOpen) => press(() => { shownAt.current = Date.now(); setIsSharing(isOpen); });
+  useBack(() => { if (!isCard) { shownAt.current = Date.now(); setStep(last); } else if (isSharing) show(false)(); else press(onClose)(); });
   const stat = stats[step - 1], time = step === 0 ? INTRO_MS : step === last - 1 ? OUTRO_MS : STAT_MS;
   return createPortal(
     <div className="fn" role="dialog" aria-label="Oyunun finali">

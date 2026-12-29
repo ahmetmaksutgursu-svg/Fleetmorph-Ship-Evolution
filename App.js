@@ -59,6 +59,8 @@ import { useStatus } from './src/utils/admin';
 import { CloudAsk, CloudChecking, CloudConflict } from './src/components/CloudPanel';
 import { forgetCloud, useCloud } from './src/utils/cloud';
 import { useAutoUpdate } from './src/utils/update';
+import { useBack, watchBack } from './src/utils/back';
+import ExitAsk from './src/components/ExitAsk';
 import { GUEST_ID, accountIdFromCredential, claimTab, deleteSave, endSession, keepStorage, loadSave, onTabLost, ownsTab, readSession, startSession, writeSave } from './src/utils/save';
 import { deleteRanking, leaveRanking, useRanking } from './src/utils/ranking';
 import { canVibrate, getAudioPrefs, play, setAudio } from './src/utils/sound';
@@ -562,7 +564,11 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const isCloudOpen = !isAuthOpen && !isTakenOver && (isCloudAsking || !cloud.asked || (cloud.status === 'login' && !isLoginLater));
   const status = useStatus(player && player.type === 'google' ? player.id : null); // yönetici işlemleri: yasak, ad, elmas
   const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const isPaused = status.yasak || isHidden || isSideways || isQuizOpen || isAuthOpen || isTakenOver || isCloudOpen || ['checking', 'conflict', 'taken'].includes(cloud.status);
+  const [isExitOpen, setIsExitOpen] = useState(false); // geri tuşuyla çıkış sorusu
+  const backRef = useRef(null);
+  useEffect(() => { backRef.current = watchBack(() => setIsExitOpen(true)); return () => backRef.current.stop(); }, []);
+  useBack(() => false, status.yasak || isSideways || isQuizOpen || isTakenOver || ['checking', 'conflict', 'taken'].includes(cloud.status)); // bunlar geri tuşuyla geçilemez
+  const isPaused = isExitOpen || status.yasak || isHidden || isSideways || isQuizOpen || isAuthOpen || isTakenOver || isCloudOpen || ['checking', 'conflict', 'taken'].includes(cloud.status);
   const pausedRef = useRef(false);
   pausedRef.current = isPaused;
   const spinningRef = useRef(false);
@@ -928,6 +934,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     if (s) { deleteSave(s.id); forgetCloud(s.id); }
     onSignOut();
   };
+  const leaveGuest = () => { persist(); onSignOut(); }; // oyunu cihazda kalır, misafir düğmesi kaldığı yerden açar
   const deleteGuest = () => {
     snapshotRef.current = null; // silinen kayıt tekrar yazılmasın
     deleteSave(GUEST_ID);
@@ -1119,7 +1126,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   };
   const refuseVisitor = () => { const v = dismiss(); if (v && v.who === 'kaptan') startRaid(true); else if (v && v.who === 'melih') startBoss(); };
   Object.assign(liveRef.current, { startRaid, endRaid, turnBoss, meet, refuseVisitor });
-  useAutoUpdate(!!player && player.type === 'google' && !isSpinning && !isAuthOpen && !isCloudOpen && !isQuizOpen && unlockedLevel === null && cloud.status !== 'conflict' && !raid && !visitor && !isPanelOpen);
+  useAutoUpdate(!!player && !saveFailed && !isExitOpen && !isSpinning && !isAuthOpen && !isCloudOpen && !isQuizOpen && unlockedLevel === null && cloud.status !== 'conflict' && !raid && !visitor && !isPanelOpen);
 
 
   useEffect(() => { // geri sayım yalnızca penceresi açıkken saniye saniye yazılır: kapalıyken bütün ekranı boşuna çizdiriyordu
@@ -2105,13 +2112,15 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                     <Text style={{ color: cloud.status === 'login' || cloud.status === 'offline' ? '#ffd27a' : '#9fb6d6', fontSize: 12, marginTop: -4, marginBottom: 12 }}>
                       {{ off: 'Açarsan telefonda ve bilgisayarda kaldığın yerden devam edersin.', login: 'Bu cihazın bağlantısı düştü. Yeniden bağlanmak için Google ile doğrula.', offline: 'Sunucuya ulaşılamıyor. Şimdilik bu cihaza kaydediliyor.' }[cloud.status] || 'Bağlı. Aynı Google hesabıyla girdiğin her cihazda kaldığın yerden devam edersin. Kapatırsan sunucudaki kopya silinir.'}
                     </Text>
-                    <TouchableOpacity onPress={signOut} style={{ backgroundColor: '#1E88D6', borderRadius: 10, paddingVertical: 11, alignItems: 'center' }}>
-                      <Text style={{ color: '#fff', fontSize: 14, fontWeight: '900' }}>Çıkış yap</Text>
-                    </TouchableOpacity>
                   </>
                 )}
                 {player && (
                   <>
+                    {(player.type === 'google' || !saveFailed) && (
+                      <TouchableOpacity onPress={player.type === 'google' ? signOut : leaveGuest} style={{ backgroundColor: '#1E88D6', borderRadius: 10, paddingVertical: 11, alignItems: 'center' }}>
+                        <Text style={{ color: '#fff', fontSize: 14, fontWeight: '900' }}>Çıkış yap</Text>
+                      </TouchableOpacity>
+                    )}
                     {confirmDelete ? (
                       <View style={{ marginTop: 12 }}>
                         <Text style={{ color: '#ffb3b3', fontSize: 12, textAlign: 'center' }}>{player.type === 'google' ? 'Tüm ilerlemen ve sıralamadaki yerin kalıcı olarak silinecek. Emin misin?' : 'Misafir oyunun kalıcı olarak silinecek. Emin misin?'}</Text>
@@ -2316,6 +2325,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         />
       )}
       <ToastHost />
+      {isExitOpen && <ExitAsk isSaved={!!player && !saveFailed} onStay={() => { setIsExitOpen(false); backRef.current.resume(); }} />}
       {isSideways && <TurnPhone />}
       {status.yasak ? <Banned onSignOut={signOut} />
         : isTakenOver ? <OtherTab />

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GoogleButton } from './AuthScreen';
+import { useBack } from '../utils/back';
 import { toast } from './Toast';
 import { heldCredential } from '../utils/api';
 import { joinRanking } from '../utils/ranking';
@@ -47,12 +48,14 @@ export function CloudAsk({ account, cloud, joined, onClose }) {
     }    else { setIsBusy(false); toast('Açılamadı. Bağlantını kontrol edip tekrar dene.'); }
   };
   const accept = (what) => { const c = heldCredential(account); if (c) enable(account, c, what); else setNeedsGoogle(what); };
+  const later = () => { if (!isLogin) cloud.dismiss(); onClose(); };
+  useBack(() => { if (!isBusy) later(); });
   return (
     <Shell title={isLogin ? 'Bu cihazı yeniden bağla' : canJoin ? 'Kaydını sakla, sıralamaya katıl' : 'Telefonda da bilgisayarda da oyna'}>
       <p>{isLogin ? 'Google ile doğrulayana kadar bu cihazdaki ilerlemen diğer cihazlarına geçmez.' : canJoin ? 'Kabul edersen ilerlemen yurt dışındaki sunucuda saklanır ve her cihazda kaldığın yerden devam edersin. Kaptan adın, puanların, varsa yıldızın, unvanın ve oyunu bitirdiğin gün sıralamada herkese görünür.' : 'Açarsan oyundaki ilerlemen yurt dışındaki sunucuda saklanır. Aynı Google hesabıyla girdiğin her cihazda kaldığın yerden devam edersin.'}</p>
       {needsGoogle ? <GoogleButton onSuccess={(id, credential) => enable(id, credential, needsGoogle)} /> : <button className="cp-main" disabled={isBusy} onClick={() => accept(canJoin ? 'hepsi' : 'kayit')}>{isBusy ? 'AÇILIYOR…' : canJoin ? 'KABUL ET VE KATIL' : 'KABUL ET VE AÇ'}</button>}
       {canJoin && !needsGoogle && !isBusy && <button className="cp-iki" onClick={() => accept('kayit')}>Yalnızca kaydımı sakla</button>}
-      <button className="cp-link" onClick={() => { if (!isLogin) cloud.dismiss(); onClose(); }}>Şimdi değil</button>
+      <button className="cp-link" onClick={later}>Şimdi değil</button>
       <p className="cp-note">{canJoin ? 'İkisini de istediğin an kapatıp silebilirsin.' : 'Ayarlardan istediğin an açıp kapatabilirsin.'} <a href="/gizlilik" target="_blank" rel="noreferrer" style={{ color: '#7fe3ff' }}>Aydınlatma metni</a></p>
     </Shell>
   );

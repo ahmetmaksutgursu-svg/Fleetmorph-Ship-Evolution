@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import Ico from './Ico';
+import { useBack } from '../utils/back';
 import { SKINS, TIER_NAME, isLocked, perkList } from '../constants/skins';
 
 export const PREVIEW = {
@@ -126,6 +127,7 @@ export function ThemeTry({ skin, diamonds, onBuy, onBack }) {
   const [isAsking, setIsAsking] = useState(false);
   const back = useRef(onBack);
   back.current = onBack;
+  useBack(() => { onBack(); });
   useEffect(() => { const timer = setTimeout(() => back.current(), TRY_SECONDS * 1000); return () => clearTimeout(timer); }, []);
   const missing = skin.cost - diamonds;
   return (

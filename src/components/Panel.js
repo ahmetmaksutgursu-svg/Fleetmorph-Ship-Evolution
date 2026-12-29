@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Modal } from 'react-native';
 import Ico from './Ico';
+import { useBack } from '../utils/back';
 
 // Oyundaki bütün pencerelerin ortak çerçevesi ve ortak görünümü
 const CSS = `
@@ -54,5 +55,6 @@ const Card = ({ icon, title, subtitle, chip, width, onClose, footer, children })
 
 // chip: [simge, yazı] başlığın sağındaki bakiye
 export default function Panel({ visible, width = 460, ...rest }) {
+  useBack(() => { rest.onClose(); }, visible);
   return <Modal visible={visible} transparent animationType="fade"><Card width={width} {...rest} /></Modal>;
 }
