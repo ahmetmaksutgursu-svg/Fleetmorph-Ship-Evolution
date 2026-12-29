@@ -1,7 +1,8 @@
-// Google ile giren oyuncunun ilerlemesi yalnızca kendi tarayıcısında (localStorage) durur. Sunucuya giden tek şey sıralama bilgisidir (ranking.js).
+// Oyuncunun ilerlemesi kendi tarayıcısında (localStorage) durur; misafirinki yalnızca oradadır, GUEST_ID anahtarıyla. Sunucuya giden tek şey sıralama bilgisidir (ranking.js).
 // Kayıt anahtarı Google hesap numarasının SHA-256 özetidir; e-posta, ad ve hesap numarası saklanmaz.
 const SAVE = 'shipmerge.kayit.';
 const SESSION = 'shipmerge.oturum';
+export const GUEST_ID = 'misafir';
 
 const read = (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
 const write = (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } };

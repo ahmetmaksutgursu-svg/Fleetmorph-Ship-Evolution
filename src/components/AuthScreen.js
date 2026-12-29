@@ -6,7 +6,7 @@ import { PRIVACY } from '../constants/privacy';
 import { rememberCredential } from '../utils/api';
 import { cloudLogin } from '../utils/cloud';
 import { toast } from './Toast';
-import { accountIdFromCredential } from '../utils/save';
+import { GUEST_ID, accountIdFromCredential, loadSave } from '../utils/save';
 import { hasReturned, takeReturned, usesRedirect } from '../utils/googleReturn';
 import { useInstall } from '../utils/install';
 import InstallBox from './InstallBox';
@@ -99,7 +99,7 @@ export const GoogleButton = ({ onSuccess }) => {
 };
 
 // player: null (ilk giriş) | { name, type: 'misafir' | 'google', id }
-// onGoogle(id): hesabın kaydı varsa yükler ve true döner; yoksa oyuncu ad seçer.
+// onGoogle(id): hesabın kaydı varsa yükler ve true döner; yoksa oyuncu ad seçer. GUEST_ID ile bu cihazdaki misafir oyununu açar.
 export default function AuthScreen({ visible, startView = 'menu', player, background, ships, onDone, onGoogle, onClose }) {
   const [view, setView] = useState(startView);
   const [form, setForm] = useState({ name: '' });
@@ -161,14 +161,14 @@ export default function AuthScreen({ visible, startView = 'menu', player, backgr
             {view === 'menu' && (
               <>
                 <Btn label="GİRİŞ YAP" sub="Kaldığın yerden devam et" onPress={() => go('login')} />
-                {!player && <Btn label="MİSAFİR OLARAK OYNA" sub="Rastgele isim, ilerleme kaydedilmez" kind="ghost" onPress={() => onDone({ name: getGuestName(), type: 'misafir' })} />}
+                {!player && <Btn label="MİSAFİR OLARAK OYNA" sub={loadSave(GUEST_ID) ? 'Misafir oyununa devam et' : 'İlerlemen bu cihazda kalır'} kind="ghost" onPress={() => { if (!onGoogle(GUEST_ID)) onDone({ name: getGuestName(), type: 'misafir' }); }} />}
               </>
             )}
 
             {view === 'login' && (
               <>
                 <Text style={{ color: '#b8c9e0', fontSize: 13, textAlign: 'center', marginTop: 8 }}>İlerlemen Google hesabına bağlı olarak kaydedilir.</Text>
-                {player && <Text style={{ color: '#ffd27a', fontSize: 12, textAlign: 'center', marginTop: 8 }}>{usesRedirect ? 'Giriş yapınca şu anki misafir oyunun silinir.' : 'Bu hesabın kaydı varsa o yüklenir ve şu anki misafir oyunun silinir. Kaydı yoksa misafir oyunun hesaba geçer.'}</Text>}
+                {player && <Text style={{ color: '#ffd27a', fontSize: 12, textAlign: 'center', marginTop: 8 }}>Bu hesabın kaydı varsa o açılır, misafir oyunun bu cihazda kalır. Kaydı yoksa misafir oyunun hesaba geçer.</Text>}
                 <GoogleButton onSuccess={handleGoogle} />
                 {isBusy && <Text style={{ color: '#7fe3ff', fontSize: 13, marginTop: 8 }}>Kaydın aranıyor…</Text>}
               </>

@@ -59,7 +59,7 @@ import { useStatus } from './src/utils/admin';
 import { CloudAsk, CloudChecking, CloudConflict } from './src/components/CloudPanel';
 import { forgetCloud, useCloud } from './src/utils/cloud';
 import { useAutoUpdate } from './src/utils/update';
-import { accountIdFromCredential, claimTab, deleteSave, endSession, keepStorage, loadSave, onTabLost, ownsTab, readSession, startSession, writeSave } from './src/utils/save';
+import { GUEST_ID, accountIdFromCredential, claimTab, deleteSave, endSession, keepStorage, loadSave, onTabLost, ownsTab, readSession, startSession, writeSave } from './src/utils/save';
 import { deleteRanking, leaveRanking, useRanking } from './src/utils/ranking';
 import { canVibrate, getAudioPrefs, play, setAudio } from './src/utils/sound';
 
@@ -543,12 +543,12 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const [isQuizOpen, setIsQuizOpen] = useState(() => from('isQuizOpen', false));
   const [isSpinning, setIsSpinning] = useState(false);
   // { name, type: 'misafir' | 'google', id }  (id: kayıt anahtarı, yalnızca Google'da)
-  const [player, setPlayer] = useState(() => (saved ? { name: saved.name, type: 'google', id: accountId } : null));
-  const [authView, setAuthView] = useState(null); // oyun içinden açılınca: 'menu' | 'nick'
+  const [player, setPlayer] = useState(() => (!saved ? null : accountId === GUEST_ID ? { name: saved.name, type: 'misafir' } : { name: saved.name, type: 'google', id: accountId }));
+  const [authView, setAuthView] = useState(() => (saved && accountId === GUEST_ID && hasReturned() ? 'login' : null)); // oyun içinden açılınca: 'menu' | 'nick'
   const isAuthOpen = !player || authView !== null;
   const playerName = player ? player.name : 'Kaptan';
   const [isTakenOver, setIsTakenOver] = useState(false); // aynı hesap başka sekmede açıldı
-  const snapshotRef = useRef(null); // o anki kayıt: { id, data }; yalnızca Google ile girenlerde
+  const snapshotRef = useRef(null); // o anki kayıt: { id, data }; misafirde id GUEST_ID
   const cloud = useCloud({
     id: player && player.type === 'google' ? player.id : null,
     active: !isTakenOver,
@@ -839,10 +839,12 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const freeSlotsRef = useRef(0);
   freeSlotsRef.current = freeSlots;
 
-  // --- KAYIT --- yalnızca Google ile girenler için; her 5 saniyede ve sayfa gizlenirken/kapanırken yazılır
+  // --- KAYIT --- misafirinki yalnızca bu cihazda kalır; her 5 saniyede ve sayfa gizlenirken/kapanırken yazılır
   const [saveFailed, setSaveFailed] = useState(false);
-  snapshotRef.current = player && player.type === 'google' ? {
-    id: player.id,
+  const saveId = !player ? null : player.type === 'google' ? player.id : GUEST_ID;
+  const isMovingRef = useRef(false); // misafir oyunu yeni hesaba geçiyor
+  snapshotRef.current = player ? {
+    id: saveId,
     data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, yildiz: stars, yildizGorev: starTaken, final: finalAt, unvan: title, telafi: isRepaid, bilgi200: knowsTop, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, tur: tour, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
   } : null;
   const persist = () => {
@@ -852,11 +854,12 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     setSaveFailed(!writeSave(s.id, s.data));
   };
   useEffect(() => {
-    if (!player || player.type !== 'google') return;
-    startSession(player.id);
+    if (!player) return;
+    startSession(saveId);
     claimTab();
     keepStorage();
     persist();
+    if (isMovingRef.current && loadSave(saveId)) { isMovingRef.current = false; deleteSave(GUEST_ID); } // hesaba yazıldı: aynı oyun başka hesaba da kopyalanmasın
     const offTabLost = onTabLost(() => setIsTakenOver(true));
     const timer = setInterval(() => { if (!document.hidden) persist(); }, 5000);
     const onHide = () => { if (document.hidden) persist(); };
@@ -923,6 +926,11 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     }
     snapshotRef.current = null; // silinen kayıt tekrar yazılmasın
     if (s) { deleteSave(s.id); forgetCloud(s.id); }
+    onSignOut();
+  };
+  const deleteGuest = () => {
+    snapshotRef.current = null; // silinen kayıt tekrar yazılmasın
+    deleteSave(GUEST_ID);
     onSignOut();
   };
   
@@ -1243,7 +1251,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   };
   // Zaten girmiş oyuncu Google'dan döndü: belge bellekte tutulur, onayı yine düğmeye basarak kendisi verir
   useEffect(() => {
-    if (!saved || !hasReturned()) return;
+    if (!saved || accountId === GUEST_ID || !hasReturned()) return;
     const credential = takeReturned();
     accountIdFromCredential(credential).then((id) => {
       if (id !== accountId) { toast('Bu oyunda açık olan Google hesabını seçmelisin.'); return; }
@@ -2079,7 +2087,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                   </View>
                 </View>
                 {player && player.type === 'misafir' && (
-                  <Text style={{ color: '#9fb6d6', fontSize: 12, marginTop: -4, marginBottom: 10 }}>Misafirin adı değişmez, ilerlemesi kaydedilmez ve sıralamaya girmez. Hepsi için giriş yap.</Text>
+                  <Text style={{ color: saveFailed ? '#ff7a7a' : '#9fb6d6', fontSize: 12, marginTop: -4, marginBottom: 10 }}>{saveFailed ? 'İlerlemen kaydedilemiyor. Tarayıcında site verilerine izin ver.' : 'İlerlemen yalnızca bu cihazda kaydediliyor. Başka cihazda devam etmek ve sıralamaya girmek için giriş yap.'}</Text>
                 )}
                 <View style={styles.settingsRow}>
                   <Text style={styles.settingsLabel}>Kayıt tarihi</Text>
@@ -2100,17 +2108,21 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                     <TouchableOpacity onPress={signOut} style={{ backgroundColor: '#1E88D6', borderRadius: 10, paddingVertical: 11, alignItems: 'center' }}>
                       <Text style={{ color: '#fff', fontSize: 14, fontWeight: '900' }}>Çıkış yap</Text>
                     </TouchableOpacity>
+                  </>
+                )}
+                {player && (
+                  <>
                     {confirmDelete ? (
                       <View style={{ marginTop: 12 }}>
-                        <Text style={{ color: '#ffb3b3', fontSize: 12, textAlign: 'center' }}>Tüm ilerlemen ve sıralamadaki yerin kalıcı olarak silinecek. Emin misin?</Text>
+                        <Text style={{ color: '#ffb3b3', fontSize: 12, textAlign: 'center' }}>{player.type === 'google' ? 'Tüm ilerlemen ve sıralamadaki yerin kalıcı olarak silinecek. Emin misin?' : 'Misafir oyunun kalıcı olarak silinecek. Emin misin?'}</Text>
                         <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 8 }}>
                           <TouchableOpacity onPress={() => setConfirmDelete(false)} style={{ paddingHorizontal: 18, paddingVertical: 8 }}><Text style={{ color: '#fff', fontWeight: 'bold' }}>Vazgeç</Text></TouchableOpacity>
-                          <TouchableOpacity onPress={deleteAccount} style={{ backgroundColor: '#c62828', borderRadius: 8, paddingHorizontal: 18, paddingVertical: 8 }}><Text style={{ color: '#fff', fontWeight: 'bold' }}>Evet, sil</Text></TouchableOpacity>
+                          <TouchableOpacity onPress={player.type === 'google' ? deleteAccount : deleteGuest} style={{ backgroundColor: '#c62828', borderRadius: 8, paddingHorizontal: 18, paddingVertical: 8 }}><Text style={{ color: '#fff', fontWeight: 'bold' }}>Evet, sil</Text></TouchableOpacity>
                         </View>
                       </View>
                     ) : (
                       <TouchableOpacity onPress={() => setConfirmDelete(true)} style={{ paddingTop: 12, alignItems: 'center' }}>
-                        <Text style={{ color: '#ff8a8a', fontSize: 12 }}>Hesap kaydımı sil</Text>
+                        <Text style={{ color: '#ff8a8a', fontSize: 12 }}>{player.type === 'google' ? 'Hesap kaydımı sil' : 'Misafir oyunumu sil'}</Text>
                       </TouchableOpacity>
                     )}
                   </>
@@ -2320,8 +2332,8 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         player={player}
         background={BG_IMAGE}
         ships={[SHIP_IMAGES[175], SHIP_IMAGES[200], SHIP_IMAGES[192]]}
-        onDone={(p) => { setPlayer(p); setAuthView(null); }}
-        onGoogle={onGoogle}
+        onDone={(p) => { isMovingRef.current = !!player && player.type === 'misafir' && p.type === 'google'; setPlayer(p); setAuthView(null); }}
+        onGoogle={(id) => { persist(); return onGoogle(id); }}
         onClose={() => setAuthView(null)}
       />
     </View>
