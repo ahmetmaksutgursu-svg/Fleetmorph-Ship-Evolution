@@ -40,7 +40,11 @@ export const QUESTS = [
 
 // Oyunun yüzde kaçı bitti: alınan görev aşaması / bütün aşamalar. Aşağı yuvarlanır, 100 yalnızca hepsi alınınca yazar.
 export const questShare = (claimed) => {
+  const c = claimed && typeof claimed === 'object' ? claimed : {};
   const total = QUESTS.reduce((n, q) => n + q.stages.length, 0);
-  const done = QUESTS.reduce((n, q) => n + Math.max(0, Math.min(q.stages.length, claimed[q.key] || 0)), 0);
+  const done = QUESTS.reduce((n, q) => {
+    const v = c[q.key];
+    return n + (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(q.stages.length, Math.floor(v))) : 0);
+  }, 0);
   return { done, total, percent: Math.floor((done / total) * 1000) / 10 };
 };
