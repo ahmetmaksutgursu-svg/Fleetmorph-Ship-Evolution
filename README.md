@@ -15,7 +15,7 @@ Aynı gemileri birleştirip 500 seviyelik bir filo kurduğun, tarayıcıda çal�
 - Her gece yenilenen üç günlük görev ve sandığı, günlük ödüller
 - Beşerli temalara ayrılmış gemi albümü
 - 80. seviyeden sonra en yüksek geminin her 25 turunda elmas
-- 5 liman (her birinin kendi teması, müziği, korsanları ve gittikçe güçlenen avantajları var) ve 13 deniz teması: kendi müziği olan 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Görünümü, efektleri ve müziği değiştirir; avantaj bulunulan limandan gelir ve her temada işler. Yıldız kazandıkça açılır, elmasla alınır ya da çark sandığından çıkar. Limanın resmine dokununca da değiştirilebilir
+- 5 liman (her birinin kendi teması, müziği, korsanları ve gittikçe güçlenen avantajları var) ve 13 deniz teması: kendi müziği olan 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Görünümü, efektleri ve müziği değiştirir; avantaj bulunulan limandan gelir ve her temada işler. Temalar penceresinde her tema bir limanın altında durur; limana varınca açılır, elmasla alınır ya da çark sandığından çıkar. Limanın resmine dokununca da değiştirilebilir
 - Elmasla yükseltilen, 15'er kademeli 5 liman binası ve oynadıkça açılan, sıralamada görünen 22 unvan
 - Son limanda on geminin hepsi 500. seviye olunca yolculuğun dökümünü (süre, birleştirme, yenilen korsanlar) gösteren bitiş sahnesi, beşinci yıldız ve Efsaneler Duvarı'nda bir yer
 - Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu

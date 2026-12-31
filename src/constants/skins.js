@@ -15,15 +15,15 @@ export const SKINS = [
   { key: 'kutup', name: 'Kutup Işıkları', tier: 'efsanevi', cost: 100, star: 1, note: 'Buzların üstünde dans eden gökyüzü', perks: {} },
   { key: 'galaksi', name: 'Galaksi Okyanusu', tier: 'efsanevi', cost: 100, star: 4, note: 'Halkalı gezegenin altında sessiz bir gece', perks: {} },
   { key: 'volkan', name: 'Volkanın Kalbi', tier: 'efsanevi', cost: 100, star: 3, note: 'Akkor lavın ve bazaltın arasında', perks: {} },
-  { key: 'mehtap', name: 'Mehtap', tier: 'destansi', cost: 50, star: 1, note: 'Işıldayan kıyılar, yakamozlu bir gece', perks: {} },
-  { key: 'buzul', name: 'Buzul Denizi', tier: 'destansi', cost: 50, star: 1, note: 'Karlı adalar, yüzen buz levhaları', perks: {} },
-  { key: 'gunbatimi', name: 'Günbatımı Körfezi', tier: 'destansi', cost: 50, star: 0, note: 'Altın kumsallar, mor bir ufuk', perks: {} },
+  { key: 'mehtap', name: 'Mehtap', tier: 'destansi', cost: 50, star: 3, note: 'Işıldayan kıyılar, yakamozlu bir gece', perks: {} },
+  { key: 'buzul', name: 'Buzul Denizi', tier: 'destansi', cost: 50, star: 4, note: 'Karlı adalar, yüzen buz levhaları', perks: {} },
+  { key: 'gunbatimi', name: 'Günbatımı Körfezi', tier: 'destansi', cost: 50, star: 1, note: 'Altın kumsallar, mor bir ufuk', perks: {} },
   { key: 'sakura', name: 'Sakura Körfezi', tier: 'destansi', cost: 50, star: 0, note: 'Suya dökülen kiraz çiçekleri', perks: {} },
   { key: 'hayalet', name: 'Hayalet Koyu', tier: 'destansi', cost: 50, star: 2, note: 'Sisin içinde yeşil fenerler', perks: {} },
   { key: 'sonbahar', name: 'Sonbahar Kıyısı', tier: 'siradan', cost: 10, star: 0, note: 'Kızaran ağaçlar', perks: {} },
   { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, star: 0, note: 'Mor tarlalar', perks: {} },
-  { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, star: 0, note: 'Altın kumullar', perks: {} },
-  { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, star: 0, note: 'Gri ve huzurlu', perks: {} },
+  { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, star: 1, note: 'Altın kumullar', perks: {} },
+  { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, star: 2, note: 'Gri ve huzurlu', perks: {} },
 ];
 export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', liman: 'Liman' };
 // Alınmış tema her zaman kullanılır; liman temaları satılmaz, diğerleri yıldızı yetmeyene kapalıdır

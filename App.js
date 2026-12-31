@@ -2631,8 +2631,8 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       <Panel visible={isTitlesOpen} width={460} icon="madalya" title="Unvanlar" subtitle="Oynadıkça açılır" footer="Seçtiğin unvan, sıralamaya katıldıysan adının altında herkese görünür." onClose={() => setIsTitlesOpen(false)}>
         <Titles title={title} progress={titleProgress} onPick={(key) => { setTitle(key); play('buy'); }} />
       </Panel>
-      <Panel visible={isThemesOpen} width={460} icon="tema" title="Temalar" subtitle="Denizini değiştir" chip={['elmas', formatGems(diamonds)]} footer="Tema görünümü, efektleri ve varsa müziği değiştirir. Avantajlar limanından gelir, her temada işler." onClose={() => setIsThemesOpen(false)}>
-        <ThemeShop owned={[...skins, ...portSkins(stars)]} stars={starCount} port={portOf(stars)} onPort={() => { setIsThemesOpen(false); openPorts(); }} active={skin} diamonds={diamonds} onBuy={buySkin} onUse={(key) => { setSkin(key); play('buy'); }} onTry={(key) => { setTrying(key); setIsThemesOpen(false); }} />
+      <Panel visible={isThemesOpen} width={460} icon="tema" title="Temalar" subtitle="Limanını seç" chip={['elmas', formatGems(diamonds)]} footer="Tema yalnızca görünümü ve müziği değiştirir, avantajlar limanından gelir." onClose={() => setIsThemesOpen(false)}>
+        <ThemeShop owned={[...skins, ...portSkins(stars)]} stars={starCount} active={skin} diamonds={diamonds} onBuy={buySkin} onUse={(key) => { setSkin(key); play('buy'); }} onTry={(key) => { setTrying(key); setIsThemesOpen(false); }} />
       </Panel>
 
       {/* SEN YOKKEN KAZANÇ */}
