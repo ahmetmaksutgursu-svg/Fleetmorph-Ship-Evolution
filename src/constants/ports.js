@@ -1,6 +1,7 @@
 // Limanlar: filo hiç sıfırlanmaz. Izgaradaki 10 geminin hepsi limanın son seviyesine (to) gelince "geç" düğmesi çıkar, filo olduğu gibi sıradaki limana taşınır.
-// Yıldız, bulunulan limanın numarasıdır (1-5). Kayıtta ve sunucuda "yildiz" adıyla GEÇİLEN liman sayısı (0-4) durur; eskiden yeniden doğuş sayısıydı (upgradeSave).
-// skin: limanın kendi teması (skins.js); limana varınca bedava gelir, avantajı her limanda daha iyidir. Müziği utils/sound.js TRACKS'te aynı anahtarla durur.
+// Yıldız, TAMAMLANAN liman sayısıdır (0-5): 200, 300, 400, 450 ve 500. seviyede bütün filo. Kayıttaki "yildiz" geçilen liman sayısıdır (0-4); beşincisi son limandaki filo
+// Seviye 500 olunca (kayıtta "bitis") gelir. Sunucuya ikisinin toplamı (starsOf) gider. "yildiz" eskiden yeniden doğuş sayısıydı (upgradeSave).
+// skin: limanın kendi teması (skins.js); limana varınca bedava gelir. Avantajı o limandayken hangi tema kullanılırsa kullanılsın işler, her limanda daha iyidir. Müziği utils/sound.js TRACKS'te aynı anahtarla durur.
 // Her geçiş altın kazancını kalıcı olarak PORT_BONUS yüzde artırır. Limanların süresini "node tools/gorev.mjs 1 limanlar" yazar.
 import { MAX_LEVEL, coinPerSecond } from './economy';
 
@@ -14,7 +15,8 @@ export const PORTS = [
 export const LAST_PORT = PORTS.length - 1; // geçilen liman sayısının üst sınırı
 const clamp = (passed) => Math.max(0, Math.min(LAST_PORT, Math.floor(Number(passed)) || 0));
 export const portOf = (passed) => PORTS[clamp(passed)];
-export const starsOf = (passed) => clamp(passed) + 1; // ekranda görünen yıldız
+export const STAR_MAX = PORTS.length;
+export const starsOf = (passed, isFleetDone) => clamp(passed) + (isFleetDone && clamp(passed) === LAST_PORT ? 1 : 0); // ekranda görünen yıldız
 export const portSkins = (passed) => PORTS.slice(0, clamp(passed) + 1).map((p) => p.skin); // o limana kadar kazanılan temalar
 
 export const PORT_BONUS = 50;
@@ -43,10 +45,14 @@ export const portInk = (passed) => INKS[clamp(passed)];
 
 // Limanlardan önceki kayıt (31 Ara 2026'dan eski). Yeniden doğmuş kaptanın sıfırlanan filosu geri gelir: her eski yıldız bir limanı bitirmiş sayılır,
 // filosu vardığı limanın ilk seviyesinden başlar. Hiç doğmamış oyuncunun kaydı olduğu gibi sürer.
+// Eski sürümü açık kalmış cihaz yeni kaydı alıp tanımadığı işaretleri (limanlar, kademe) silerek geri yazabiliyordu; kayıt ikinci kez çevriliyor, filo 200'e dönüyor,
+// binalar katlanıyordu. Saat nesnesi bütün hâliyle taşındığı için içindeki "extra" (yeni sürüm koyar) kaydın çoktan çevrildiğini gösterir.
+export const isStripped = (save) => !!(save.clock && save.clock.extra);
 const OLD_TASK = 75; // eski yıldız görevlerinin alınmamış elmasları verilir (her 10 seviyede, en çok 20 kez)
 export const upgradeSave = (save) => {
   if (!save || save.limanlar) return save;
   const passed = clamp(save.yildiz);
+  if (isStripped(save)) return { ...save, limanlar: 1, yildiz: passed, limanGorev: save.limanGorev || (passed ? Math.max(0, Math.floor(((save.topLevel || 1) - TASK_FROM) / PORT_TASK_EVERY)) : 0) };
   if (!passed) return { ...save, limanlar: 1, yildiz: 0, yildizGorev: undefined };
   const port = PORTS[passed], fleet = Array(10).fill(0).map((_, i) => ({ id: `liman-${passed}-${i}`, level: port.from }));
   const old = save.yildizGorev && save.yildizGorev.yildiz === save.yildiz ? save.yildizGorev.alinan : 0;
@@ -65,4 +71,4 @@ export const upgradeSave = (save) => {
   };
 };
 // Limanı bitiren oyuncunun o ana kadar kazandığı en az altın (benzetimin altında, pay bırakılmış). Sunucu da bununla denetler (egri.js)
-export const PORT_GOLD = [0, 5e63, 1e94, 3e124, 1e140];
+export const PORT_GOLD = [0, 5e63, 1e94, 3e124, 1e140, 1e155];

@@ -30,9 +30,9 @@ const canvas = async (mods) => {
   const header = (logo) => {
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.font = font(900, 58);
-    const half = g.measureText('SHIP MERGE').width / 2;
+    const half = g.measureText('FLEETMORPH').width / 2;
     fit(logo, W / 2 - half - 14, 92, 96, 96);
-    g.fillStyle = '#ffffff'; g.fillText('SHIP MERGE', W / 2 + 44, 112);
+    g.fillStyle = '#ffffff'; g.fillText('FLEETMORPH', W / 2 + 44, 112);
   };
   const footer = () => { box(W / 2 - 290, 1246, 580, 70, 35); g.fillStyle = '#ffd75e'; g.fill(); text(URL_TEXT, 1294, 800, 38, '#3b2300'); };
   const done = () => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('resim'))), 'image/png'));
@@ -75,10 +75,9 @@ const drawFleet = async ({ name, topLevel, fleet, income, images }) => {
 const FAR_TO_NEAR = [[7, 540, 752, 54], [5, 300, 778, 72], [6, 780, 778, 72], [3, 420, 812, 98], [4, 662, 812, 98], [1, 262, 912, 178], [2, 818, 912, 178], [0, 540, 948, 250]];
 const HORIZON = 690;
 // ships: 8 gemi görseli, en büyüğü başta; numbers: [[sayı, kısa yazı]]
-const DAY = { sky: ['#20123f', '#5a2a66', '#b34a62', '#ef8a4c', '#ffd28a'], sea: ['#e08a5a', '#8a4a78', '#3f3a7a', '#161f4e'], title: '%100', rank: 'Okyanusun Efsanesi' };
-const NIGHT = { sky: ['#0b0724', '#251252', '#5a2c86', '#b0649a', '#ffcf8f'], sea: ['#b56a92', '#54307e', '#281b5c', '#0c0a2c'], title: '500', rank: 'Bütün filosu Seviye 500' }; // son limandaki filonun bitişi
-const drawFinale = async ({ isFleet, name, at, ships, numbers }) => {
-  const look = isFleet ? NIGHT : DAY;
+const NIGHT = { sky: ['#0b0724', '#251252', '#5a2c86', '#b0649a', '#ffcf8f'], sea: ['#b56a92', '#54307e', '#281b5c', '#0c0a2c'], title: '500', rank: 'Bütün filosu Seviye 500' };
+const drawFinale = async ({ name, at, ships, numbers }) => {
+  const look = NIGHT;
   const { g, pics: [logo, ...pics], fit, text, box, header, footer, done } = await canvas([ICONS.amblem, ...ships]);
   const ramp = (y0, y1, list) => { const r = g.createLinearGradient(0, y0, 0, y1); list.forEach(([k, c]) => r.addColorStop(k, c)); return r; };
   g.fillStyle = ramp(0, HORIZON, [0, 0.34, 0.62, 0.84, 1].map((k, i) => [k, look.sky[i]])); g.fillRect(0, 0, W, HORIZON);
@@ -144,10 +143,9 @@ function SharePicture({ draw, file, alt, message }) {
 // fleet: gemi seviyeleri, büyükten küçüğe
 export default function ShareFleet(props) {
   const { topLevel } = props;
-  return <SharePicture draw={() => drawFleet(props)} file={`ship-merge-seviye-${topLevel}.png`} alt={`${topLevel}. seviye filo resmi`} message={`Ship Merge'de ${topLevel}. seviyeye ulaştım. Beni geçebilir misin? https://${URL_TEXT}`} />;
+  return <SharePicture draw={() => drawFleet(props)} file={`fleetmorph-seviye-${topLevel}.png`} alt={`${topLevel}. seviye filo resmi`} message={`Fleetmorph'ta ${topLevel}. seviyeye ulaştım. Beni geçebilir misin? https://${URL_TEXT}`} />;
 }
 
 export function ShareFinale(props) {
-  if (props.isFleet) return <SharePicture draw={() => drawFinale(props)} file="ship-merge-500-filo.png" alt="Bütün filoyu 500. seviye yapma resmi" message={`Ship Merge'de bütün filomu 500. seviye yaptım. Beni geçebilir misin? https://${URL_TEXT}`} />;
-  return <SharePicture draw={() => drawFinale(props)} file="ship-merge-yuzde-100.png" alt="Oyunu %100 bitirme resmi" message={`Ship Merge'ün %100'ünü bitirdim ve Okyanusun Efsanesi oldum. Sıra sende! https://${URL_TEXT}`} />;
+  return <SharePicture draw={() => drawFinale(props)} file="fleetmorph-500-filo.png" alt="Bütün filoyu 500. seviye yapma resmi" message={`Fleetmorph'ta bütün filomu 500. seviye yaptım. Beni geçebilir misin? https://${URL_TEXT}`} />;
 }

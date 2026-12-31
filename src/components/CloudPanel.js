@@ -4,7 +4,7 @@ import { GoogleButton } from './AuthScreen';
 import { useBack } from '../utils/back';
 import { toast } from './Toast';
 import { heldCredential } from '../utils/api';
-import { starsOf } from '../constants/ports';
+import { portOf } from '../constants/ports';
 import { joinRanking } from '../utils/ranking';
 
 // Cihazlar arası kaydın pencereleri: ilk soru, denetleniyor, hangi kayıtla devam edilsin
@@ -31,7 +31,7 @@ const Shell = ({ title, late, children }) => createPortal(
 
 const Choice = ({ title, data, format, onClick, isBest }) => (
   <button className="cp-card" onClick={onClick} style={isBest ? { borderColor: '#FFC832' } : undefined}>
-    <b>{title}{isBest && <span style={{ float: 'right', fontSize: 12, color: '#4be08e' }}>Daha ileride</span>}</b>En iyi gemi: Seviye {data.topLevel || 1}{data.yildiz ? `, ${starsOf(data.yildiz)}. Liman` : ''}<br />Toplam kazanç: {format(data.totalEarnedCoins || 0)} altın<br />Elmas: {data.diamonds}
+    <b>{title}{isBest && <span style={{ float: 'right', fontSize: 12, color: '#4be08e' }}>Daha ileride</span>}</b>En iyi gemi: Seviye {data.topLevel || 1}{data.yildiz ? `, ${portOf(data.yildiz).no}. Liman` : ''}<br />Toplam kazanç: {format(data.totalEarnedCoins || 0)} altın<br />Elmas: {data.diamonds}
   </button>
 );
 

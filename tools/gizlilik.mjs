@@ -8,8 +8,8 @@ fs.writeFileSync('C:/GemiOyunu/public/gizlilik.html', `<!DOCTYPE html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ship Merge: Gizlilik</title>
-    <meta name="description" content="Ship Merge oyununda hangi bilgilerin neden ve ne kadar tutulduğu." />
+    <title>Fleetmorph: Gizlilik</title>
+    <meta name="description" content="Fleetmorph oyununda hangi bilgilerin neden ve ne kadar tutulduğu." />
     <link rel="canonical" href="https://ahmetmaksutgursu.online/gizlilik" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
@@ -21,8 +21,8 @@ fs.writeFileSync('C:/GemiOyunu/public/gizlilik.html', `<!DOCTYPE html>
   </head>
   <body>
     <main>
-      <h1>Ship Merge: Gizlilik ve Aydınlatma Metni</h1>
-      <p>Son güncelleme: 29 Aralık 2026</p>
+      <h1>Fleetmorph: Gizlilik ve Aydınlatma Metni</h1>
+      <p>Son güncelleme: 31 Aralık 2026</p>
 ${list.map(([h, t]) => `      <h2>${esc(h)}</h2>\n      <p>${esc(t).replaceAll('ahmetmaksutgursu.com', '<a href="https://ahmetmaksutgursu.com">ahmetmaksutgursu.com</a>')}</p>`).join('\n')}
       <p style="margin-top: 32px"><a href="/">Oyuna dön</a></p>
     </main>

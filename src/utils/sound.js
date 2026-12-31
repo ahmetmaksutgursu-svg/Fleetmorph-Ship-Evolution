@@ -1,19 +1,22 @@
 // Oyunun sesleri. Efektler tarayıcıda anlık üretilir, müzikler tools/muzik.py, muzik_liman.py, muzik_bitis.py ve muzik_giris.py ile bestelendi: hepsi telifsizdir.
 import { Asset } from 'expo-asset';
 
-// Her limanın kendi müziği (tools/muzik_liman.py; ports.js skin anahtarıyla): [dosya, döngünün uzunluğu sn, döngünün başı]. giris: açılış ekranı (Intro.js), bitis: bütün filo Seviye 500 olunca oynayan sahne
+// Limanların ve efsanevi temaların kendi müziği (tools/muzik_liman.py; skins.js anahtarıyla, hasMusic): [dosya, döngünün uzunluğu sn, döngünün başı]. giris: açılış ekranı (Intro.js), bitis: bütün filo Seviye 500 olunca oynayan sahne
 const TRACKS = {
   mercan: [require('../../assets/audio/muzik.mp3'), 50.526326530612245],
   zumrut: [require('../../assets/audio/zumrut.mp3'), 78.36734693877551],
   kristal: [require('../../assets/audio/kristal.mp3'), 66.97673469387755],
   gokyuzu: [require('../../assets/audio/gokyuzu.mp3'), 72.45283446712018],
   sonsuz: [require('../../assets/audio/sonsuz.mp3'), 83.47825396825397],
+  atlantis: [require('../../assets/audio/atlantis.mp3'), 96],
+  kutup: [require('../../assets/audio/kutup.mp3'), 103.78378684807257],
+  galaksi: [require('../../assets/audio/galaksi.mp3'), 87.27272108843538],
+  volkan: [require('../../assets/audio/volkan.mp3'), 68.57142857142857],
   giris: [require('../../assets/audio/giris.mp3'), 19.2, 4.8],
   bitis: [require('../../assets/audio/bitis.mp3'), 38.4, 33.6],
 };
 const MUSIC_START = 0.5; // liman müziklerinde dosyanın iki ucunda döngüden pay var
 export const ENDING_PEAK = 28.8; // bitiş müziğinin doruğu (sn)
-const INTRO_ENDS = 23.6; // giriş müziğinin tek çalışı (sn)
 const FADE = 2.6; // liman değişince iki müzik bu sürede (sn) iç içe geçer
 const MUSIC_GAIN = 0.15; // her seviye için kazanç; müzik dosyası kısık olduğundan 10. seviyede bile (1,5) ses patlamaz
 const PREF_KEY = 'shipmerge.ses';
@@ -40,7 +43,7 @@ const wanted = () => (scene ? scene.key : track);
 const begin = (key, buffer) => {
   const [, loop, loopStart = MUSIC_START] = TRACKS[key], src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime;
   const isScene = !!scene && scene.key === key, isJump = !!playing && playing.key === key; // atlama: sahne geçilince müziğin doruğuna
-  const fade = isJump ? 0.12 : isScene ? 1 : FADE;
+  const fade = ctx.state !== 'running' ? 0.05 : isJump ? 0.12 : isScene ? 1 : FADE;
   let at = !isScene ? MUSIC_START : scene.zero === null ? 0 : Math.max(0, (performance.now() - scene.zero) / 1000);
   if (at > loopStart + loop) at = loopStart + ((at - loopStart) % loop);
   src.buffer = buffer;
@@ -59,13 +62,6 @@ const begin = (key, buffer) => {
   }
   src.start(t, at);
   playing = { key, src, gain, zero: t - at };
-  if (key === 'giris') endIntro();
-};
-// Giriş müziği bir kez baştan sona çalar, sonra limanın müziğine geçer: oyun o sırada çoktan açılmış olabilir. Sekme arkadayken müzik durur, süre de beklemiş olur
-const endIntro = () => {
-  if (!scene || scene.key !== 'giris' || !playing || playing.key !== 'giris') return;
-  const left = playing.zero + INTRO_ENDS - ctx.currentTime;
-  if (left <= 0.05) stopScene(); else setTimeout(endIntro, Math.max(200, left * 1000));
 };
 const startMusic = async () => {
   if (!ctx || loading || (playing && playing.key === wanted()) || !cfg.musicEnabled || cfg.musicVolume === 0) return;
@@ -82,7 +78,7 @@ const startMusic = async () => {
     loading = null; // bağlantı koptuysa ayar değişince ya da sonraki dokunuşta yeniden dener; o ana kadar eski müzik sürer
   }
 };
-// key: ports.js'teki liman temasının anahtarı
+// key: müziği olan temanın anahtarı
 export const setTrack = (key) => {
   if (!TRACKS[key] || key === track) return;
   track = key;
@@ -95,14 +91,14 @@ export const playEnding = (second) => {
   startMusic();
   return isMusicOn();
 };
-// Giriş müziği. Tarayıcı ses için ilk dokunuşu bekler: dokunuş oyun açıldıktan sonra gelirse müzik o anda baştan başlar. İzin veren (oyunu sık açan ya da kuran) Chrome'da dokunmadan çalar
+// Giriş müziği yalnızca giriş ekranı boyunca çalar, ekran kalkınca (Intro.js stopScene) temanın müziğine iç içe geçer. Dokunmadan başlamayı dener: uygulamada ve oyunu sık açanın
+// tarayıcısında izin vardır; izin vermeyen tarayıcıda ilk dokunuşla başlar, dokunuş girişten sonra gelirse doğrudan temanın müziği çalar
 export const playIntro = () => {
   if (!isMusicOn()) return; // müziği kapalı olan sonradan açarsa limanın müziği çalar
   scene = { key: 'giris', zero: null };
   fetch(Asset.fromModule(TRACKS.giris[0]).uri).then((r) => r.blob()).catch(() => {});
-  if (navigator.userAgentData) unlock();
+  unlock();
 };
-export const isSoundOpen = () => !isMusicOn() || (!!ctx && ctx.state === 'running');
 export const stopScene = () => { scene = null; startMusic(); }; // liman müziği iç içe geçerek döner
 export const warmEnding = () => { if (isMusicOn()) fetch(Asset.fromModule(TRACKS.bitis[0]).uri).then((r) => r.blob()).catch(() => {}); }; // son gemiler birleşirken iner, sahne beklemez
 

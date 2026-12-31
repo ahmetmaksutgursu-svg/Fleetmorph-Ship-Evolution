@@ -6,7 +6,7 @@ import { installSteps, useInstall } from '../utils/install';
 export default function InstallBox() {
   const { isInstalled, ask } = useInstall();
   const [isOpen, setIsOpen] = useState(false);
-  if (isInstalled) return <Text style={{ color: '#9fb6d6', fontSize: 13 }}>Ship Merge bu cihaza kurulu.</Text>;
+  if (isInstalled) return <Text style={{ color: '#9fb6d6', fontSize: 13 }}>Fleetmorph bu cihaza kurulu.</Text>;
   return (
     <View style={{ alignSelf: 'stretch' }}>
       <Text style={{ color: '#9fb6d6', fontSize: 13, lineHeight: 18, marginBottom: 10 }}>Simgesi ana ekranına ya da masaüstüne gelir, tıklayınca oyun doğrudan açılır.</Text>

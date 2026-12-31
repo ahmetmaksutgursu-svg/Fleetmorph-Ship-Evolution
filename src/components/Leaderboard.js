@@ -44,11 +44,11 @@ const CSS = `${NAME_CSS}
 .lb-gizli h4 { margin: 0 0 3px; font-size: 14px; color: #ffd75e } .lb-gizli p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #d5e1f2 }
 `;
 const Name = ({ row }) => {
-  const t = titleBy(row.unvan), passed = row.yildiz || 0, star = passed + 1, ink = portInk(passed), me = row.me ? ' (Sen)' : ''; // yıldız: kaptanın limanının numarası
-  // Birinci limanı geçen kaptanın adı gökkuşağı olur
+  const t = titleBy(row.unvan), star = row.yildiz || 0, ink = portInk(star), me = row.me ? ' (Sen)' : ''; // yıldız: tamamladığı limanların sayısı (0-5)
+  // İlk yıldızını alan kaptanın adı gökkuşağı olur
   return (
     <div className="lb-ad lb-yildizli">
-      <div className="lb-name"><StarName stars={passed} className="lb-isim">{row.name + me}</StarName><Ico n="yildiz" s={16} /><span className="lb-say" aria-label={`${star} yıldız`}>{star}</span></div>
+      <div className="lb-name"><StarName stars={star} className="lb-isim">{row.name + me}</StarName>{star > 0 && <><Ico n="yildiz" s={16} /><span className="lb-say" aria-label={`${star} yıldız`}>{star}</span></>}</div>
       {t && <div className="lb-nisan" style={{ color: t.tier === 'yildiz' ? ink[0] : TITLE_COLOR[t.tier] }}>{t.name}</div>}
     </div>
   );
@@ -56,8 +56,8 @@ const Name = ({ row }) => {
 const Score = ({ row, format }) => <div className="lb-score"><Ico n="altin" s={16} />{format(row.score)}</div>;
 
 const day = (at) => new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-// isLegend: bu kaptan görevlerin tamamını bitirdi, legend: sunucu adını duvara yazdı, joined: sıralamada
-function LegendWall({ isLegend, legend, joined, percent }) {
+// stars: bu kaptanın yıldızı, legend: sunucu adını duvara yazdı, joined: sıralamada
+function LegendWall({ stars, legend, joined }) {
   const [list, setList] = useState(null); // null: yükleniyor, false: ulaşılamadı
   useEffect(() => {
     let isLive = true;
@@ -68,16 +68,16 @@ function LegendWall({ isLegend, legend, joined, percent }) {
     <div className="lb-duvar">
       <Ico n="kupa" s={52} />
       <h3>Efsaneler Duvarı</h3>
-      <p>Görevlerin %100'ünü bitiren kaptanlar, bitirdikleri günle birlikte.</p>
+      <p>Bütün filosunu 500. seviye yapıp beşinci yıldızı alan kaptanlar, başardıkları günle birlikte.</p>
       {list === null && <p className="lb-durum">Yükleniyor…</p>}
       {list === false && <p className="lb-durum">Duvara ulaşılamadı. Biraz sonra tekrar aç.</p>}
-      {list && !list.length && <p className="lb-durum">Duvar henüz boş. İlk bitiren kaptanın adı en üste yazılacak.</p>}
+      {list && !list.length && <p className="lb-durum">Duvar henüz boş. Beş yıldıza ilk ulaşan kaptanın adı en üste yazılacak.</p>}
       {list && list.length > 0 && (
         <ol>{list.map((r, i) => (
           <li key={r.name} className={i ? undefined : 'ilk'}><b>{i + 1}</b><div><div className="lb-name"><StarName stars={r.yildiz || 0}>{r.name}</StarName></div><small>{i ? '' : 'İlk efsane, '}{day(r.at)}</small></div><Ico n="kupa" s={26} /></li>
         ))}</ol>
       )}
-      {!isLegend ? <p className="lb-durum">Sen %{percent.toLocaleString('tr-TR')} bitirdin.</p> : !joined ? <p className="lb-durum">Sen de bitirdin! Sıralamaya katılınca adın buraya yazılır.</p> : !legend && <p className="lb-durum">Bitirdiğin doğrulanıyor. Oynamaya devam et, adın buraya yazılacak.</p>}
+      {stars < PORTS.length ? <p className="lb-durum">Senin {stars} yıldızın var, {PORTS.length - stars} yıldız kaldı.</p> : !joined ? <p className="lb-durum">Sen de başardın! Sıralamaya katılınca adın buraya yazılır.</p> : !legend && <p className="lb-durum">Beşinci yıldızın doğrulanıyor. Oynamaya devam et, adın buraya yazılacak.</p>}
     </div>
   );
 }
@@ -159,7 +159,7 @@ function WeekRace({ week, joined, status, onJoin }) {
 }
 
 // tab: 'sira', 'hafta' ya da 'duvar'
-export default function Leaderboard({ ranking, account, format, isLegend, percent, tab, onTab, onLogin, onRename, onTitles }) {
+export default function Leaderboard({ ranking, account, format, stars, tab, onTab, onLogin, onRename, onTitles }) {
   const { status, joined, list, rank, rival, lag, isStarLate, message } = ranking;
   const [needsGoogle, setNeedsGoogle] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -196,7 +196,7 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
       {[['sira', 'Genel'], ['hafta', 'Haftalık'], ['duvar', 'Efsaneler']].map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => onTab(k)}>{n}</button>)}
     </div>
   );
-  if (tab === 'duvar') return <><style>{CSS}</style>{tabs}<LegendWall isLegend={isLegend} legend={ranking.legend} joined={joined} percent={percent} /></>;
+  if (tab === 'duvar') return <><style>{CSS}</style>{tabs}<LegendWall stars={stars} legend={ranking.legend} joined={joined} /></>;
   if (tab === 'hafta') return <><style>{CSS}</style>{tabs}<WeekRace week={ranking.week} joined={joined} status={status} onJoin={() => onTab('sira')} /></>;
 
   const mine = list.find((r) => r.me);
@@ -218,7 +218,7 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
                 <div className="lb-rank"><small>Sıran</small>#{rank}</div>
                 <div>
                   <strong>{rank === 1 ? 'Zirvedesin kaptan!' : rival ? `Önünde ${rival.name} var` : 'İlk 50 için kazanmaya devam et'}</strong>
-                  {rival && (rival.stars > 0 ? <p>{rival.stars} yıldız önünde. Yeni yıldız, filonun tamamıyla sıradaki limana geçince gelir.</p> : <p>Geçmek için <b>{format(Math.max(1, rival.gap))}</b> altın daha kazan.</p>)}
+                  {rival && (rival.stars > 0 ? <p>{rival.stars} yıldız önünde. Yeni yıldız, filonun tamamı limanın son seviyesine gelip liman tamamlanınca gelir.</p> : <p>Geçmek için <b>{format(Math.max(1, rival.gap))}</b> altın daha kazan.</p>)}
                   {rival && !rival.stars && mine && <div className="lb-bar"><i style={{ width: `${Math.max(3, Math.min(100, (mine.score / (mine.score + rival.gap)) * 100))}%` }} /></div>}
                   {rank === 1 && <p>{list.length > 1 && mine && (list[1].yildiz || 0) === (mine.yildiz || 0) && mine.score - list[1].score >= 1 ? `Arkandaki ${list[1].name} ile aranda ${format(mine.score - list[1].score)} altın var.` : 'Kazandıkça puanın artar.'}</p>}
                   {lag > 0 && <p style={{ color: '#ffd98a' }}>{format(lag)} puanın doğrulanıyor. Sen oynadıkça eklenir.</p>}
@@ -230,7 +230,7 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
                 <b style={{ fontSize: 16 }}>{rank ? `Bu puanla sıran #${rank} olurdu` : 'Henüz ilk 50 dışındasın'}</b>
                 {account ? (
                   <>
-                    <p>Katılırsan kaptan adın, puanın, haftalık yarış puanın, varsa yıldızın, görevlerin tamamını bitirdiğin gün ve seçersen unvanın yurt dışındaki sunucuda saklanır ve herkese görünür. İstediğin an çıkıp silebilirsin.</p>
+                    <p>Katılırsan kaptan adın, puanın, haftalık yarış puanın, varsa yıldızın, beşinci yıldızı aldığın gün ve seçersen unvanın yurt dışındaki sunucuda saklanır ve herkese görünür. İstediğin an çıkıp silebilirsin.</p>
                     {needsGoogle ? <GoogleButton onSuccess={handleJoin} /> : <button className="pn-gold" onClick={accept}>Kabul et ve katıl</button>}
                   </>
                 ) : <><p>Sıralamaya girmek için Google ile giriş yap.</p><button className="pn-gold" onClick={onLogin}>Giriş yap</button></>}
@@ -240,7 +240,7 @@ export default function Leaderboard({ ranking, account, format, isLegend, percen
       {hasList && (
         <div className="lb-not">
           <Ico n="yildiz" s={30} style={{ flex: 'none' }} />
-          <p><b>Önce yıldıza, eşitse altına bakılır</b>Yıldızın, bulunduğun limanın numarasıdır. Bütün gemilerini limanın son seviyesine getirince sıradaki limana geçersin. {PORTS.length} liman var.</p>
+          <p><b>Önce yıldıza, eşitse altına bakılır</b>Bütün filon {PORTS.map((p) => p.to).join(', ').replace(/, (\d+)$/, ' ve $1')}. seviyeye her ulaştığında bir yıldız gelir. Toplam {PORTS.length} yıldız var.</p>
         </div>
       )}
       {hasList && <><Podium list={list} Value={Score} format={format} /><Rows list={list} Value={Score} format={format} /></>}

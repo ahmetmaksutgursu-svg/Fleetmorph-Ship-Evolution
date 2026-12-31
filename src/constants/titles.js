@@ -18,12 +18,12 @@ export const TITLES = [
   { key: 'hazine', name: 'Hazine Bekçisi', stat: 'treasure', need: 13, tier: 'efsane', icon: 'hazine', how: '13 farklı hazine topla' },
   { key: 'hukumdar', name: 'Okyanus Hâkimi', stat: 'top', need: 200, tier: 'efsane', icon: 'amblem', how: '200. seviye gemiye ulaş' },
   { key: 'ufuk', name: 'Son Ufkun Sahibi', stat: 'top', need: 500, tier: 'efsane', icon: 'kupa', how: '500. seviye gemiye ulaş' },
-  // stat 'star' olanlar yeni limana varınca gelir, need limanın numarasıdır (ports.js); sunucu yıldızı yetmeyenden kabul etmez
-  { key: 'kul', name: 'Yeni Ufuklar Kaptanı', stat: 'star', need: 2, tier: 'yildiz', icon: 'yildiz', how: '2. limana geç' },
-  { key: 'firtina', name: 'Fırtınanın Efendisi', stat: 'star', need: 3, tier: 'yildiz', icon: 'yildiz', how: '3. limana geç' },
-  { key: 'olumsuz', name: 'Ölümsüz Amiral', stat: 'star', need: 4, tier: 'yildiz', icon: 'yildiz', how: '4. limana geç' },
-  { key: 'poseidon', name: 'Poseidon\'un Varisi', stat: 'star', need: 5, tier: 'yildiz', icon: 'yildiz', how: '5. limana geç' },
-  { key: 'okyanus', name: 'Okyanusun Efsanesi', stat: 'final', need: 1, tier: 'final', icon: 'kupa', how: 'Görevlerin tamamını bitir' },
+  // stat 'star' olanlar limanı tamamlayınca gelir, need yıldız sayısıdır (ports.js starsOf); sunucu yıldızı yetmeyenden kabul etmez
+  { key: 'kul', name: 'Yeni Ufuklar Kaptanı', stat: 'star', need: 1, tier: 'yildiz', icon: 'yildiz', how: '2. limana geç' },
+  { key: 'firtina', name: 'Fırtınanın Efendisi', stat: 'star', need: 2, tier: 'yildiz', icon: 'yildiz', how: '3. limana geç' },
+  { key: 'olumsuz', name: 'Ölümsüz Amiral', stat: 'star', need: 3, tier: 'yildiz', icon: 'yildiz', how: '4. limana geç' },
+  { key: 'poseidon', name: 'Poseidon\'un Varisi', stat: 'star', need: 4, tier: 'yildiz', icon: 'yildiz', how: '5. limana geç' },
+  { key: 'okyanus', name: 'Okyanusun Efsanesi', stat: 'star', need: 5, tier: 'final', icon: 'kupa', how: 'Son limanda bütün filonu 500. seviye yap' },
 ];
 export const TITLE_COLOR = { final: '#ffe7a6', sik: '#7fe3ff', nadir: '#d9a6ff', efsane: '#ffd84d', yildiz: '#ffb48a' };
 export const titleBy = (key) => TITLES.find((t) => t.key === key) || null;

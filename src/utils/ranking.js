@@ -54,15 +54,15 @@ export const deleteRanking = async (id) => {
   }
 };
 
-// Efsaneler Duvarı: görevlerin tamamını bitirenler, ilk bitiren başta: [{ name, at, yildiz }]
+// Efsaneler Duvarı: beş yıldıza ulaşanlar, ilk ulaşan başta: [{ name, at, yildiz }]
 export const fetchLegends = async () => (await call('GET', '/efsaneler')).list;
 
-// account: Google hesabının kayıt anahtarı; misafirde null. score: kazanılan bütün altın. stars: geçilen liman sayısı. race: oyunun saydığı yarış puanı { hafta, puan }
-export function useRanking({ active, account, name, title, stars, isLegend, score, race, open }) {
+// account: Google hesabının kayıt anahtarı; misafirde null. score: kazanılan bütün altın. stars: tamamlanan liman sayısı (0-5). race: oyunun saydığı yarış puanı { hafta, puan }
+export function useRanking({ active, account, name, title, stars, score, race, open }) {
   const [data, setData] = useState({ status: RANK_URL ? 'loading' : 'off', joined: false, top: [], rank: null, best: 0, stars: 0, legend: 0, lag: 0, message: '', week: null, weekLag: 0 }); // stars: sunucunun kabul ettiği yıldız
   const [joins, setJoins] = useState(0);
   const latest = useRef(null);
-  latest.current = { account, name, title, stars, isLegend, score, race };
+  latest.current = { account, name, title, stars, score, race };
 
   useEffect(() => {
     const f = () => setJoins((n) => n + 1);
@@ -79,7 +79,7 @@ export function useRanking({ active, account, name, title, stars, isLegend, scor
       const token = readToken(p.account);
       try {
         const r = token
-          ? await call('POST', '/puan', { token, body: { name: p.name, unvan: p.title || null, yildiz: p.stars, tamam: p.isLegend, score: p.score, yaris: p.race, yeni: !!(readRecord(p.account) || {}).yeni } })
+          ? await call('POST', '/puan', { token, body: { name: p.name, unvan: p.title || null, yildiz: p.stars, score: p.score, yaris: p.race, yeni: !!(readRecord(p.account) || {}).yeni } })
           : await call('GET', '/sira');
         if (token && readToken(p.account) === token) writeRecord(p.account, { t: token });
         if (alive) setData({ status: 'ok', joined: !!token, top: r.top, rank: r.rank || null, best: r.best || 0, stars: r.yildiz || 0, legend: r.efsane || 0, lag: token ? Math.max(0, p.score - r.best) : 0, message: '', week: r.hafta || null, weekLag: token && r.hafta && p.race.hafta === r.hafta.no ? Math.max(0, p.race.puan - r.hafta.puan) : 0 });
@@ -92,7 +92,7 @@ export function useRanking({ active, account, name, title, stars, isLegend, scor
     sync();
     const timer = setInterval(sync, open ? OPEN_EVERY : readToken(account) ? IDLE_EVERY : GUEST_EVERY);
     return () => { alive = false; clearInterval(timer); };
-  }, [active, account, name, title, stars, isLegend, open, joins]);
+  }, [active, account, name, title, stars, open, joins]);
 
   // İki yenileme arasında oyuncunun kendi satırı anlık puanıyla yer değiştirir. Sunucu puanın gerisindeyse anlık puan gösterilmez:
   // yoksa satır hızla artıp her yenilemede geri düşer. shown: ekranda görülen puan bir daha azalmaz

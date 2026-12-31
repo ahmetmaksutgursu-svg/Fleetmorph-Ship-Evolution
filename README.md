@@ -1,10 +1,10 @@
-# Ship Merge
+# Fleetmorph: Ship Evolution
 
 Aynı gemileri birleştirip 500 seviyelik bir filo kurduğun, tarayıcıda çalışan Türkçe oyun.
 
 **Oyna:** https://ahmetmaksutgursu.online (telefon ve bilgisayar, indirmeden, ücretsiz)
 
-![Ship Merge](public/og.jpg)
+![Fleetmorph: Ship Evolution](public/og.jpg)
 
 ## Özellikler
 
@@ -15,18 +15,17 @@ Aynı gemileri birleştirip 500 seviyelik bir filo kurduğun, tarayıcıda çal�
 - Her gece yenilenen üç günlük görev ve sandığı, günlük ödüller
 - Beşerli temalara ayrılmış gemi albümü
 - 80. seviyeden sonra en yüksek geminin her 25 turunda elmas
-- 5 liman teması (her birinin kendi müziği, korsanları ve gittikçe güçlenen avantajları var) ve 13 deniz teması: 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Bütün ekranı değiştirir; efsanevi ve destansı olanlar kullanıldıkları sürece avantaj verir. Elmasla alınır ya da çark sandığından çıkar
+- 5 liman (her birinin kendi teması, müziği, korsanları ve gittikçe güçlenen avantajları var) ve 13 deniz teması: kendi müziği olan 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Görünümü, efektleri ve müziği değiştirir; avantaj bulunulan limandan gelir ve her temada işler. Yıldız kazandıkça açılır, elmasla alınır ya da çark sandığından çıkar. Limanın resmine dokununca da değiştirilebilir
 - Elmasla yükseltilen, 15'er kademeli 5 liman binası ve oynadıkça açılan, sıralamada görünen 22 unvan
-- Son limanda on geminin hepsi 500. seviye olunca yolculuğun dökümünü (süre, birleştirme, yenilen korsanlar) gösteren bitiş sahnesi
-- Görevlerin %100'ünü bitirene final sahnesi, satılmayan ve en güçlü avantajları taşıyan "Zafer Denizi" teması ve Efsaneler Duvarı'nda bir yer
+- Son limanda on geminin hepsi 500. seviye olunca yolculuğun dökümünü (süre, birleştirme, yenilen korsanlar) gösteren bitiş sahnesi, beşinci yıldız ve Efsaneler Duvarı'nda bir yer
 - Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu
-- Beş liman, beş yıldız: Mercan Adası (1-200), Zümrüt Lagün (200-300), Kristal Koy (300-400), Gök Limanı (400-450) ve Sonsuzluk Limanı (450-500). Izgaranın tamamı limanın son gemisiyle dolunca filo olduğu gibi sıradaki limana geçer; hiçbir şey sıfırlanmaz. Her liman kalıcı altın bonusu, elmas, tema ve unvan getirir. Sıralama önce yıldıza, eşitse kazanılan altına bakar
+- Beş liman, beş yıldız: Mercan Adası (1-200), Zümrüt Lagün (200-300), Kristal Koy (300-400), Gök Limanı (400-450) ve Sonsuzluk Limanı (450-500). Izgaranın tamamı limanın son gemisiyle dolunca liman tamamlanır, bir yıldız gelir (200, 300, 400, 450 ve 500. seviye) ve filo olduğu gibi sıradaki limana geçer; hiçbir şey sıfırlanmaz. Her liman kalıcı altın bonusu, elmas, tema ve unvan getirir. Sıralama önce yıldıza, eşitse kazanılan altına bakar
 - Gemi satma: ızgaradan tutulan gemi pistin üstündeki çöp kutusunda biraz bekletilip bırakılınca satılır, 8 saniye içinde geri alınabilir; filonun en büyük gemisi satılmaz
 - Yeni oyuncuya adım adım giriş rehberi, hediye ilk gemi ve 50 elmas; üç gün ve daha uzun aradan dönen kaptana karşılama hediyesi
 - Korsanlarla savaşa giderken 10-50 elmas isteyen Keşifçi Pablo (yarı yarıya, büyük oynayan büyük kazanır ya da kaybeder), haraç isteyen Kaptan Demirkanca ve filosuyla saldıran Kaptan Diego
 - Her limanın kendi kaptanı: Marcos, Moreno, Vega, Storm ve Nero. Limanlar ilerledikçe korsanlar güçlenir, yeni saldırılar öğrenir: kalkan, onarım, eskort, sis, bomba. Yenersen elması senin, yenilirsen bir gemin gider
 - Oyuncu seviyesi atladıkça elmas, altın ve her beş seviyede 5x altın
-- Müzikli giriş ekranı: çubuk dolunca oyun açılır
+- Müzikli giriş ekranı: çubuk dolunca oyun açılır, giriş müziği temanın müziğine karışır
 - Dokundukça batan korsan gemileri, oyun kapalıyken küçük bir kazanç
 - Filonu resim olarak paylaşma
 - Her Pazartesi sıfırdan başlayan haftalık yarış: puan altından değil yapılan işten gelir, yeni kaptan da kazanabilir; ilk üçe elmas
@@ -62,7 +61,7 @@ Sonra tarayıcıda http://localhost:8081 adresini aç. Sıralama ve cihazlar ara
 | `src/components/PortTravel.js` | Yeni limana geçiş animasyonu |
 | `src/components/Trash.js` | Gemi satma: çöp kutusu ve geri alma |
 | `src/components/Intro.js` | Giriş ekranı (ilk karesi `public/index.html` içinde) |
-| `src/components/Finale.js` | Görevler bitince oynayan final |
+| `src/components/Finale.js` | Bütün filo 500. seviye olunca oynayan bitiş |
 | `src/constants/race.js` | Haftalık yarışın puanları ve ödülleri |
 | `src/utils/time.js` | Sunucunun saati (cihazın saati değiştirilince ödül çıkmaması için) |
 | `public/sw.js` | İnternetsiz açılış; dosya listesini derlemeden sonra `tools/dosyalar.mjs` yazar |

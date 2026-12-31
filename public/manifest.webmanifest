@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Ship Merge",
-  "short_name": "Ship Merge",
+  "name": "Fleetmorph: Ship Evolution",
+  "short_name": "Fleetmorph",
   "description": "Gemileri birleştir, 500 seviyelik filonu kur ve küresel sıralamada yüksel.",
   "lang": "tr",
   "dir": "ltr",
@@ -20,6 +20,6 @@
   ],
   "screenshots": [
     { "src": "/ekran-telefon.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Filonu kur, gemileri piste çıkar" },
-    { "src": "/ekran-bilgisayar.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Bilgisayarda Ship Merge" }
+    { "src": "/ekran-bilgisayar.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Bilgisayarda Fleetmorph" }
   ]
 }

@@ -1,8 +1,8 @@
-// Deniz temaları (tema mağazası). Yalnızca o an kullanılan temanın avantajı işler; sahip olunan diğerleri birikmez.
-// Resimleri tools/temalar.py üretir. perks: bonus: altın +%, away: sen yokken kazanç +%, chest: sandıklar %... sık, loot: korsan altını +%,
-// boost: güçlendirme süresi +%, market: market %... ucuz, laps: elmas turunun uzunluğu, spin: çarkın elmas fiyatı, boss: liman kaptanını yenince +elmas,
-// marti: çarktaki martı elmas kapamaz. Sıradan temaların avantajı yoktur, yalnızca görünümdür.
-// Altın bonusu artarsa sunucudaki puan sınırı (egri.js) da gözden geçirilmeli.
+// Deniz temaları (tema mağazası). Tema yalnızca görünümü, süsleri ve varsa müziği değiştirir. Avantaj temadan değil bulunulan limandan gelir:
+// ports.js'teki limanın kendi temasının perks'i, ekranda hangi tema olursa olsun işler.
+// Resimleri tools/temalar.py üretir. perks (yalnızca liman temalarında): bonus: altın +%, chest: sandıklar %... sık, loot: korsan altını +%,
+// boost: güçlendirme süresi +%, laps: elmas turunun uzunluğu, spin: çarkın elmas fiyatı. star: temanın mağazada ve sandıkta açıldığı yıldız (ports.js starsOf).
+// Altın bonusu artarsa sunucudaki puan sınırı (egri.js) da gözden geçirilmeli. Çark 4 elmasın altına inmemeli: çarktan dönen saf elmas (2,38) bunu geçerse sınırsız elmas olur.
 export const DEFAULT_SKIN = 'mercan';
 export const SKINS = [
   // Liman temaları (ports.js): satılmaz, o limana varınca gelir. Her biri bir öncekinden her bakımdan iyidir ve yeni bir avantaj ekler
@@ -11,37 +11,40 @@ export const SKINS = [
   { key: 'kristal', name: 'Kristal Koy', tier: 'liman', port: 3, cost: 0, note: 'Suyun içinden yükselen dev kristaller', perks: { bonus: 45, chest: 10, loot: 60, boost: 15 } },
   { key: 'gokyuzu', name: 'Gök Limanı', tier: 'liman', port: 4, cost: 0, note: 'Bulutların üstünde yüzen adalar', perks: { bonus: 60, chest: 12, loot: 80, boost: 20, laps: 20 } },
   { key: 'sonsuz', name: 'Sonsuzluk Limanı', tier: 'liman', port: 5, cost: 0, note: 'Yıldızların denize değdiği yer', perks: { bonus: 80, chest: 15, loot: 100, boost: 30, laps: 18, spin: 4 } },
-  { key: 'atlantis', name: 'Kayıp Atlantis', tier: 'efsanevi', cost: 100, note: 'Berrak suyun altında batık bir şehir', perks: { bonus: 12, boss: 5, market: 3 } },
-  { key: 'kutup', name: 'Kutup Işıkları', tier: 'efsanevi', cost: 100, note: 'Buzların üstünde dans eden gökyüzü', perks: { bonus: 10, away: 15, loot: 30 } },
-  { key: 'galaksi', name: 'Galaksi Okyanusu', tier: 'efsanevi', cost: 100, note: 'Halkalı gezegenin altında sessiz bir gece', perks: { bonus: 15, laps: 20, spin: 4 } },
-  { key: 'volkan', name: 'Volkanın Kalbi', tier: 'efsanevi', cost: 100, note: 'Akkor lavın ve bazaltın arasında', perks: { bonus: 20, boost: 15, market: 3 } },
-  { key: 'mehtap', name: 'Mehtap', tier: 'destansi', cost: 50, note: 'Işıldayan kıyılar, yakamozlu bir gece', perks: { chest: 10, loot: 50 } },
-  { key: 'buzul', name: 'Buzul Denizi', tier: 'destansi', cost: 50, note: 'Karlı adalar, yüzen buz levhaları', perks: { boost: 10, market: 3 } },
-  { key: 'gunbatimi', name: 'Günbatımı Körfezi', tier: 'destansi', cost: 50, note: 'Altın kumsallar, mor bir ufuk', perks: { bonus: 8, away: 15 } },
-  { key: 'sakura', name: 'Sakura Körfezi', tier: 'destansi', cost: 50, note: 'Suya dökülen kiraz çiçekleri', perks: { bonus: 5, chest: 8 } },
-  { key: 'hayalet', name: 'Hayalet Koyu', tier: 'destansi', cost: 50, note: 'Sisin içinde yeşil fenerler', perks: { loot: 40, marti: 1 } },
-  { key: 'sonbahar', name: 'Sonbahar Kıyısı', tier: 'siradan', cost: 10, note: 'Kızaran ağaçlar', perks: {} },
-  { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, note: 'Mor tarlalar', perks: {} },
-  { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, note: 'Altın kumullar', perks: {} },
-  { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, note: 'Gri ve huzurlu', perks: {} },
-  // Satılmaz, sandıktan çıkmaz: görevlerin tamamını bitirene verilir (Finale.js). Her avantajı oyundaki en iyisidir.
-  // Çark 4 elmasın altına inmez: çarktan dönen saf elmas (2,38) bunu geçerse sınırsız elmas olur.
-  { key: 'zafer', name: 'Zafer Denizi', tier: 'final', cost: 0, note: 'Görevlerin %100 ödülü', perks: { bonus: 100, chest: 18, loot: 120, boost: 35, laps: 16, spin: 4 } },
+  { key: 'atlantis', name: 'Kayıp Atlantis', tier: 'efsanevi', cost: 100, star: 2, note: 'Berrak suyun altında batık bir şehir', perks: {} },
+  { key: 'kutup', name: 'Kutup Işıkları', tier: 'efsanevi', cost: 100, star: 1, note: 'Buzların üstünde dans eden gökyüzü', perks: {} },
+  { key: 'galaksi', name: 'Galaksi Okyanusu', tier: 'efsanevi', cost: 100, star: 4, note: 'Halkalı gezegenin altında sessiz bir gece', perks: {} },
+  { key: 'volkan', name: 'Volkanın Kalbi', tier: 'efsanevi', cost: 100, star: 3, note: 'Akkor lavın ve bazaltın arasında', perks: {} },
+  { key: 'mehtap', name: 'Mehtap', tier: 'destansi', cost: 50, star: 1, note: 'Işıldayan kıyılar, yakamozlu bir gece', perks: {} },
+  { key: 'buzul', name: 'Buzul Denizi', tier: 'destansi', cost: 50, star: 1, note: 'Karlı adalar, yüzen buz levhaları', perks: {} },
+  { key: 'gunbatimi', name: 'Günbatımı Körfezi', tier: 'destansi', cost: 50, star: 0, note: 'Altın kumsallar, mor bir ufuk', perks: {} },
+  { key: 'sakura', name: 'Sakura Körfezi', tier: 'destansi', cost: 50, star: 0, note: 'Suya dökülen kiraz çiçekleri', perks: {} },
+  { key: 'hayalet', name: 'Hayalet Koyu', tier: 'destansi', cost: 50, star: 2, note: 'Sisin içinde yeşil fenerler', perks: {} },
+  { key: 'sonbahar', name: 'Sonbahar Kıyısı', tier: 'siradan', cost: 10, star: 0, note: 'Kızaran ağaçlar', perks: {} },
+  { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, star: 0, note: 'Mor tarlalar', perks: {} },
+  { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, star: 0, note: 'Altın kumullar', perks: {} },
+  { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, star: 0, note: 'Gri ve huzurlu', perks: {} },
 ];
-export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', final: 'Özel', liman: 'Liman' };
-export const isLocked = (skin, owned) => ['final', 'liman'].includes(skin.tier) && !owned.includes(skin.key);
+export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', liman: 'Liman' };
+// Alınmış tema her zaman kullanılır; liman temaları satılmaz, diğerleri yıldızı yetmeyene kapalıdır
+export const isLocked = (skin, owned, stars = 0) => !owned.includes(skin.key) && (skin.tier === 'liman' || (skin.star || 0) > stars);
+export const hasMusic = (skin) => ['liman', 'efsanevi'].includes(skin.tier); // kendi müziği olanlar (utils/sound.js TRACKS)
+export const ownedOnly = (keys) => (Array.isArray(keys) ? keys : []).filter((k) => SKINS.some((s) => s.key === k)); // kaldırılan temalar eski kayıttan düşer
 export const skinOf = (key) => SKINS.find((s) => s.key === key) || SKINS[0];
 
-export const countFeatured = (owned) => SKINS.filter((s) => s.cost > 10 && owned.includes(s.key)).length; // avantajlı temaların sayısı
+export const countFeatured = (owned) => SKINS.filter((s) => s.cost > 10 && owned.includes(s.key)).length; // destansı ve efsanevi temaların sayısı
 
 // Çark sandığı (economy.js SPIN_PRIZES 'sandik'): içinden bir tema çıkar. Önce türü seçilir (yüzde), sonra o türün temalarından biri.
 // Çıkan tema zaten varsa mağaza fiyatının yarısını verir (againGems).
 export const againGems = (skin) => Math.floor(skin.cost / 2);
 export const CHEST_ODDS = { siradan: 85, destansi: 12, efsanevi: 3 };
-export const rollSkin = (a = Math.random(), b = Math.random()) => {
+const inChest = (tier, stars) => SKINS.filter((s) => s.tier === tier && s.star <= stars);
+// Yıldızı yetmediği için boş kalan türün payı bir alt türe geçer
+export const chestOdds = (stars = 0) => (inChest('efsanevi', stars).length ? CHEST_ODDS : { siradan: CHEST_ODDS.siradan, destansi: CHEST_ODDS.destansi + CHEST_ODDS.efsanevi });
+export const rollSkin = (stars = 0, a = Math.random(), b = Math.random()) => {
+  const odds = chestOdds(stars);
   let x = a * 100;
-  const tier = Object.keys(CHEST_ODDS).find((t) => (x -= CHEST_ODDS[t]) < 0) || 'siradan';
-  const list = SKINS.filter((s) => s.tier === tier);
+  const tier = Object.keys(odds).find((t) => (x -= odds[t]) < 0) || 'siradan', list = inChest(tier, stars);
   return list[Math.floor(b * list.length)];
 };
 
@@ -50,21 +53,17 @@ const TEXT = {
   laps: (n) => ['elmas', `Elmas turu ${n} turda`],
   spin: (n) => ['cark', `Çark ${n} elmas`],
   boost: (n) => ['simsek', `Güçlendirme %${n} uzun`],
-  market: (n) => ['kasa', `Market %${n} ucuz`],
   chest: (n) => ['sandik', `Sandıklar %${n} sık`],
   loot: (n) => ['korsan', `Korsan altını %${n} fazla`],
-  boss: (n) => ['marcos', `Kaptan yenince +${n} elmas`],
-  marti: () => ['marti', 'Martı elmas kapamaz'],
-  away: (n) => ['kumsaati', `Sen yokken +%${n} altın`],
 };
 export const perkList = (skin) => Object.entries(skin.perks).map(([k, n]) => TEXT[k](n)); // [simge, yazı]
 
-// Kullanılan temanın etkisi: bonus yüzde olarak, laps ve spin yoksa null, diğerleri kat sayı
-// port: limanın katkısı (harbor.js harborPerks), aynı adlı avantajlara eklenir
+// Bulunulan limanın etkisi: bonus yüzde olarak, laps ve spin yoksa null, diğerleri kat sayı. key: limanın kendi teması
+// port: binaların katkısı (harbor.js harborPerks), aynı adlı avantajlara eklenir
 export const perksOf = (key, port = {}) => {
   const { perks } = skinOf(key);
   const sum = (k) => (perks[k] || 0) + (port[k] || 0);
-  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: perks.laps || null, spin: perks.spin || null, boss: sum('boss'), power: 1 + (port.power || 0) / 100, marti: sum('marti') > 0 };
+  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: perks.laps || null, spin: perks.spin || null, power: 1 + (port.power || 0) / 100 };
 };
 
 // Temalar gelmeden önce yüksek seviyeye ulaşmış kaptanlara bir kez verilen elmas: Lv.50'de 20, Lv.80'de 80, Lv.100 ve sonrasında 160
@@ -78,7 +77,6 @@ export const LOOKS = {
   kristal: { card: { colors: ['#5A2C9A', '#33165E'], edge: '#F0B8FF', back: 'rgba(44,18,84,.92)', line: 'rgba(240,184,255,.4)' }, path: 'rgba(255,214,255,.88)', glow: '#D060FF', arrow: '#FFE0FF', slot: ['rgba(40,14,84,.24)', 'rgba(244,206,255,.4)', 'rgba(244,206,255,.58)'], btn: ['#9A52DC', '#6430A4', '#381868'], edge: ['#F2C2FF', '#1C0A3A'], top: ['rgba(38,14,74,.95)', 'rgba(62,26,112,.72)'], bottom: ['rgba(28,10,58,0)', 'rgba(28,10,58,.95)', '#1C0A3E'], base: '#4a2c9a', line: 'rgba(240,214,255,.55)', wave: 'rgba(240,220,255,.5)', fish: true },
   gokyuzu: { card: { colors: ['#2F78C4', '#18508E'], edge: '#FFE7A6', back: 'rgba(20,70,126,.92)', line: 'rgba(255,231,166,.45)' }, path: 'rgba(255,196,72,.96)', glow: '#1F6DB8', arrow: '#FFD667', slot: ['rgba(18,76,140,.24)', 'rgba(255,255,255,.6)', 'rgba(255,255,255,.78)'], btn: ['#58B0EC', '#2C7CC2', '#17508C'], edge: ['#FFF2C8', '#0B3560'], top: ['rgba(18,66,120,.95)', 'rgba(32,96,160,.74)'], bottom: ['rgba(14,56,106,0)', 'rgba(14,56,106,.94)', '#0D3866'], base: '#5fb0e6', line: null, wave: null, fish: false },
   sonsuz: { card: { colors: ['#3A2A6E', '#1A1240'], edge: '#FFD98A', back: 'rgba(24,16,58,.93)', line: 'rgba(255,217,138,.45)' }, path: 'rgba(255,222,140,.92)', glow: '#FFB43A', arrow: '#FFEDBE', slot: ['rgba(16,10,44,.30)', 'rgba(255,224,160,.4)', 'rgba(255,230,176,.6)'], btn: ['#6A48B8', '#3E2882', '#1E1248'], edge: ['#FFDC94', '#0C0626'], top: ['rgba(14,9,40,.96)', 'rgba(32,20,74,.76)'], bottom: ['rgba(9,5,28,0)', 'rgba(9,5,28,.95)', '#09051C'], base: '#1c1450', line: 'rgba(255,230,180,.45)', wave: 'rgba(214,200,255,.45)', fish: false },
-  zafer: { card: { colors: ['#1E4A8A', '#102B5A'], edge: '#FFD87A', back: 'rgba(13,34,76,.92)', line: 'rgba(255,216,122,.42)' }, path: 'rgba(255,224,150,.88)', glow: '#D9A23A', arrow: '#FFE9B4', slot: ['rgba(10,28,66,.20)', 'rgba(255,236,190,.38)', 'rgba(255,236,190,.54)'], btn: ['#2F6BB4', '#1C4886', '#0F2C5A'], edge: ['#FFD87A', '#08193A'], top: ['rgba(10,28,64,.95)', 'rgba(16,42,88,.72)'], bottom: ['rgba(7,20,50,0)', 'rgba(7,20,50,.95)', '#071432'], base: '#17427a', line: 'rgba(255,240,206,.5)', wave: 'rgba(230,244,255,.5)', fish: true },
   mercan: { card: { colors: ['#0F2547', '#0A192F'], edge: '#00E5FF', back: 'rgba(10,25,55,.9)', line: 'rgba(0,229,255,.3)' }, path: 'rgba(0,255,200,.7)', glow: '#00FFC8', arrow: '#00E5FF', slot: ['rgba(0,229,255,.05)', 'rgba(0,229,255,.2)', 'rgba(0,229,255,.3)'], btn: ['#2C6CB0', '#143F78', '#0C2650'], edge: ['#6FB4E8', '#071A38'], top: ['rgba(10,25,47,.95)', 'rgba(10,25,47,.7)'], bottom: ['rgba(4,15,35,0)', 'rgba(4,15,35,.95)', '#040F23'], base: '#0b78c4', ...SEA },
   gunbatimi: { card: { colors: ['#5E2458', '#37123C'], edge: '#FFC08A', back: 'rgba(66,22,68,.92)', line: 'rgba(255,192,138,.4)' }, path: 'rgba(255,238,190,.9)', glow: '#FF9A4D', arrow: '#FFF0B8', slot: ['rgba(60,16,66,.20)', 'rgba(255,226,170,.42)', 'rgba(255,236,196,.6)'], btn: ['#C2527A', '#7E2F6B', '#481A4E'], edge: ['#FFC08A', '#2A0C33'], top: ['rgba(58,18,62,.95)', 'rgba(84,28,76,.72)'], bottom: ['rgba(44,12,50,0)', 'rgba(44,12,50,.94)', '#2A0B33'], base: '#a04a80', line: 'rgba(255,236,190,.6)', wave: 'rgba(255,226,180,.55)', fish: true },
   mehtap: { card: { colors: ['#142A66', '#0A1743'], edge: '#8FC4FF', back: 'rgba(12,26,74,.92)', line: 'rgba(143,196,255,.35)' }, path: 'rgba(140,240,255,.75)', glow: '#36D6F0', arrow: '#A8F4FF', slot: ['rgba(120,190,255,.07)', 'rgba(140,210,255,.28)', 'rgba(160,220,255,.4)'], btn: ['#2B4C9C', '#172C6C', '#0A1743'], edge: ['#7FB2FF', '#050C28'], top: ['rgba(7,14,44,.96)', 'rgba(9,20,60,.72)'], bottom: ['rgba(4,9,32,0)', 'rgba(4,9,32,.95)', '#040920'], base: '#0e2a66', line: 'rgba(120,235,255,.55)', wave: 'rgba(150,240,255,.5)', fish: true },

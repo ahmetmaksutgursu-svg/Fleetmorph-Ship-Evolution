@@ -84,7 +84,7 @@ export default function PortTravel({ trip, seas, ship, name, onClose }) {
             <span className="pt-no">{port.no}. LİMAN</span>
             <h2>{port.name}</h2>
             <p>{port.note}</p>
-            <div className="pt-yildiz">{Array.from({ length: port.no }, (_, i) => <span key={i} style={{ animationDelay: `${OPEN_AT + 1500 + i * 260}ms` }}><Ico n="yildiz" s={46} /></span>)}</div>
+            <div className="pt-yildiz">{Array.from({ length: trip.to }, (_, i) => <span key={i} style={{ animationDelay: `${OPEN_AT + 1500 + i * 260}ms` }}><Ico n="yildiz" s={46} /></span>)}</div>
           </div>
           <button className="pt-gec" style={{ zIndex: 80 }} onClick={() => setIsCard(true)}>Geç</button>
         </>
@@ -92,11 +92,11 @@ export default function PortTravel({ trip, seas, ship, name, onClose }) {
       {isCard && (
         <div className="pt-perde" style={{ zIndex: 90 }}>
           <div className="pt-kart">
-            <Stars n={port.no} size={34} />
+            <Stars n={trip.to} size={34} />
             <h2>{port.no}. Limana hoş geldin</h2>
             <StarName stars={trip.to} className="pt-isim">{name}</StarName>
             {title && <p>{title.name}</p>}
-            <h3>{port.name} teması ve müziği</h3>
+            <h3>{port.name} avantajları</h3>
             <ul>{perkList(skinOf(port.skin)).map(([icon, text]) => <li key={text}><Ico n={icon} s={24} /><span>{text}</span></li>)}</ul>
             <h3>Kalıcı ödüllerin</h3>
             <ul>

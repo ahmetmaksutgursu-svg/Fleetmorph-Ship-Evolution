@@ -14,10 +14,10 @@ const { PORTS, PORT_TASK_EVERY, PORT_TASK_GEMS, isPortFull, portGems, portRate }
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const BIG = 50, HUGE = 100;
 
-// port: elması yettikçe en ucuz liman binasını yükseltir. usta: bütün hazineler var, elması bol, hep en iyi temayla oynar (sunucudaki puan eğrisi bununla çıkarılır)
+// port: elması yettikçe en ucuz liman binasını yükseltir. usta: bütün hazineler var, elması bol, hiç durmadan oynar (sunucudaki puan eğrisi bununla çıkarılır)
 export const run = (seed = 1, hours = 400, port = false, usta = false) => {
   let gecilen = 0; const gecis = []; // geçilen liman, geçiş anları
-  const tema = () => SKINS.find((s) => s.key === (usta && gecilen === 0 ? 'volkan' : PORTS[gecilen].skin)).perks; // limanın kendi teması
+  const tema = () => SKINS.find((s) => s.key === PORTS[gecilen].skin).perks; // limanın kendi teması
   const cap = () => PORTS[gecilen].to;
   const kat = () => portRate(gecilen) * (1 + ((tema().bonus || 0) + (usta ? 58 : [...has].reduce((n, k) => n + (ITEMS.find((i) => i.key === k).bonus || 0), 0))) / 100);
   const limanEtki = (l) => { const e = harborPerks(l), o = {}; for (const k of ['boost', 'market', 'chest']) o[k] = (e[k] || 0) + (tema()[k] || 0); return o; };
@@ -70,7 +70,7 @@ export const run = (seed = 1, hours = 400, port = false, usta = false) => {
     if (gems >= (port && p.harbor < 75 ? 10 + gemKeep() : 10) && turn % 2 === 0) {
       turn++; gems -= CARK(); p.spent += CARK(); p.spins++;
       let r = rnd() * 100, z = null; for (const x of E.SPIN_PRIZES) { if ((r -= x.weight) < 0) { z = x; break; } }
-      if (!z || z.type === 'treasure') { let x = rnd() * 100; const it = ITEMS.find((i) => (x -= i.chance) < 0) || ITEMS[0]; if (has.has(it.key)) gems += it.again; else { has.add(it.key); p.treasure++; } } else if (z.type === 'sandik') { const s = rollSkin(rnd(), rnd()); if (skins.has(s.key)) gems += againGems(s); else { skins.add(s.key); p.skins = skins.size; } } else if (z.type === 'coin') earn(E.spinCoins(z.base, p.maxLevel)); else if (z.type === 'marti') gems = Math.max(0, gems - z.val); else if (z.type === 'bos') { /* çizme */ } else if (z.type === 'diamond') gems += z.val; else if (z.type === 'ship') { if (ships.length < 10) add(Math.max(1, p.maxLevel - z.below)); } else { p.boosts++; if (z.type === 'speed') speed = Math.max(0, speed) + z.val / 1e3 * uzun(); else inc = Math.max(0, inc) + z.val / 1e3 * uzun(); }
+      if (!z || z.type === 'treasure') { let x = rnd() * 100; const it = ITEMS.find((i) => (x -= i.chance) < 0) || ITEMS[0]; if (has.has(it.key)) gems += it.again; else { has.add(it.key); p.treasure++; } } else if (z.type === 'sandik') { const s = rollSkin(gecilen, rnd(), rnd()); if (skins.has(s.key)) gems += againGems(s); else { skins.add(s.key); p.skins = skins.size; } } else if (z.type === 'coin') earn(E.spinCoins(z.base, p.maxLevel)); else if (z.type === 'marti') gems = Math.max(0, gems - z.val); else if (z.type === 'bos') { /* çizme */ } else if (z.type === 'diamond') gems += z.val; else if (z.type === 'ship') { if (ships.length < 10) add(Math.max(1, p.maxLevel - z.below)); } else { p.boosts++; if (z.type === 'speed') speed = Math.max(0, speed) + z.val / 1e3 * uzun(); else inc = Math.max(0, inc) + z.val / 1e3 * uzun(); }
       if (speed > 0 && inc > 0) p.combo += rnd() < 0.3 ? 1 : 0;
     } else if (gems >= 15 + (port && p.harbor < 75 ? gemKeep() : 0) && speed <= 0 && inc <= 0) { turn++; gems -= 15; p.spent += 15; p.boosts += 2; p.combo++; speed = 60 * uzun(); inc = 60 * uzun(); }
     for (let k = 0; k < 5; k++) { // sandıklara bir yer bırakılır, geride takılan gemi temizlenir

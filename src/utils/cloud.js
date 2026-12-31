@@ -4,7 +4,8 @@ import { call, heldCredential, tokenFor } from './api';
 import { openChannel } from './channel';
 import { rankToken, setRankToken } from './ranking';
 import { LAST_PORT } from '../constants/ports';
-import { claimTab, loadSave, ownsTab, writeSave } from './save';
+import { SAVE_FORMAT, claimTab, loadSave, ownsTab, writeSave } from './save';
+import { updateNow } from './update';
 
 // Cihazlar arası kayıt: oyuncu açarsa ilerlemesi sunucuda da durur. Kapalıyken sunucuya ilerleme gitmez.
 // Tarayıcıdaki kayıt: { on, asked, t: oturum anahtarı, base: sunucudaki son bilinen sürüm, basePlayed: o andaki oyun süresi,
@@ -27,6 +28,10 @@ const setBase = (id, base, basePlayed) => patch(id, { base, basePlayed, pending:
 const turnOff = (id) => { try { window.localStorage.setItem(KEY + id, JSON.stringify({ on: false, asked: true, davet: true, t: readCloud(id).t })) ; } catch (e) { /* depolama kapalı */ } };
 export const forgetCloud = (id) => { try { window.localStorage.removeItem(KEY + id); } catch (e) { /* depolama kapalı */ } };
 
+// Sunucudaki kaydı okur. Kaydı daha yeni bir sürüm yazdıysa sunucu vermez (426): eski sürüm tanımadığı alanları silip kaydı bozardı. Oyun kendini yeniler
+const fetchSave = async (token) => {
+  try { return await call('GET', `/kayit?bicim=${SAVE_FORMAT}`, { token }); } catch (e) { if (e.status === 426) updateNow(); throw e; }
+};
 const played = (d) => (d && d.clock && d.clock.played) || 0;
 // a kaydı b'nin her bakımdan ilerisinde mi
 // Önce geçilen liman sayısına bakılır, sonra seviyeye (eski sürümün yeniden doğmuş kaydında filo küçüktür)
@@ -63,7 +68,7 @@ const push = async (id, data, keepalive) => {
 
 // Sunucudaki kaydı bu cihazdakiyle karşılaştırır. claim: aynıysa da yazıp oyunu bu cihaza alır (diğer açık cihaz böylece durur)
 const check = async (id, data, claim) => {
-  const s = await call('GET', '/kayit', { token: readCloud(id).t });
+  const s = await fetchSave(readCloud(id).t);
   const r = readCloud(id);
   if (!s.surum && r.base) { turnOff(id); return { state: 'off' }; }
   if (s.surum && s.surum === r.pending) setBase(id, r.pending, r.pendingPlayed);
@@ -83,7 +88,7 @@ export const cloudLogin = async (id, credential) => {
   if (!RANK_URL) return true;
   try {
     const t = await tokenFor(credential);
-    const s = await call('GET', '/kayit', { token: t });
+    const s = await fetchSave(t);
     setRankToken(id, s.sirada ? t : null);
     if (s.surum) {
       patch(id, { on: true, asked: true, t });
@@ -120,7 +125,7 @@ export function useCloud({ id, active, getData, onLoad, onOff }) {
         const t = tokenOf(id);
         if (!t || document.hidden || !ownsTab()) return;
         try {
-          const s = await call('GET', '/kayit', { token: t });
+          const s = await fetchSave(t);
           if (!alive || !s.surum || readCloud(id).on) return;
           patch(id, { on: true, asked: true, t, base: null, basePlayed: null, pending: null });
           setRound((n) => n + 1);

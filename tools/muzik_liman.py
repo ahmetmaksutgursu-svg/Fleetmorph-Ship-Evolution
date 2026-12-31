@@ -1,12 +1,13 @@
-"""2.-5. limanların müzikleri: ezgileri, akorları ve çalgı sesleri burada sıfırdan yazıldı; örnek (sample) ya da hazır ezgi yoktur, telif gerektirmez.
-Kullanım: python muzik_liman.py PARCA cikti.wav     (zumrut | kristal | gokyuzu | sonsuz; sonra ffmpeg -b:a 80k ile mp3)
+"""2.-5. limanların ve efsanevi temaların müzikleri: ezgileri, akorları ve çalgı sesleri burada sıfırdan yazıldı; örnek (sample) ya da hazır ezgi yoktur, telif gerektirmez.
+Kullanım: python muzik_liman.py PARCA cikti.wav     (zumrut | kristal | gokyuzu | sonsuz | atlantis | kutup | galaksi | volkan; sonra ffmpeg -b:a 80k ile mp3)
 Dosyanın iki ucunda döngüden 1'er saniyelik pay vardır; basılan DONGU değeri src/utils/sound.js TRACKS'e yazılır."""
 import sys, wave
 import numpy as np
 
 SR = 44100
 NOTA = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
-AKOR = {'C': 'C E G', 'G': 'G B D', 'D': 'D F# A', 'A': 'A C# E', 'F': 'F A C', 'B': 'B D# F#', 'a': 'A C E', 'e': 'E G B', 'b': 'B D F#', 'd': 'D F A'}
+AKOR = {'C': 'C E G', 'G': 'G B D', 'D': 'D F# A', 'A': 'A C# E', 'F': 'F A C', 'B': 'B D# F#', 'a': 'A C E', 'e': 'E G B', 'b': 'B D F#', 'd': 'D F A',
+        'g': 'G A# D', 'c': 'C D# G', 'P': 'A# D F', 'Y': 'D# G A#', 'S': 'G# C D#', 'H': 'F# A# C#'}
 
 
 def hz(n):
@@ -65,7 +66,20 @@ G1 = 'F#5 3 E5 1 D5 2 A5 2|E5 4 C#5 2 E5 2|D5 3 E5 1 F#5 2 B5 2|A5 4 G5 2 F#5 2|
 G2 = 'B5 4 D6 4|B5 2 A5 2 G5 4|F#5 2 G5 2 A5 4|E5 6 C#5 2|D5 2 F#5 2 B5 4|D6 2 B5 2 G5 4|E5 2 G5 2 B5 2 G5 2|A5 6 R 2'
 S1 = 'E4 3 B4 1 E5 4|D5 2 C5 2 G4 4|B4 3 D5 1 G5 4|F#5 2 E5 2 D5 4|E5 3 F#5 1 G5 2 B5 2|A5 2 G5 2 E5 4|'
 S2 = 'G5 4 E5 4|A5 4 F#5 4|B5 4 G5 2 E5 2|D5 8|E5 2 G5 2 C6 4|D6 2 C6 2 A5 4|B5 6 G5 2|F#5 4 B5 4'
+A1 = 'D5 3 F5 1 A5 4|A#5 2 A5 2 F5 4|C5 3 F5 1 A5 2 G5 2|G5 4 E5 4|F5 3 E5 1 D5 2 A5 2|A#5 3 A5 1 F5 2 D5 2|'
+A2 = 'D5 4 F5 4|A5 3 G5 1 F5 4|E5 3 F5 1 G5 2 C6 2|A5 6 F5 2|A#5 4 D6 4|C6 3 A#5 1 A5 4|G5 2 A#5 2 D6 2 A#5 2|A5 4 C#5 2 E5 2'
+B1 = 'F#5 4 B5 4|A5 2 G5 2 D5 4|F#5 3 G5 1 A5 4|E5 6 C#5 2|D5 2 F#5 2 B5 4|D6 2 B5 2 G5 4|'
+B2 = 'B5 4 D6 4|C#6 4 A5 4|A5 2 F#5 2 D5 4|F#5 6 E5 2|D5 2 G5 2 B5 4|C#6 2 B5 2 A5 4|G5 4 E5 4|F#5 6 R 2'
+U1 = 'G5 4 D#5 4|A#5 3 G5 1 D#5 4|D5 2 F5 2 A#5 4|G5 4 D5 4|C5 2 D#5 2 G5 4|A#5 4 G5 4|'
+U2 = 'C6 4 G#5 4|A#5 4 F5 4|G5 2 D#5 2 C5 4|D5 6 A#4 2|D#5 2 G#5 2 C6 4|D6 2 A#5 2 F5 4|D#6 4 C6 2 G5 2|G5 4 D5 4'
+V1 = 'D4 2 D4 1 F4 1 A4 4|A#4 3 A4 1 F4 4|G4 2 A4 1 A#4 1 D5 4|C#5 3 A4 1 E4 4|D5 2 A4 1 F4 1 D4 4|D#4 2 G4 2 A#4 4|'
+V2 = 'D5 4 F5 4|E5 3 D5 1 C5 4|C5 2 F5 2 A5 4|A5 3 G5 1 F5 4|A#5 2 A5 2 F5 4|G5 2 E5 2 C5 4|E5 4 A4 4|C#5 4 E5 4'
 PARCA = dict(
+    atlantis=(80, 8, [(A1 + 'G5 2 A5 2 A#5 2 G5 2|A5 4 C#5 4', 'dPFCdPgA', 0), (A1 + 'A#5 2 A5 2 G5 2 F5 2|D5 6 R 2', 'dPFCdPgd', 1), (A2, 'PFCdPFgA', 2), (A1 + 'A#5 2 A5 2 G5 2 F5 2|D5 6 R 2', 'dPFCdPgd', 3)]),
+    kutup=(74, 8, [(B1 + 'G5 2 F#5 2 E5 4|F#5 4 A#5 4', 'bGDAbGeH', 0), (B1 + 'G5 2 B5 2 A5 2 G5 2|F#5 6 R 2', 'bGDAbGeb', 1), (B2, 'GADbGAeH', 2), (B1 + 'G5 2 B5 2 A5 2 G5 2|F#5 6 R 2', 'bGDAbGeb', 3)]),
+    galaksi=(88, 8, [(U1 + 'G#5 2 G5 2 D#5 4|G5 4 B4 4', 'cYPgcYSG', 0), (U1 + 'C6 2 A#5 2 G#5 2 D#5 2|C5 6 R 2', 'cYPgcYSc', 1), (U2, 'SPcgSPcG', 2), (U1 + 'C6 2 A#5 2 G#5 2 D#5 2|C5 6 R 2', 'cYPgcYSc', 3)]),
+    volkan=(112, 8, [(V1 + 'G4 2 A#4 2 D5 2 A#4 2|A4 4 C#5 4', 'dPgAdYgA', 0), (V1 + 'A4 2 C#5 2 E5 2 C#5 2|D5 6 R 2', 'dPgAdYAd', 1), (V2, 'PCFdPCAA', 2), (V1 + 'A4 2 C#5 2 E5 2 C#5 2|D5 6 R 2', 'dPgAdYAd', 3)]),
+
     zumrut=(98, 8, [(Z1 + 'E5 1 D5 1 C5 1 D5 1 E5 3 R 1|A4 6 R 2', 'aDaDFGaa', 0), (Z1 + 'E5 1 G5 1 E5 1 D5 1 C5 2 B4 2|A4 6 R 2', 'aDaDFGGa', 1), (Z2, 'CGaFCGDG', 2), (Z1 + 'E5 1 G5 1 E5 1 D5 1 C5 2 B4 2|A4 6 R 2', 'aDaDFGGa', 3)]),
     kristal=(86, 6, [(K1 + 'G5 2 F#5 1 E5 1 C5 2|D#5 4 F#5 2', 'eCGDaeCB', 0), (K1 + 'F#5 2 D#5 2 F#5 2|E5 6', 'eCGDaeBe', 1), (K2, 'GDaeCGaB', 2), (K1 + 'F#5 2 D#5 2 F#5 2|E5 6', 'eCGDaeBe', 3)]),
     gokyuzu=(106, 8, [(G1 + 'B5 2 A5 2 G5 2 F#5 2|E5 6 R 2', 'DAbGDAGA', 0), (G1 + 'G5 2 F#5 2 E5 2 C#5 2|D5 6 R 2', 'DAbGDAAD', 1), (G2, 'bGDAbGeA', 2), (G1 + 'G5 2 F#5 2 E5 2 C#5 2|D5 6 R 2', 'DAbGDAAD', 3)]),
@@ -112,7 +126,59 @@ for bol, (ezgi, akor, dz) in enumerate(FORM):
                     if dz != 2: koy(boru(h / (2 if dz == 0 else 1), s * .95), b0 + q, .16 * v, .05, .7)
                     if dz >= 1: koy(koro(h, s * 1.05), b0 + q, (.12 if dz == 2 else .06) * v, -.2, 1)
                     if dz == 3: koy(boru(h / 2, s * .95), b0 + q, .08 * v, .25, .7)
+                if ad == 'atlantis':
+                    if dz != 2: koy(arp(h, 2.4), b0 + q, .17 * v, .15, .8); koy(cam(h, 1.8), b0 + q, .030 * v, .4, 1.2)
+                    if dz >= 1: koy(koro(h / 2 if dz != 2 else h, s * 1.08), b0 + q, (.12 if dz == 2 else .055) * v, -.15, 1.1)
+                    if dz == 3: koy(flut(h, s * .95), b0 + q, .045 * v, -.4, .9)
+                if ad == 'kutup':
+                    if dz != 2: koy(cam(h, 3), b0 + q, .13 * v, .15, 1.1)
+                    if dz >= 1: koy(yay(h / 2 if dz != 2 else h, s * 1.08, 1900), b0 + q, (.12 if dz == 2 else .06) * v, -.2, 1)
+                    if dz >= 2: koy(flut(h, s * .95), b0 + q, .055 * v, .3, 1)
+                if ad == 'galaksi':
+                    if dz != 2: koy(flut(h, s), b0 + q, .10 * v, .1, 1.1); koy(cam(h / 2, 2.4), b0 + q, .045 * v, -.4, 1.2)
+                    if dz >= 1: koy(koro(h / 2 if dz != 2 else h, s * 1.08), b0 + q, (.10 if dz == 2 else .05) * v, -.1, 1.1)
+                    if dz >= 2: koy(boru(h / 2, s * .95), b0 + q, .06 * v, .25, .9)
+                if ad == 'volkan':
+                    koy(boru(h if dz == 2 else h * (2 if dz == 3 else 1), s * .95), b0 + q, .15 * v, .05, .6)
+                    if dz >= 1: koy(yay(h, s * 1.02, 2400), b0 + q, .075 * v, -.3, .6)
+                    if dz == 3: koy(koro(h, s * 1.05), b0 + q, .05 * v, .3, .9)
             q += d
+        if ad == 'atlantis':                          # derinden gelen dalgalar, kabarcıklar ve ağır arp
+            koy(bas(kok, OLCU * E * .95), b0, .22, 0, .15); koy(yay(kok, OLCU * E + .5, 420), b0, .070, 0, .4)
+            for q, h in enumerate((ses3[0], ses3[2], ses5[0], ses5[1], ses5[2], ses5[1], ses5[0], ses3[2])): koy(arp(h, 1.8), b0 + q, .062 if q % 4 == 0 else .045, .6 * np.sin(q * .8 + o), .9)
+            for h, p in zip(ses3, (-.6, 0, .6)): koy(koro(h, OLCU * E + .9), b0, .040 if dz else .028, p, 1.1)
+            if dz: koy(davul(62, 1.0, .5, 5), b0, .20, 0, .6); koy(davul(74, .8, .5, 6), b0 + 5, .10, 0, .6)
+            if o % 2 == 0: koy(hisir(2.6, 900, 1.4)[::-1], b0 + 4 - 2.6 / E / 2, .016, .4 if o % 4 else -.4, .9)
+            if o in (1, 5):                           # yükselen kabarcıklar
+                for j in range(5): t = t_(.09); koy(np.sin(2 * np.pi * np.cumsum(520 + 150 * j + 900 * t / .09 * .5) / SR) * np.sin(np.pi * t / .09) ** 2, b0 + 5 + j * .42, .018, -.7 + j * .35, 1.6)
+        if ad == 'kutup':                             # buz çanları, geniş yaylılar ve uzak rüzgâr
+            koy(bas(kok, OLCU * E * .9), b0, .17, 0, .2)
+            for h, p in zip(ses3 + [ses5[0]], (-.7, -.2, .3, .7)): koy(yay(h, OLCU * E + 1.0, 1200), b0, .038 if dz else .030, p, 1)
+            for q, i in ((1, 0), (2, 1), (3, 2), (5, 1), (6, 2), (7, 0)): koy(cam(ses5[i] * (2 if q in (3, 6) else 1), 1.8), b0 + q, .026, .7 * np.sin(q * 1.3 + o), 1.3)
+            if dz: koy(davul(60, 1.1, .4, 4.5), b0, .15, 0, .7)
+            if dz >= 2: koy(davul(80, .7, .4, 6), b0 + 5, .07, 0, .6)
+            if o % 4 == 2: koy(hisir(3.4, 1400, .8) * np.sin(np.pi * t_(3.4) / 3.4) ** 2, b0, .022, -.5 if o == 2 else .5, .9)
+        if ad == 'galaksi':                           # dönen uydu arpejleri, yavaş nabız
+            koy(bas(kok, OLCU * E * .5), b0, .21, 0, .1); koy(bas(kok * 2, OLCU * E * .3), b0 + 5, .08, 0, .1)
+            for h, p in zip(ses3, (-.6, 0, .6)): koy(yay(h, OLCU * E + .9, 1000), b0, .038 if dz else .032, p, 1); koy(koro(h, OLCU * E + .9), b0, .022, -p, 1.1)
+            dizi = [ses5[0], ses5[1], ses5[2], ses5[0] * 2, ses5[2], ses5[1], ses5[2], ses5[1] * 2]
+            for q in range(16): koy(arp(dizi[(q * 3) % 8], .7), b0 + q / 2, .026 if q % 4 else .038, .8 * np.sin(q * .55 + o), 1)
+            if dz:
+                koy(davul(56, .8, .6, 6), b0, .24, 0, .3); koy(davul(56, .6, .6, 7), b0 + 4, .15, 0, .3)
+                for q in range(1, 8, 2): koy(hisir(.07, 7000, 45), b0 + q, .015, .5 if q % 4 == 1 else -.5, .5)
+            if o % 4 == 3: koy(cam(yakin(u[2], 'C6') * 2, 2.6), b0 + 6, .018, -.6, 1.6)
+        if ad == 'volkan':                            # savaş davulları, homurdanan baslar ve kıvılcım
+            for q, g in ((0, .24), (2, .10), (3, .14), (4, .20), (6, .12), (7, .10)): koy(bas(kok, .55), b0 + q, g, 0, .05)
+            koy(yay(kok, OLCU * E + .2, 700), b0, .11, 0, .3)
+            for h, p in zip(ses3, (-.6, 0, .6)): koy(yay(h, OLCU * E + .3, 1500), b0, .030 if dz else .022, p, .7)
+            for q, h, g, p in ((0, 62, .36, 0), (1.5, 78, .14, -.3), (3, 78, .20, .3), (4, 62, .28, 0), (5.5, 90, .13, -.4), (6, 90, .16, .4), (7, 104, .13, .1)):
+                if dz or q in (0, 3, 4): koy(davul(h, .6, .6, 8), b0 + q, g, p, .4)
+            if dz:
+                for q in (2, 6): koy(hisir(.22, 1500, 20), b0 + q, .045, .1, .5)
+                for q in range(8): koy(hisir(.06, 6000, 50), b0 + q + .5, .012, .4, .2)
+            if o in (0, 4): koy(hisir(2.8, 3200, 1.7), b0, .034, 0, .8)
+            if son:
+                for j in range(6): koy(davul(70 + j * 8, .4, .5, 10), b0 + 5 + j * .5, .10 + j * .02, -.5 + j * .2, .4)
         if ad == 'zumrut':                            # el davulları ve marakasla orman ritmi
             for q, h, g in ((0, kok, .24), (3, kok, .13), (4, yakin(u[2], 'E2'), .16), (7, kok * 2, .08)): koy(bas(h, .7), b0 + q, g, 0, .05)
             for q, i in ((1, 0), (2, 1), (5, 2), (6, 1)): koy(arp(ses3[i], 1.0), b0 + q + rng.uniform(0, .04), .075, -.4, .4)
@@ -157,7 +223,7 @@ def suz(x, alt, ust):
     return np.fft.irfft(X / (1 + (fr / ust) ** 4) * (fr / alt) ** 2 / (1 + (fr / alt) ** 2), N)
 
 
-out = np.zeros((2, N)); uz = dict(zumrut=1.5, kristal=2.6, gokyuzu=2.2, sonsuz=2.8)[ad]
+out = np.zeros((2, N)); uz = dict(zumrut=1.5, kristal=2.6, gokyuzu=2.2, sonsuz=2.8, atlantis=3.0, kutup=3.2, galaksi=3.0, volkan=1.7)[ad]
 for k in range(2):
     ir = np.zeros(N); m = int(uz * SR); ir[:m] = rng.normal(size=m) * np.exp(-np.arange(m) / SR * 5.6 / uz)
     out[k] = kuru[k] + suz(np.fft.irfft(np.fft.rfft(islak[k]) * np.fft.rfft(ir / np.sqrt((ir ** 2).sum())), N), 220, 5200) * .85

@@ -19,4 +19,5 @@ export const harborPerks = (port) => ({ ...Object.fromEntries(HARBOR.map((b) => 
 export const harborTotal = (port) => HARBOR.reduce((n, b) => n + levelOf(port, b), 0);
 export const HARBOR_MAX = HARBOR.length * HARBOR_STEPS;
 // Binalar eskiden 5 kademeydi ve her kademe şimdikinin iki katını verirdi: eski kaydın kademesi ikiye katlanır, etkisi aynı kalır. Kayıttaki kademe: 15 bir kez yapıldığını gösterir
-export const upgradeHarbor = (save) => (!save || save.kademe === HARBOR_STEPS ? save : { ...save, kademe: HARBOR_STEPS, liman: Object.fromEntries(Object.entries(save.liman || {}).map(([k, n]) => [k, Math.min(HARBOR_STEPS, (Number(n) || 0) * 2)])) });
+// İşareti eski sürümce silinmiş ama çoktan katlanmış kayda (ports.js isStripped) dokunulmaz
+export const upgradeHarbor = (save) => (!save || save.kademe === HARBOR_STEPS ? save : save.clock && save.clock.extra ? { ...save, kademe: HARBOR_STEPS } : { ...save, kademe: HARBOR_STEPS, liman: Object.fromEntries(Object.entries(save.liman || {}).map(([k, n]) => [k, Math.min(HARBOR_STEPS, (Number(n) || 0) * 2)])) });

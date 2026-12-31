@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import Ico from './Ico';
 import { PREVIEW } from './ThemeShop';
-import { againGems, CHEST_ODDS, TIER_NAME, perkList } from '../constants/skins';
+import { SKINS, TIER_NAME, againGems, chestOdds, hasMusic } from '../constants/skins';
 import { play } from '../utils/sound';
 
 // Çark sandığı: çarkın "Çark sandığı" dilimi gelince aynı pencerede açılır. İçinden bir tema çıkar; tema zaten varsa fiyatının yarısı kadar elmas verir.
@@ -33,8 +33,8 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .sn-kutu, .sn-kart { animation: none } .sn-pul { display: none } }
 `;
 
-// left: açılmamış sandık sayısı, isQuick: çarktaki "Animasyonu atla" açık, onOpen: sonucu belirler ve işler -> { skin, isNew }
-export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBack }) {
+// left: açılmamış sandık sayısı, stars: kazanılan yıldız (efsaneviler onunla açılır), isQuick: çarktaki "Animasyonu atla" açık, onOpen: sonucu belirler ve işler -> { skin, isNew }
+export default function ThemeChest({ left, stars, active, isQuick, onOpen, onUse, onBack }) {
   const [isShaking, setIsShaking] = useState(false);
   const [found, setFound] = useState(null);
   const timer = useRef(0);
@@ -59,7 +59,7 @@ export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBac
   const go = (act) => { if (Date.now() >= readyAt.current) act(); };
 
   const skin = found && found.skin;
-  const perks = skin ? perkList(skin) : [];
+  const odds = chestOdds(stars), firstLegend = Math.min(...SKINS.filter((s) => s.tier === 'efsanevi').map((s) => s.star));
   return (
     <div className="sn" style={{ '--renk': skin ? COLOR[skin.tier] : '#7fe3d2' }}>
       <style>{CSS}</style>
@@ -80,8 +80,7 @@ export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBac
       <div className="sn-bilgi" role="status">
         {!found ? <p>{isShaking ? 'Açılıyor…' : 'Çarktan bir sandık çıktı. İçinde bir deniz teması var.'}</p>
           : !found.isNew ? <><p>Bu tema sende vardı. Fiyatının yarısını kazandın:</p><p className="elmas">+{againGems(skin)}<Ico n="elmas" s={24} /></p></>
-            : perks.length ? perks.map(([icon, text]) => <p key={text}><Ico n={icon} s={21} />{text}</p>)
-              : <p>Yeni tema artık senin. Yalnızca görünümü değiştirir.</p>}
+            : <p>{hasMusic(skin) ? 'Yeni tema artık senin. Kendi müziğiyle gelir.' : 'Yeni tema artık senin.'}</p>}
       </div>
       <div className="sn-dugme">
         {!found ? <button className="ana" disabled={isShaking} onClick={open}>{left > 1 ? `Sandığı aç (${left} tane var)` : 'Sandığı aç'}</button> : (
@@ -91,7 +90,7 @@ export default function ThemeChest({ left, active, isQuick, onOpen, onUse, onBac
           </>
         )}
       </div>
-      <p className="sn-oran">{`Şanslar: ${Object.entries(CHEST_ODDS).map(([t, n]) => `${TIER_NAME[t].toLocaleLowerCase('tr-TR')} %${n}`).join(', ')}. Sende olan tema çıkarsa fiyatının yarısı kadar elmas alırsın.`}</p>
+      <p className="sn-oran">{`Şanslar: ${Object.entries(odds).map(([t, n]) => `${TIER_NAME[t].toLocaleLowerCase('tr-TR')} %${n}`).join(', ')}. ${odds.efsanevi ? '' : `Efsanevi temalar ${firstLegend} yıldızda sandığa girer. `}Sende olan tema çıkarsa fiyatının yarısı kadar elmas alırsın.`}</p>
     </div>
   );
 }

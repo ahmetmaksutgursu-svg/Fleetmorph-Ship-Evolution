@@ -10,7 +10,7 @@ import { HARBOR_STEPS, harborList, harborPerks, harborTotal, upgradeHarbor } fro
 import { TITLES, isEarned } from './src/constants/titles';
 import Harbor from './src/components/Harbor';
 import Titles, { TitleRow } from './src/components/Titles';
-import { DEFAULT_SKIN, LOOKS, againGems, countFeatured, isLocked, perksOf, rollSkin, skinOf, veteranGems } from './src/constants/skins';
+import { DEFAULT_SKIN, LOOKS, SKINS, againGems, countFeatured, hasMusic, isLocked, ownedOnly, perksOf, rollSkin, skinOf, veteranGems } from './src/constants/skins';
 import SpinWheel, { isSkipOn } from './src/components/SpinWheel';
 import MathCheck from './src/components/MathCheck';
 import AuthScreen from './src/components/AuthScreen';
@@ -64,7 +64,7 @@ import { forgetCloud, useCloud } from './src/utils/cloud';
 import { useAutoUpdate } from './src/utils/update';
 import { useBack, watchBack } from './src/utils/back';
 import ExitAsk from './src/components/ExitAsk';
-import { GUEST_ID, accountIdFromCredential, claimTab, deleteSave, endSession, keepStorage, loadSave, onTabLost, ownsTab, readSession, startSession, writeSave } from './src/utils/save';
+import { GUEST_ID, SAVE_FORMAT, accountIdFromCredential, claimTab, deleteSave, endSession, keepStorage, loadSave, onTabLost, ownsTab, readSession, startSession, writeSave } from './src/utils/save';
 import { deleteRanking, leaveRanking, useRanking } from './src/utils/ranking';
 import { canVibrate, getAudioPrefs, play, setAudio, setTrack, warmEnding } from './src/utils/sound';
 
@@ -100,7 +100,6 @@ const SKIN_IMAGES = {
   lavanta: require('./assets/temalar/lavanta.webp'),
   vaha: require('./assets/temalar/vaha.webp'),
   yagmur: require('./assets/temalar/yagmur.webp'),
-  zafer: require('./assets/temalar/zafer.webp'),
   zumrut: require('./assets/temalar/zumrut.webp'),
   kristal: require('./assets/temalar/kristal.webp'),
   gokyuzu: require('./assets/temalar/gokyuzu.webp'),
@@ -686,7 +685,7 @@ const Header = ({ look, stars, isNarrow, isCompact, name, coins, diamonds, playe
             {stars > 0
               ? <><style>{NAME_CSS}</style><StarName stars={stars} style={{ maxWidth: 76, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: `800 ${name.length > 8 ? 11 : 14}px/1.25 system-ui, sans-serif` }}>{name}</StarName></>
               : <Text style={[styles.playerName, { maxWidth: 76, fontSize: name.length > 8 ? 11 : 14 }]} numberOfLines={1}>{name}</Text>}
-            <Stars n={starsOf(stars)} of={starsOf(stars)} size={12} />
+            <Stars n={stars} size={12} />
             <View style={styles.xpContainer}>
               <View style={styles.xpBarBg}>
                 <View style={[styles.xpBarFill, { width: `${progress}%` }]} />
@@ -1122,29 +1121,29 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   const [items, setItems] = useState(() => from('items', [])); // çarktan çıkan hazineler
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  // Deniz temaları (skins.js): skins alınanlar, skin kullanılan. Yalnızca kullanılan temanın avantajı işler
-  const [skins, setSkins] = useState(() => from('temalar', []));
-  const [skin, setSkin] = useState(() => skinOf(from('tema', DEFAULT_SKIN)).key);
-  const [trying, setTrying] = useState(null); // mağazada önizlenen tema; kaydedilmez, avantajı işlemez
+  // Deniz temaları (skins.js): skins alınanlar, skin kullanılan. Tema yalnızca görünüm ve müziktir; avantaj bulunulan limandan gelir
+  const [stars, setStars] = useState(() => from('yildiz', 0)); // geçilen liman sayısı (ports.js)
+  const [skins, setSkins] = useState(() => ownedOnly(from('temalar', [])));
+  const [skin, setSkin] = useState(() => ownedOnly([from('tema', DEFAULT_SKIN)])[0] || portOf(stars).skin);
+  const [trying, setTrying] = useState(null); // mağazada önizlenen tema; kaydedilmez
   const view = trying || skin;
   const look = LOOKS[view];
   const [port, setPort] = useState(() => from('liman', {})); // liman binalarının kademeleri (harbor.js)
   const [title, setTitle] = useState(() => from('unvan', null)); // seçili unvan (titles.js)
   const [isPortOpen, setIsPortOpen] = useState(false);
   const [isTitlesOpen, setIsTitlesOpen] = useState(false);
-  const perks = useMemo(() => perksOf(skin, harborPerks(port)), [skin, port]);
+  const perks = useMemo(() => perksOf(portOf(stars).skin, harborPerks(port)), [stars, port]);
   const perksRef = useRef(perks);
   perksRef.current = perks;
-  const [stars, setStars] = useState(() => from('yildiz', 0)); // geçilen liman sayısı (ports.js); ekrandaki yıldız bunun bir fazlası
   const [isPortsOpen, setIsPortsOpen] = useState(false); // limanlar penceresi (isPortOpen: liman binaları)
   const [portNews, setPortNews] = useState(null); // pencerenin başındaki haber: 'ilk' ya da 'tasindi'
   const [trip, setTrip] = useState(null); // oynayan liman geçişi: { from, to, gems, title }
-  const trackKey = PORTS.some(p => p.skin === view) ? view : portOf(stars).skin; // mağaza temalarında bulunulan limanın müziği çalar
+  const trackKey = hasMusic(skinOf(view)) ? view : portOf(stars).skin; // müziği olmayan temalarda bulunulan limanın müziği çalar
   useEffect(() => setTrack(trackKey), [trackKey]);
   useEffect(() => { const timer = setTimeout(() => warmRaid(view), 5000); return () => clearTimeout(timer); }, [view]);
-  const [finalAt, setFinalAt] = useState(() => from('final', null)); // görevlerin tamamını bitirdiği an; sonradan görev eklense de silinmez
   const [fleetEnd, setFleetEnd] = useState(() => from('bitis', null)); // on geminin onu da Seviye 500 olduğu an ve o andaki sayılar
-  const [finale, setFinale] = useState(null); // oynayan bitiş: 'gorev' (görevlerin %100'ü) ya da 'filo' (bütün filo Seviye 500)
+  const starCount = starsOf(stars, !!fleetEnd); // ekranda ve sıralamada görünen yıldız: tamamlanan limanlar (0-5)
+  const [isFinaleOpen, setIsFinaleOpen] = useState(false); // bütün filo Seviye 500 olunca oynayan bitiş
   const [rankTab, setRankTab] = useState('sira'); // sıralama penceresi: 'sira', 'hafta' (haftalık yarış) ya da 'duvar' (Efsaneler Duvarı)
   const baseBonus = itemBonus(items) + perks.bonus;
   const goldBonus = (100 + baseBonus) * portRate(stars) - 100; // yüzde
@@ -1203,7 +1202,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   const isMovingRef = useRef(false); // misafir oyunu yeni hesaba geçiyor
   snapshotRef.current = player ? {
     id: saveId,
-    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, kademe: HARBOR_STEPS, yildiz: stars, limanlar: 1, limanGorev: portTaken, limanBilgi: knowsPort, tasindi: moved, final: finalAt, bitis: fleetEnd, unvan: title, telafi: isRepaid, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
+    data: { ...(saved || {}), bicim: SAVE_FORMAT, name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, kademe: HARBOR_STEPS, yildiz: stars, limanlar: 1, limanGorev: portTaken, limanBilgi: knowsPort, tasindi: moved, bitis: fleetEnd, unvan: title, telafi: isRepaid, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
   } : null;
   const persist = () => {
     const s = snapshotRef.current;
@@ -1231,11 +1230,11 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
     };
   }, [player]);
 
-  // Temaların avantajı eskiden birikiyordu: teması olup avantajsız denizde oynayana bir kez söylenir
+  // Mağaza temalarının avantajı kaldırıldı: teması olana bir kez söylenir
   useEffect(() => {
-    if (!canReceive || !countFeatured(skins) || Object.keys(skinOf(skin).perks).length) return undefined;
-    try { if (window.localStorage.getItem('shipmerge.temanot')) return undefined; window.localStorage.setItem('shipmerge.temanot', '1'); } catch (e) { return undefined; }
-    const timer = setTimeout(() => toast('Artık yalnızca kullandığın temanın avantajı işliyor. Temalar\'dan birini seçebilirsin.', 'tema', 6000), 4000);
+    if (!canReceive || !countFeatured(skins)) return undefined;
+    try { if (window.localStorage.getItem('shipmerge.temanot2')) return undefined; window.localStorage.setItem('shipmerge.temanot2', '1'); } catch (e) { return undefined; }
+    const timer = setTimeout(() => toast('Avantajlar artık limanından geliyor ve her temada işliyor. İstediğin temayı gönlünce kullan!', 'tema', 6000), 4000);
     return () => clearTimeout(timer);
   }, [canReceive]);
 
@@ -1316,8 +1315,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
     account: player && player.type === 'google' ? player.id : null,
     name: playerName,
     title,
-    stars,
-    isLegend: !!finalAt,
+    stars: starCount,
     score: Math.floor(totalEarnedCoins),
     race,
     open: isLeaderboardOpen,
@@ -1349,7 +1347,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   const [levelWin, setLevelWin] = useState(null); // seviye atlama şeridi: { key, level, gems, gold, boost }
   const [isBoostMenuOpen, setIsBoostMenuOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const isPanelOpen = isAdminOpen || isShopOpen || isGoldOpen || isGemOpen || isSettingsOpen || isProfileOpen || isDailyOpen || isLeaderboardOpen || isSpinOpen || isBoostMenuOpen || isOfferOpen || isAlbumOpen || isThemesOpen || isPortOpen || isTitlesOpen || isPortsOpen || trip !== null || finale !== null || isShareOpen || away !== null;
+  const isPanelOpen = isAdminOpen || isShopOpen || isGoldOpen || isGemOpen || isSettingsOpen || isProfileOpen || isDailyOpen || isLeaderboardOpen || isSpinOpen || isBoostMenuOpen || isOfferOpen || isAlbumOpen || isThemesOpen || isPortOpen || isTitlesOpen || isPortsOpen || trip !== null || isFinaleOpen || isShareOpen || away !== null;
 
   // İlk giriş rehberi yalnızca hiç birleştirme yapmamış yeni oyuncuya
   const [isGuide, setIsGuide] = useState(() => !isGuideSeen() && topLevel === 1 && stats.merges === 0);
@@ -1423,7 +1421,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
     if (!ship || ship.end || isOver(r) || pausedRef.current) return;
     if (!canHit(ship)) { play('kalkan'); return; }
     const isBoss = ship.kind === 'kaptan', isFleet = r.what === 'filo', next = hurt(r, i, (r.what === 'kaptan' ? bossPower(items) : hitPower(items)) * perks.power * extraRate('barut'));
-    const isDown = next.ships[i].hp <= 0, prize = bossGems(r.no, r.tier) + perks.boss;
+    const isDown = next.ships[i].hp <= 0, prize = bossGems(r.no, r.tier);
     const loot = !isDown || ship.kind === 'eskort' ? null : giveLoot(isBoss ? { type: 'diamond', val: prize } : isFleet ? rollLoot(!!ship.kind, r.tier, Math.random(), isHooked(items)) : rollRaid(r.tier, Math.random(), isHooked(items)));
     if (isDown) next.ships[i] = { ...next.ships[i], end: 'batti', loot: isBoss || isFleet ? loot : null };
     if (isDown && isBoss) next.ships = next.ships.map(s => (s.end ? s : { ...s, end: 'kacti' })); // kaptanı batan eskortlar kaçar
@@ -1477,7 +1475,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   };
 
   const meet = (v) => { clock.visitLeft = v.who === 'boss' ? BOSS_WAIT : VISIT_STAYS; setVisitor(v); play(v.who === 'kaptan' || v.who === 'boss' ? 'korsan' : v.who === 'kasif' ? 'sonar' : 'reward'); };
-  const meetBoss = () => { const no = pickBoss(stars); meet({ who: 'boss', no, gems: bossGems(no, stars) + perks.boss, takes: bossTakes(no, stars) }); };
+  const meetBoss = () => { const no = pickBoss(stars); meet({ who: 'boss', no, gems: bossGems(no, stars), takes: bossTakes(no, stars) }); };
   // Kart hemen kapanır: çift dokunuş iki kez elmas almasın
   const dismiss = () => { const v = visitorRef.current; visitorRef.current = null; setVisitor(null); clock.calm = EVENT_GAP; return v; };
   // gems: keşifçiye verilecek elması oyuncu seçer, haraç sabittir
@@ -1561,7 +1559,6 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
     ...SPIN_PRIZES.map((p) => {
       if (p.type === 'ship') { const val = Math.max(1, maxLevel - p.below); return { ...p, val, image: SHIP_IMAGES[val], label: `Seviye ${val} gemi`, tag: `Lv ${val}`, short: ['GEMİ', `LV ${val}`] }; }
       if (p.type === 'bos') return { ...p, label: 'Eski Çizme', tag: 'Boş', short: ['ÇİZME', 'BOŞ'] };
-      if (p.type === 'marti' && perks.marti) return { ...p, val: 0, label: 'Martı hayaletten korkup kaçtı', tag: 'Kaçtı', short: ['MARTI', 'KAÇTI'] };
       if (p.type === 'marti') return { ...p, label: `Martı ${p.val} elmasını kaptı`, tag: `-${p.val}`, short: [`-${p.val}`, 'ELMAS'] };
       if (p.type === 'coin') { const val = spinCoins(p.base, maxLevel); return { ...p, val, label: `${formatNumber(val)} Altın`, tag: formatNumber(val), short: [formatNumber(val), 'ALTIN'] }; }
       if (p.type === 'treasure') return { ...p, image: ICONS.hazine, label: 'Hazine çarkı', tag: 'Hazine' };
@@ -1620,7 +1617,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   const openThemeChest = () => {
     if (boxesRef.current < 1) return null;
     boxesRef.current -= 1;
-    const s = rollSkin();
+    const s = rollSkin(starCount);
     const isNew = !skins.includes(s.key);
     setBoxes(n => Math.max(0, n - 1));
     if (isNew) setSkins(list => (list.includes(s.key) ? list : [...list, s.key]));
@@ -1731,16 +1728,16 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
 
   const bigBuys = Object.keys(purchaseCounts).reduce((n, l) => n + (Number(l) >= BIG_LEVEL ? purchaseCounts[l] : 0), 0); // eskiAlim: limanlardan önce sıfırlanan alımlar
   const hugeBuys = Object.keys(purchaseCounts).reduce((n, l) => n + (Number(l) >= HUGE_LEVEL ? purchaseCounts[l] : 0), 0);
-  const questProgress = { ...stats, star: starsOf(stars), harbor: harborTotal(port), skins: skins.filter(k => skinOf(k).cost > 0).length, hugeBuy: hugeBuys, maxLevel: topLevel, playerLevel, earned: totalEarnedCoins, chests: chestsOpened, bought: shipsBought, played: Math.floor(clock.played / 60000), treasure: items.length, bigBuy: bigBuys + (stats.eskiAlim || 0) };
+  const questProgress = { ...stats, star: portOf(stars).no, harbor: harborTotal(port), skins: skins.filter(k => skinOf(k).cost > 0).length, hugeBuy: hugeBuys, maxLevel: topLevel, playerLevel, earned: totalEarnedCoins, chests: chestsOpened, bought: shipsBought, played: Math.floor(clock.played / 60000), treasure: items.length, bigBuy: bigBuys + (stats.eskiAlim || 0) };
   // Unvanlar: yeni açılan duyurulur, girişte zaten açık olanlar duyurulmaz
-  const titleProgress = { ...questProgress, top: topLevel, star: starsOf(stars), final: finalAt ? 1 : 0, skins: countFeatured(skins), port: harborTotal(port) };
+  const titleProgress = { ...questProgress, top: topLevel, star: starCount, skins: countFeatured(skins), port: harborTotal(port) };
   const earnedTitles = TITLES.filter(t => isEarned(t, titleProgress)).map(t => t.key).join();
   const knownTitles = useRef(earnedTitles);
   useEffect(() => {
     const old = knownTitles.current.split(',');
     const fresh = TITLES.find(t => earnedTitles.split(',').includes(t.key) && !old.includes(t.key));
     knownTitles.current = earnedTitles;
-    if (fresh && fresh.stat !== 'star' && fresh.stat !== 'final') toast(`Yeni unvan: ${fresh.name}. Görevler penceresinden seçebilirsin.`, fresh.icon);
+    if (fresh && fresh.stat !== 'star') toast(`Yeni unvan: ${fresh.name}. Görevler penceresinden seçebilirsin.`, fresh.icon);
   }, [earnedTitles]);
   const questList = QUESTS.filter(q => !q.from || topLevel >= q.from).map((q, order) => {
     const claimed = claimedStages[q.key] || 0;
@@ -1820,11 +1817,11 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   };
   const buySkin = (key) => {
     const s = skinOf(key);
-    if (isLocked(s, skins) || skins.includes(key) || diamondsRef.current < s.cost || !once(`gorunum${key}`) || !takeGems(s.cost)) return;
+    if (isLocked(s, skins, starCount) || skins.includes(key) || diamondsRef.current < s.cost || !once(`gorunum${key}`) || !takeGems(s.cost)) return;
     setSkins(list => [...list, key]);
     setSkin(key);
     play('win');
-    toast(`${s.name} artık senin.${Object.keys(s.perks).length ? ' Avantajları işlemeye başladı.' : ''}`, 'tema');
+    toast(`${s.name} artık senin.`, 'tema');
   };
   useEffect(() => {
     if (!canReceive) return;
@@ -1856,7 +1853,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   // Limanlar (ports.js): on göz de limanın son gemisiyle dolunca sıradakine geçilir. Filo, altın ve fiyatlar olduğu gibi kalır
   const atTop = topShips(grid, portOf(stars).to);
   const isPortReady = stars < LAST_PORT && isPortFull(grid, stars);
-  const nextStarTitle = (TITLES.find(t => t.stat === 'star' && t.need === starsOf(stars) + 1) || {}).key || null;
+  const nextStarTitle = (TITLES.find(t => t.stat === 'star' && t.need === stars + 1) || {}).key || null;
   const openPorts = (news = null) => { portsOpenedAt.current = Date.now(); setPortNews(news); setIsPortsOpen(true); };
   const closePorts = () => { if (!portNews || Date.now() - portsOpenedAt.current > 700) setIsPortsOpen(false); }; // gemi gösterisini geçen dokunuş haberi okunmadan kapatmasın
   // Limanın ilk son seviye gemisinde "bitirdim" sanıp bırakmasın diye sıradaki hedef bir kez anlatılır
@@ -1875,34 +1872,25 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
     const next = portOf(stars + 1), gems = portGems(next.no);
     setIsPortsOpen(false);
     setTrying(null);
-    setTrip({ from: stars, to: stars + 1, gems, title: title === 'okyanus' ? null : nextStarTitle });
+    setTrip({ from: stars, to: stars + 1, gems, title: nextStarTitle });
     setStars(stars + 1);
     setSkin(next.skin);
     setDiamonds(d => d + gems);
     score(POINTS.port);
-    if (nextStarTitle && title !== 'okyanus') setTitle(nextStarTitle);
+    if (nextStarTitle) setTitle(nextStarTitle);
   };
   const endAt = fleetEnd && fleetEnd.at;
-  const written = useRef(`${stars},${finalAt},${endAt},${raceWon},${portTaken}`);
-  useEffect(() => { const now = `${stars},${finalAt},${endAt},${raceWon},${portTaken}`; if (now !== written.current) { written.current = now; persist(); } }, [stars, finalAt, endAt, raceWon, portTaken]); // hemen yazılsın
+  const written = useRef(`${stars},${endAt},${raceWon},${portTaken}`);
+  useEffect(() => { const now = `${stars},${endAt},${raceWon},${portTaken}`; if (now !== written.current) { written.current = now; persist(); } }, [stars, endAt, raceWon, portTaken]); // hemen yazılsın
   const share = questShare(claimedStages);
-  // Bütün görevler bitti: ödüller hemen işlenir, final sahnesi bir kez kendiliğinden oynar
-  const isAllDone = share.done === share.total;
-  useEffect(() => {
-    if (!isAllDone || finalAt || !canReceive || !once('final')) return;
-    setFinalAt(trustedNow() || Date.now());
-    setSkins(list => (list.includes('zafer') ? list : [...list, 'zafer']));
-    setTitle('okyanus');
-    setIsProfileOpen(false);
-    setFinale('gorev');
-  }, [isAllDone, finalAt, canReceive]);
   const nf = (n) => Math.floor(n || 0).toLocaleString('tr-TR');
-  // Son limanda bütün filo Seviye 500: bitiş bir kez kendiliğinden oynar, sayılar o andaki haliyle saklanır
+  // Son limanda bütün filo Seviye 500: beşinci yıldız ve son unvan gelir, bitiş bir kez kendiliğinden oynar, sayılar o andaki haliyle saklanır
   const isFleetDone = stars === LAST_PORT && isPortFull(grid, stars);
   useEffect(() => {
     if (!isFleetDone || fleetEnd || !canTell || !once('bitis')) return;
     setFleetEnd({ at: trustedNow() || Date.now(), played: clock.played, merges: stats.merges, bought: shipsBought, chests: chestsOpened, raids: stats.raids, boss: stats.boss, spins: stats.spins, earned: totalEarnedCoins });
-    setFinale('filo');
+    setTitle('okyanus');
+    setIsFinaleOpen(true);
   }, [isFleetDone, fleetEnd, canTell]);
   const isEndNear = stars === LAST_PORT && !fleetEnd && atTop >= grid.length - 2;
   useEffect(() => { if (isEndNear) warmEnding(); }, [isEndNear]);
@@ -1919,16 +1907,6 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       [formatNumber(e.earned), 'altın kazandın'],
     ].filter(([n]) => n !== '0'); // hiç yapmadığı iş yazılmaz
   };
-  const finaleStats = [
-    [nf(stats.merges), 'gemi birleştirdin', 'birleştirme'],
-    [nf(shipsBought), 'gemi satın aldın'],
-    [nf(chestsOpened), 'hediye sandığı açtın'],
-    [nf(stats.raids), 'korsan gemisi batırdın', 'korsan'],
-    ...(stats.boss > 0 ? [[nf(stats.boss), 'kez liman kaptanlarını yendin']] : []),
-    [nf(stats.spins), 'kez çarkı çevirdin'],
-    [formatNumber(totalEarnedCoins), 'altın kazandın'],
-    [nf(clock.played / 3600e3), 'saat denizdeydin', 'saat'],
-  ];
 
   const claimTheme = (t) => {
     if (topLevel < t.to || album.includes(t.id) || !once(`tema${t.id}`)) return;
@@ -2247,7 +2225,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       {/* PROFESYONEl SU ANİMASYONU */}
       <Sea skin={view} />
 
-      <Header look={look} isNarrow={width < 360} isCompact={width < 430} name={playerName} coins={coins} diamonds={diamonds} playerLevel={playerLevel} playerXp={playerXp} stars={stars} onOpenProfile={() => setIsProfileOpen(true)} onOpenSettings={() => setIsSettingsOpen(true)} onOpenGold={() => setIsGoldOpen(true)} onOpenGems={() => setIsGemOpen(true)} />
+      <Header look={look} isNarrow={width < 360} isCompact={width < 430} name={playerName} coins={coins} diamonds={diamonds} playerLevel={playerLevel} playerXp={playerXp} stars={starCount} onOpenProfile={() => setIsProfileOpen(true)} onOpenSettings={() => setIsSettingsOpen(true)} onOpenGold={() => setIsGoldOpen(true)} onOpenGems={() => setIsGemOpen(true)} />
       
       {/* SOL YAN BAR */}
       <View style={[styles.leftSidebar, { gap: sideGap }]}>
@@ -2288,7 +2266,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
         </View>
       </View>
 
-      {trying && !isAuthOpen && <ThemeTry key={trying} skin={skinOf(trying)} diamonds={diamonds} onBuy={() => { buySkin(trying); setTrying(null); }} onBack={() => { setTrying(null); if (!isPanelOpen) setIsThemesOpen(true); }} />}
+      {trying && !isAuthOpen && <ThemeTry key={trying} skin={skinOf(trying)} stars={starCount} diamonds={diamonds} onBuy={() => { buySkin(trying); setTrying(null); }} onBack={() => { setTrying(null); if (!isPanelOpen) setIsThemesOpen(true); }} />}
       {guide && <Guide step={guide} onEnd={endGuide} />}
       {isLapNews && <Visitor visitor={{ who: 'tur', gems: gemsPerLaps, laps: gemLaps }} onRefuse={() => setKnowsLaps(true)} />}
       {visitor && !isAuthOpen && <Visitor visitor={visitor} canPay={diamonds >= visitor.gems} diamonds={diamonds} map={scoutMap(items)} getLeft={() => clock.visitLeft} onGive={giveVisitor} onRefuse={refuseVisitor} />}
@@ -2410,7 +2388,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
 
       {/* --- MODALLAR --- */}
       <Panel visible={isProfileOpen} width={500} icon="gorev" title="Görevler" subtitle="Bitirdikçe elmasını al" chip={['elmas', formatGems(diamonds)]} onClose={() => setIsProfileOpen(false)}>
-            <GameProgress share={share} onReplay={finalAt ? () => { setIsProfileOpen(false); setFinale('gorev'); } : null} />
+            <GameProgress share={share} />
             <LevelCard level={playerLevel} xp={playerXp} need={getXpRequirement(playerLevel)} format={formatNumber} />
             <PortCard passed={stars} ready={isPortReady} count={atTop} total={grid.length} onOpen={() => { setIsProfileOpen(false); openPorts(); }} />
             {portQuest && <PortTasks task={portQuest} onClaim={claimPortTask} />}
@@ -2467,7 +2445,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
                   </View>
                 );
               })}
-              <Text style={[styles.shopItemNote, { textAlign: 'center', paddingVertical: 12 }]}>{maxLevel + SHOP_AHEAD < cap ? `Bu limanda ${cap - maxLevel - SHOP_AHEAD} gemi daha keşfedilmeyi bekliyor` : stars < LAST_PORT ? `Seviye ${cap + 1} ve sonrası ${starsOf(stars) + 1}. limanda` : 'Denizlerin son gemisi'}</Text>
+              <Text style={[styles.shopItemNote, { textAlign: 'center', paddingVertical: 12 }]}>{maxLevel + SHOP_AHEAD < cap ? `Bu limanda ${cap - maxLevel - SHOP_AHEAD} gemi daha keşfedilmeyi bekliyor` : stars < LAST_PORT ? `Seviye ${cap + 1} ve sonrası ${portOf(stars).no + 1}. limanda` : 'Denizlerin son gemisi'}</Text>
             </View>
       </Panel>
 
@@ -2547,12 +2525,12 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
                   <Text style={styles.settingsValue}><Ico n="altin" s={16} /> {formatNumber(totalEarnedCoins)}</Text>
                 </View>
                 <View style={styles.settingsRow}>
-                  <Text style={styles.settingsLabel}>Hazine ve tema bonusu</Text>
+                  <Text style={styles.settingsLabel}>Hazine ve liman bonusu</Text>
                   <Text style={styles.settingsValue}>+%{baseBonus} altın</Text>
                 </View>
                 <View style={styles.settingsRow}>
                   <Text style={styles.settingsLabel}>{portOf(stars).no}. Liman: {portOf(stars).name}</Text>
-                  <Text style={styles.settingsValue}>{stars ? `${portRate(stars).toLocaleString('tr-TR')} kat altın` : '1 yıldız'}</Text>
+                  <Text style={styles.settingsValue}>{stars ? `${portRate(stars).toLocaleString('tr-TR')} kat altın` : 'Yolculuğun başı'}</Text>
                 </View>
                 <View style={styles.settingsRow}>
                   <Text style={styles.settingsLabel}>Oyunun tamamı</Text>
@@ -2635,7 +2613,8 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
 
       {/* LİMANLAR */}
       <Panel visible={isPortsOpen} width={440} icon="yildiz" title={`${portOf(stars).no}. Liman`} subtitle={portOf(stars).name} onClose={closePorts}>
-        <Ports passed={stars} ready={isPortReady} count={atTop} total={grid.length} news={portNews} onGo={travel} onReplay={fleetEnd ? () => { setIsPortsOpen(false); setFinale('filo'); } : null} />
+        <Ports passed={stars} stars={starCount} ready={isPortReady} count={atTop} total={grid.length} news={portNews} onGo={travel} onReplay={fleetEnd ? () => { setIsPortsOpen(false); setIsFinaleOpen(true); } : null}
+          looks={SKINS.filter(s => skins.includes(s.key) || portSkins(stars).includes(s.key))} active={skin} onLook={(key) => { setSkin(key); play('buy'); }} onShop={() => { setIsPortsOpen(false); setIsThemesOpen(true); }} />
       </Panel>
 
       {/* FİLONU PAYLAŞ */}
@@ -2644,14 +2623,14 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* TEMA MAĞAZASI */}
-      <Panel visible={isPortOpen} width={460} icon="liman" title="Binalar" subtitle="Elmasla yükselt, her limanda işler" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve kullandığın temanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
+      <Panel visible={isPortOpen} width={460} icon="liman" title="Binalar" subtitle="Elmasla yükselt, her limanda işler" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve bulunduğun limanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
         <Harbor port={port} diamonds={diamonds} chest={[CHEST_EVERY / 1000, CHEST_EVERY / 1000 * chestSpeed(items) * perks.chest]} onBuy={buyPort} />
       </Panel>
       <Panel visible={isTitlesOpen} width={460} icon="madalya" title="Unvanlar" subtitle="Oynadıkça açılır" footer="Seçtiğin unvan, sıralamaya katıldıysan adının altında herkese görünür." onClose={() => setIsTitlesOpen(false)}>
         <Titles title={title} progress={titleProgress} onPick={(key) => { setTitle(key); play('buy'); }} />
       </Panel>
-      <Panel visible={isThemesOpen} width={460} icon="tema" title="Temalar" subtitle="Denizini değiştir" chip={['elmas', formatGems(diamonds)]} footer="Yalnızca kullandığın temanın avantajı işler. İstediğin an değiştirebilirsin." onClose={() => setIsThemesOpen(false)}>
-        <ThemeShop owned={[...skins, ...portSkins(stars)]} active={skin} diamonds={diamonds} onBuy={buySkin} onUse={(key) => { setSkin(key); play('buy'); if (Object.keys(skinOf(key).perks).length) toast(`${skinOf(key).name} kullanımda, avantajları işliyor.`, 'tema'); }} onTry={(key) => { setTrying(key); setIsThemesOpen(false); }} />
+      <Panel visible={isThemesOpen} width={460} icon="tema" title="Temalar" subtitle="Denizini değiştir" chip={['elmas', formatGems(diamonds)]} footer="Tema görünümü, efektleri ve varsa müziği değiştirir. Avantajlar limanından gelir, her temada işler." onClose={() => setIsThemesOpen(false)}>
+        <ThemeShop owned={[...skins, ...portSkins(stars)]} stars={starCount} port={portOf(stars)} onPort={() => { setIsThemesOpen(false); openPorts(); }} active={skin} diamonds={diamonds} onBuy={buySkin} onUse={(key) => { setSkin(key); play('buy'); }} onTry={(key) => { setTrying(key); setIsThemesOpen(false); }} />
       </Panel>
 
       {/* SEN YOKKEN KAZANÇ */}
@@ -2669,12 +2648,11 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* SIRALAMA MODALI */}
-      <Panel visible={isLeaderboardOpen} width={480} icon="kupa" title="Küresel sıralama" subtitle={rankTab === 'hafta' ? 'Her Pazartesi sıfırdan başlayan yarış' : rankTab === 'duvar' ? 'Görevlerin tamamını bitirenler' : 'Önce yıldız, eşitse kazanılan altın'} onClose={() => setIsLeaderboardOpen(false)}>
+      <Panel visible={isLeaderboardOpen} width={480} icon="kupa" title="Küresel sıralama" subtitle={rankTab === 'hafta' ? 'Her Pazartesi sıfırdan başlayan yarış' : rankTab === 'duvar' ? 'Beş yıldıza ulaşanlar' : 'Önce yıldız, eşitse kazanılan altın'} onClose={() => setIsLeaderboardOpen(false)}>
             <Leaderboard
               onTitles={() => { setIsLeaderboardOpen(false); setIsTitlesOpen(true); }}
               ranking={ranking}
-              isLegend={!!finalAt}
-              percent={share.percent}
+              stars={starCount}
               tab={rankTab}
               onTab={setRankTab}
               account={player && player.type === 'google' ? player.id : null}
@@ -2692,7 +2670,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       {/* ÇARK MODALI */}
       <Panel visible={isSpinOpen} width={400} icon={wheel === 'sandik' ? 'carksandigi' : wheel} title={{ cark: 'Kaptanın çarkı', hazine: 'Hazine çarkı', sandik: 'Çark sandığı' }[wheel]} subtitle={{ cark: 'Dümeni çevir', hazine: 'Kalıcı bir hazine kazan', sandik: 'İçinde tema var' }[wheel]} chip={['elmas', formatGems(diamonds)]} onClose={() => { if (!isSpinning) setIsSpinOpen(false); }}>
         {wheel === 'sandik'
-          ? <ThemeChest left={boxes} active={skin} isQuick={isSkipOn()} onOpen={openThemeChest} onUse={(key) => { setSkin(key); play('buy'); }} onBack={() => setWheel('cark')} />
+          ? <ThemeChest left={boxes} stars={starCount} active={skin} isQuick={isSkipOn()} onOpen={openThemeChest} onUse={(key) => { setSkin(key); play('buy'); }} onBack={() => setWheel('cark')} />
           : wheel === 'hazine'
           ? <SpinWheel key="hazine" isTreasure spins={keys} rewards={TREASURES} owned={items} onStart={handleTreasureStart} onFinish={handleSpinFinish} onBack={() => setWheel(nextWheel)} />
           : <SpinWheel key="cark" rewards={SPIN_REWARDS} diamonds={diamonds} cost={spinCost} spins={0} nextText={{ hazine: 'Hazine çarkını aç', sandik: 'Çark sandığını aç' }[nextWheel]} onNext={goNext} owned={items} onStart={handleSpinStart} onFinish={handleSpinFinish} />}
@@ -2703,11 +2681,8 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
         <BoostMenu diamonds={diamonds} getLeft={(type) => (type === 'speed' ? clock.speedLeft : type === 'income' ? clock.incomeLeft : clock.extra[type] || 0)} onBuy={buyBoost} />
       </Panel>
 
-      {finale === 'filo' && fleetEnd && <Finale isFleet name={playerName} at={fleetEnd.at} percent={share.percent} stats={fleetStats()} ships={[500, 450, 400, 300, 200, 100, 50, 1].map(l => SHIP_IMAGES[l])} onClose={() => setFinale(null)} />}
-      {finale === 'gorev' && (
-        <Finale name={playerName} at={finalAt || Date.now()} stats={finaleStats} ships={[500, 480, 450, 400, 350, 300, 200, 100].map(l => SHIP_IMAGES[l])} isUsed={skin === 'zafer'} canJoin={!ranking.joined}
-          onUse={() => { setSkin('zafer'); play('buy'); }} onWall={() => { setFinale(null); setRankTab('duvar'); setIsLeaderboardOpen(true); }} onClose={() => setFinale(null)} />
-      )}
+      {isFinaleOpen && fleetEnd && <Finale name={playerName} at={fleetEnd.at} stats={fleetStats()} ships={[500, 450, 400, 300, 200, 100, 50, 1].map(l => SHIP_IMAGES[l])} canJoin={!ranking.joined}
+        onWall={() => { setIsFinaleOpen(false); setRankTab('duvar'); setIsLeaderboardOpen(true); }} onClose={() => setIsFinaleOpen(false)} />}
       {unlockedLevel && (
         <UnlockShow
           key={unlockedLevel}
@@ -2722,7 +2697,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
         />
       )}
       {trip && <PortTravel trip={trip} seas={[trip.from, trip.to].map(n => Asset.fromModule(SKIN_IMAGES[portOf(n).skin]).uri)} ship={Asset.fromModule(SHIP_IMAGES[portOf(trip.from).to]).uri} name={playerName} onClose={() => setTrip(null)} />}
-      {levelWin && !isPaused && unlockedLevel === null && !elite && !trip && !finale && <LevelUp key={levelWin.key} win={levelWin} format={formatNumber} onDone={() => setLevelWin(null)} />}
+      {levelWin && !isPaused && unlockedLevel === null && !elite && !trip && !isFinaleOpen && <LevelUp key={levelWin.key} win={levelWin} format={formatNumber} onDone={() => setLevelWin(null)} />}
       {elite && <EliteShow key={elite.at} itemKey={elite.key} isNew={elite.isNew} gems={elite.gems} onDone={() => setElite(null)} />}
       <ToastHost />
       {isExitOpen && <ExitAsk isSaved={!!player && !saveFailed} onStay={() => { setIsExitOpen(false); backRef.current.resume(); }} />}

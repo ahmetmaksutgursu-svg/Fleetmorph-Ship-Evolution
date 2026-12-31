@@ -3,6 +3,9 @@
 const SAVE = 'shipmerge.kayit.';
 const SESSION = 'shipmerge.oturum';
 export const GUEST_ID = 'misafir';
+// Kaydın biçimi. Kayda, eski sürümün tanımayıp bozabileceği bir alan eklenince artırılır: sunucu daha eski sürüme yeni biçimli kaydı ne verir ne ezdirir
+// (426 döner, oyun kendini yeniler). 0: limanlardan önce, 1: limanlar, 2: tamamlanan liman yıldızları
+export const SAVE_FORMAT = 2;
 
 const read = (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
 const write = (k, v) => { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } };
