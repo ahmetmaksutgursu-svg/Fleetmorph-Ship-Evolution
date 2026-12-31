@@ -1,13 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-// Oyun dik ekran içindir. Ekran boyutuna değil telefonun yönüne bakılır: klavye açılınca da ekran enine görünür.
+// Telefonda oyun dik ekran içindir, tablette iki yönde de tam ekran açılır. Ekran boyutuna değil cihazın yönüne bakılır: klavye açılınca da ekran enine görünür.
+const isPhone = () => Math.min(window.screen.width, window.screen.height) < 500;
+// Kurulu uygulamanın yönü. Manifest yön istemez: dik ekrana kilitli uygulamayı Android yan tutulan tablette ortada dar açıp iki yanı siyah bırakıyordu.
+// Eski manifestle kurulmuş uygulamada da kilit böylece kalkar. Sıradan tarayıcı sekmesi kilide izin vermez, sorun olmaz.
+const setTurn = () => {
+  const o = window.screen.orientation;
+  if (!o || !o.lock || !window.matchMedia('(pointer: coarse)').matches) return;
+  try { o.lock(isPhone() ? 'portrait' : 'any').catch(() => {}); } catch (e) { /* desteklenmiyor */ }
+};
 const isSideways = () => !!window.screen.orientation && window.screen.orientation.type.startsWith('landscape')
-  && Math.min(window.screen.width, window.screen.height) < 500 && window.matchMedia('(pointer: coarse)').matches;
+  && isPhone() && window.matchMedia('(pointer: coarse)').matches;
 
 export const useSideways = () => {
   const [is, setIs] = useState(isSideways);
   useEffect(() => {
+    setTurn();
     const o = window.screen.orientation;
     if (!o || !o.addEventListener) return;
     const f = () => setIs(isSideways());

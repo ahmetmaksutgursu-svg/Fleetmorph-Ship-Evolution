@@ -106,7 +106,7 @@ const Bomb = ({ bomb, size, onTap }) => {
 // raid: pirates.js makeRaid'in ürettiği saldırı. scale: oyun alanının ekrandaki ölçeği; küçük ekranda korsan parmakla vurulabilecek boyda kalır.
 // isPaused: oyun saati duruyor, bombaların halkası da durur. onHit(gemi sırası), onBomb(bomba no), onGone: hepsi battı ya da kaçtı
 export default function Raid({ raid, skin, scale, isPaused, getLeft, onHit, onBomb, onGone }) {
-  const big = Math.min(1.5, 1 / scale);
+  const big = Math.min(1.5, Math.max(1, 1 / scale)); // tablette büyüyen alanda korsan da büyür
   const gone = useRef(onGone);
   gone.current = onGone;
   const over = isOver(raid);

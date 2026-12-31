@@ -854,7 +854,9 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
   const [saved] = useState(() => upgradeHarbor(upgradeSave(raw))); // limanlardan ve 15 kademeli binalardan önceki kayıt çevrilir
   const from = (key, fallback) => (saved && saved[key] !== undefined ? saved[key] : fallback);
   const { width, height } = useWindowDimensions();
-  const appScale = Math.max(0.4, Math.min(1, width / 360, (height - 300) / 540));
+  // Oyun alanı dar ekranda küçülür; tablet gibi büyük ekranda yan düğmelere değmeden büyür. sideScale: büyük ekranda yan düğmeler
+  const appScale = Math.max(0.4, Math.min(1, width / 360, (height - 300) / 540), Math.min(1.7, (width - 190) / 340, (height - 300) / 540));
+  const sideScale = width >= 700 && height >= 850 ? 1.3 : 1;
 
   const [coins, setCoins] = useState(() => Math.max(0, from('coins', 50)));
   const [diamonds, setDiamonds] = useState(() => Math.max(0, from('diamonds', START_GEMS)));
@@ -2228,7 +2230,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       <Header look={look} isNarrow={width < 360} isCompact={width < 430} name={playerName} coins={coins} diamonds={diamonds} playerLevel={playerLevel} playerXp={playerXp} stars={starCount} onOpenProfile={() => setIsProfileOpen(true)} onOpenSettings={() => setIsSettingsOpen(true)} onOpenGold={() => setIsGoldOpen(true)} onOpenGems={() => setIsGemOpen(true)} />
       
       {/* SOL YAN BAR */}
-      <View style={[styles.leftSidebar, { gap: sideGap }]}>
+      <View style={[styles.leftSidebar, { gap: sideGap }, sideScale > 1 && { transform: [{ scale: sideScale }], transformOrigin: 'top left' }]}>
         {renderSidebarButton('ayar', 'Ayarlar', () => setIsSettingsOpen(true))}
         {renderSidebarButton('gorev', share.percent === 100 ? '%100' : `Görev %${Math.floor(share.percent)}`, () => setIsProfileOpen(true), hasUnclaimedQuests || (!!daily && daily.boxes > 0), share.percent)}
         {renderSidebarButton('gunluk', 'Günlük', () => setIsDailyOpen(true), timeRemainingStr === 'ALINABİLİR')}
@@ -2237,7 +2239,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       </View>
 
       {/* SAĞ YAN BAR */}
-      <View style={[styles.rightSidebar, { gap: sideGap }]}>
+      <View style={[styles.rightSidebar, { gap: sideGap }, sideScale > 1 && { transform: [{ scale: sideScale }], transformOrigin: 'top right' }]}>
         <TouchableOpacity style={[styles.sidebarBtn, { height: sideH }]} onPress={() => { setRankTab('sira'); setIsLeaderboardOpen(true); }} aria-label="Sıralama">
           <LinearGradient colors={['#8A5A12', '#4A2C08', '#2A1804']} style={[styles.sidebarBtnBg, { borderColor: '#FFD873', borderBottomColor: '#1C0F02' }]}>
             <View style={styles.sidebarShine} />
