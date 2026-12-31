@@ -35,14 +35,14 @@
     <style id="expo-reset">
       /* Hiçbir şey ekrandan taşamaz: taşarsa telefon sayfayı küçültüp kaydırır */
       html, body { height: 100%; overflow: hidden; overflow: clip; overscroll-behavior: none; background: #04122b; }
-      body { position: fixed; inset: 0; margin: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; }
+      body { position: fixed; top: 0; right: 0; bottom: 0; left: 0; margin: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; }
       /* Basılı tutunca resim menüsü, büyüteç ve seçim çıkmasın */
       * { -webkit-touch-callout: none; }
       img { pointer-events: none; -webkit-user-drag: none; }
       input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
-      #root { display: flex; position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+      #root { display: flex; position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; touch-action: none; }
       /* Oyun yüklenene kadar görünen açılış; oyun başlayınca React bunun yerine geçer */
-      #acilis { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 30%, #1766a8, #0b356b 52%, #04122b); text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      #acilis { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: radial-gradient(120% 90% at 50% 30%, #1766a8, #0b356b 52%, #04122b); text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
       /* ac-: giriş ekranı (src/components/Intro.js) aynı yerleşimi kullanır, çubuk oradan sürer */
       .ac-ust { position: absolute; left: 0; right: 0; top: 7%; }
       .ac-ust img { width: min(112px, 15vh); height: auto; }

@@ -18,7 +18,7 @@ const CSS = `
 @keyframes gd-tasi { 0% { transform: none; opacity: 0 } 12% { transform: none; opacity: 1 } 24% { transform: scale(.88) } 72% { transform: translate(var(--dx), var(--dy)) scale(.88); opacity: 1 } 88%, 100% { transform: translate(var(--dx), var(--dy)); opacity: 0 } }
 .gd-dokun { animation: gd-dokun .9s ease-in-out infinite } @keyframes gd-dokun { 50% { transform: translateY(9px) scale(.9) } }
 .gd-ustten { top: -50px; left: 50%; margin: 0 0 0 -20px; animation: gd-ustten .9s ease-in-out infinite } @keyframes gd-ustten { from, to { transform: rotate(180deg) } 50% { transform: translateY(9px) rotate(180deg) } }
-.gd-halka { position: absolute; inset: -4px; z-index: 97; border-radius: 15px; border: 3px solid #ffd75e; pointer-events: none; animation: gd-halka 1s ease-in-out infinite alternate } @keyframes gd-halka { to { opacity: .25; transform: scale(1.05) } }
+.gd-halka { position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; z-index: 97; border-radius: 15px; border: 3px solid #ffd75e; pointer-events: none; animation: gd-halka 1s ease-in-out infinite alternate } @keyframes gd-halka { to { opacity: .25; transform: scale(1.05) } }
 `;
 
 const Hand = ({ className, style }) => (

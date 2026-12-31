@@ -26,7 +26,7 @@ const NIGHT = `
 .fn-dokum b { display: block; font-size: 19px; line-height: 1.2; font-weight: 800; color: #ffe7a6; font-variant-numeric: tabular-nums } .fn-dokum .uzun b { font-size: 25px } .fn-dokum span { font-size: 12.5px; color: #d3def2 }
 `;
 const CSS = `
-.fn { position: fixed; inset: 0; z-index: 100000; overflow: hidden; background: #1a1033; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; user-select: none; animation: fn-ac .7s }
+.fn { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100000; overflow: hidden; background: #1a1033; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; user-select: none; animation: fn-ac .7s }
 @keyframes fn-ac { from { opacity: 0 } }
 .fn-gok { position: absolute; left: 0; right: 0; top: 0; height: 52%; background: linear-gradient(#20123f, #5a2a66 34%, #b34a62 62%, #ef8a4c 84%, #ffd28a) }
 .fn-gunes { position: absolute; left: 50%; bottom: -74px; width: 148px; height: 148px; margin-left: -74px; border-radius: 50%; background: radial-gradient(#fff6d0 30%, #ffd873 62%, #ffab52); box-shadow: 0 0 90px 34px rgba(255,190,96,.45) }
@@ -40,7 +40,7 @@ ${SAIL}
 @keyframes fn-yazi { 0% { opacity: 0; transform: translateY(16px) } 16%, 84% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-14px) } }
 .fn-yazi b { display: block; font-size: clamp(38px, 12vw, 60px); line-height: 1.05; font-weight: 800; letter-spacing: -1px; color: #ffe7a6; font-variant-numeric: tabular-nums } .fn-yazi h2 { margin: 0; font-size: clamp(25px, 7.4vw, 38px); line-height: 1.2; font-weight: 800 } .fn-yazi p { margin: 7px auto 0; max-width: 24em; font-size: 17px; line-height: 1.4; font-weight: 600; color: #ffeede }
 .fn-gec { position: absolute; right: 14px; bottom: max(16px, env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: rgba(12,10,40,.6); color: #fff; font: 700 15px system-ui, sans-serif; cursor: pointer }
-.fn-perde { position: absolute; inset: 0; display: flex; padding: 16px; overflow-y: auto; background: rgba(12,8,34,.5); animation: fn-ac .6s }
+.fn-perde { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; padding: 16px; overflow-y: auto; background: rgba(12,8,34,.5); animation: fn-ac .6s }
 .fn-kart { box-sizing: border-box; width: 100%; max-width: 400px; margin: auto; padding: 20px 16px 16px; border-radius: 24px; background: linear-gradient(#1c3263, #0c1a3a); box-shadow: 0 0 0 1.5px #e8bd5c, 0 24px 60px rgba(0,0,0,.55) }
 .fn-kart > :first-child { margin: 0 auto } .fn-kart h2 { margin: 6px 0 2px; font-size: 23px; line-height: 1.2; font-weight: 800; color: #ffe7a6 } .fn-kart > p { margin: 0; font-size: 14px; line-height: 1.45; color: #c9d8f0 }
 .fn-kart button { box-sizing: border-box; width: 100%; min-height: 46px; margin-top: 8px; border: 0; border-radius: 14px; background: rgba(255,255,255,.1); color: #fff; font: 800 15px system-ui, sans-serif; cursor: pointer } .fn-kart button.ana { background: linear-gradient(#ffd75e, #f7b521); box-shadow: 0 3px 0 #a96f08; color: #3b2300 } .fn-kart button:disabled { cursor: default; background: rgba(60,220,130,.14); box-shadow: none; color: #8dffb8 }

@@ -12,7 +12,7 @@ export const mergePoints = (level, top) => MERGE_POINTS[Math.max(0, top - level)
 export const POINTS = { chest: 1, raid: 10, boss: 40, tasks: 100, port: 250 }; // boss: batan her korsanın puanına ek
 
 // Ödüller elmasla; sıralamaya yalnızca katılmış olmak yetmesin diye alt sınır var
-export const PRIZES = [500, 300, 100]; // ilk üç
+export const PRIZES = [150, 100, 50]; // ilk üç
 export const MIN_POINTS = 300; // yarım saatlik oyun
 export const FIRST_PRIZE_WEEK = weekOf(Date.UTC(2026, 11, 28)); // ilk tam hafta
 export const prizeOf = (rank, points, no) => (no >= FIRST_PRIZE_WEEK && points >= MIN_POINTS && PRIZES[rank - 1]) || 0;

@@ -12,6 +12,8 @@ export const PREVIEW = {
   kristal: require('../../assets/temalar/kucuk/kristal.webp'),
   gokyuzu: require('../../assets/temalar/kucuk/gokyuzu.webp'),
   sonsuz: require('../../assets/temalar/kucuk/sonsuz.webp'),
+  seker: require('../../assets/temalar/kucuk/seker.webp'),
+  obsidyan: require('../../assets/temalar/kucuk/obsidyan.webp'),
   atlantis: require('../../assets/temalar/kucuk/atlantis.webp'),
   kutup: require('../../assets/temalar/kucuk/kutup.webp'),
   sakura: require('../../assets/temalar/kucuk/sakura.webp'),
@@ -32,9 +34,9 @@ const CSS = `
 .tm { display: grid; gap: 9px }
 .tm-l { border-radius: 17px; overflow: hidden; background: #0d1f3f; box-shadow: 0 3px 12px rgba(0,0,0,.28) }
 .pn .tm-ust { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 78px; padding: 0 14px 0 16px; border-radius: 17px; overflow: hidden; text-align: left; color: #fff; background: repeating-linear-gradient(115deg, #17294d 0 16px, #1b3059 16px 32px) }
-.tm-ust > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.tm-ust::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(5,13,34,.88) 8%, rgba(5,13,34,.5) 55%, rgba(5,13,34,.45)) } .tm-ust.gizli::before { display: none }
-.tm-ust::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 17px; pointer-events: none; box-shadow: inset 0 0 0 1.5px var(--liman); opacity: .55 } .tm-ust[aria-expanded="true"]::after { opacity: 1 }
+.tm-ust > img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover }
+.tm-ust::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; background: linear-gradient(90deg, rgba(5,13,34,.88) 8%, rgba(5,13,34,.5) 55%, rgba(5,13,34,.45)) } .tm-ust.gizli::before { display: none }
+.tm-ust::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; border-radius: 17px; pointer-events: none; box-shadow: inset 0 0 0 1.5px var(--liman); opacity: .55 } .tm-ust[aria-expanded="true"]::after { opacity: 1 }
 .tm-ust.gizli::after { box-shadow: inset 0 0 0 1px rgba(133,190,240,.3) }
 .tm-ust > span, .tm-ust > svg, .tm-ust > em { position: relative; z-index: 2; flex: none } .tm-ust > span { flex: 1; min-width: 0; text-shadow: 0 1px 4px rgba(0,0,0,.7) }
 .tm-ust small { display: block; font-size: 12px; line-height: 1.3; font-weight: 700; color: var(--liman) } .tm-ust b { display: block; font-size: 18px; line-height: 1.25; font-weight: 800 }
@@ -43,8 +45,8 @@ const CSS = `
 .tm-ust > svg.ok { transition: transform .2s } .tm-ust[aria-expanded="true"] > svg.ok { transform: rotate(180deg) }
 .tm-ic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 10px; animation: tm-ac .22s ease-out } @keyframes tm-ac { from { opacity: 0; transform: translateY(-6px) } }
 .tm-k { border-radius: 14px; overflow: hidden; background: #16305c } .tm-ic.tek .tm-k:first-child { grid-column: 1 / -1 }
-.pn .tm-r { position: relative; display: block; width: 100%; height: 92px; padding: 0; border-radius: 0; overflow: hidden; background: #17294d; color: #b9cdec; text-align: left } .tm-r > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.tm-r::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(4,10,28,.05) 35%, rgba(6,14,34,.88)) }
+.pn .tm-r { position: relative; display: block; width: 100%; height: 92px; padding: 0; border-radius: 0; overflow: hidden; background: #17294d; color: #b9cdec; text-align: left } .tm-r > img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover }
+.tm-r::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; background: linear-gradient(180deg, rgba(4,10,28,.05) 35%, rgba(6,14,34,.88)) }
 .tm-r h3 { position: absolute; z-index: 2; left: 10px; right: 8px; bottom: 7px; margin: 0; font-size: 14.5px; line-height: 1.2; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7) }
 .tm-r > svg { position: absolute; z-index: 2; left: 50%; top: 20px; margin-left: -13px }
 .tm-muz, .tm-goz { position: absolute; z-index: 2; top: 7px; display: flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 7px; background: rgba(6,14,36,.8); font-size: 11px; line-height: 1.35; font-weight: 800; color: #ffe08a } .tm-muz { right: 7px } .tm-goz { left: 7px; color: #e3eefc }

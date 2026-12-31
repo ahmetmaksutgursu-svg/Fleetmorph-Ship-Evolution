@@ -346,8 +346,8 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
       </svg>
       {/* tutma alanı: dümenin dairesi. Göbek ve köşeler boş kalır, oradan pencere kaydırılabilir */}
       <div className="ck-tut" aria-hidden="true" onPointerDown={grab} onPointerMove={turnByHand} onPointerUp={(e) => release(e)} onPointerCancel={(e) => release(e, true)} onLostPointerCapture={(e) => release(e, true)}
-        style={{ position: 'absolute', left: '1%', top: '3.5%', width: '98%', aspectRatio: '1', borderRadius: '50%', touchAction: canSpin ? 'none' : 'auto', cursor: canSpin ? 'grab' : 'default', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }} />
-      <div style={{ position: 'absolute', left: '40.5%', top: '42%', width: '19%', aspectRatio: '1', borderRadius: '50%' }} />
+        style={{ position: 'absolute', left: '1%', top: '3.5%', width: '98%', height: 0, paddingBottom: '98%', borderRadius: '50%', touchAction: canSpin ? 'none' : 'auto', cursor: canSpin ? 'grab' : 'default', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }} />
+      <div style={{ position: 'absolute', left: '40.5%', top: '42%', width: '19%', height: 0, paddingBottom: '19%', borderRadius: '50%' }} />
       </div>
 
       <View style={{ height: 62, justifyContent: 'center', alignSelf: 'stretch' }}>

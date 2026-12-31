@@ -7,7 +7,7 @@ const CSS = `
 .dg-day b { font-size: 12.5px; font-weight: 700; color: #fff; text-align: center; line-height: 1.15 }
 .pn .dg-buyuk { background: linear-gradient(#4a3a86, #2a2258); box-shadow: inset 0 0 0 1px rgba(190,165,255,.4) }
 .pn .dg-bugun { background: linear-gradient(#ffd75e, #f2ab1c); box-shadow: 0 0 0 3px rgba(255,215,94,.3), inset 0 1px 0 rgba(255,255,255,.6); color: #5a3a00; cursor: pointer } .dg-bugun b { color: #3b2300 } .pn .dg-bugun:hover { filter: brightness(1.06) }
-.dg-alindi > * { opacity: .38 } .pn .dg-alindi::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #4be08e }
+.dg-alindi > * { opacity: .38 } .pn .dg-alindi::after { content: '✓'; position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #4be08e }
 @media (max-width: 359px) { .dg { gap: 6px } .dg-day b { font-size: 11px } }
 `;
 const ICON = { diamond: 'elmas', chest: 'sandik', speed_boost: 'roket' };

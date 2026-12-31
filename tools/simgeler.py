@@ -412,9 +412,11 @@ KORSAN = dict(
     zumrut=dict(yelken='#2f7d45', on='#4aa95a', kenar='#0a2c16', govde='#7a5230', tahtaE='#1c1408', direk='#8a6a3c', flama='#ff7ab8', serit='#c8f56a', top='#d8ff70'),
     kristal=dict(yelken='#7a4ad0', on='#a87af0', kenar='#1e0c44', govde='#4a3a9a', tahtaE='#140a34', direk='#c8b8f0', flama='#ff8ad8', serit='#8aeaff', top='#8aeaff'),
     gokyuzu=dict(yelken='#cfe4fa', on='#ffffff', kenar='#2a5a9a', govde='#4a92e0', tahtaE='#0e2c5a', direk='#e8b84a', flama='#ffb43a', serit='#ffd870', top='#ffe9a0'),
-    sonsuz=dict(yelken='#2c1a6a', on='#43279a', kenar='#ffca50', govde='#1c1248', tahtaE='#d89a2a', direk='#ffcf5a', flama='#ff5ac0', serit='#ffe08a', top='#7af0ff'))
+    sonsuz=dict(yelken='#2c1a6a', on='#43279a', kenar='#ffca50', govde='#1c1248', tahtaE='#d89a2a', direk='#ffcf5a', flama='#ff5ac0', serit='#ffe08a', top='#7af0ff'),
+    seker=dict(yelken='#5fcfb8', on='#ff8fb4', kenar='#7a1f4a', govde='#f4d3a4', tahtaE='#6a3420', direk='#ffffff', flama='#ffd23c', serit='#ff5c8a', top='#8a4a2c'),
+    obsidyan=dict(yelken='#1c1e26', on='#2c2f3a', kenar='#e0a52e', govde='#23252e', tahtaE='#050609', direk='#d9a63a', flama='#ffcf5a', serit='#ffd766', top='#ffc24a'))
 # Kaptanların kalyonu her temada kızıl yelkenlidir; gövde temaya uyar
-USTA = {k: dict(v, yelken='#8f1420', on='#b01c28', kenar='#2c0408', flama='#1a1c24', govde={'mercan': '#3b3540', 'gunbatimi': '#5a2a4a', 'mehtap': '#1f3560', 'buzul': '#3f7598', 'volkan': '#2a2022', 'galaksi': '#2f2950', 'atlantis': '#1f4a4e', 'kutup': '#1c3a5a', 'sakura': '#5e2c3c', 'hayalet': '#26302f', 'sonbahar': '#4a2616', 'lavanta': '#3c3058', 'vaha': '#5a3a1c', 'yagmur': '#2c3a46', 'zafer': '#23406e', 'zumrut': '#1f4a30', 'kristal': '#33206e', 'gokyuzu': '#1f5596', 'sonsuz': '#150d38'}[k], direk='#c9952e', serit=G, top=v['top'] if k in ('mehtap', 'galaksi', 'kristal', 'sonsuz') else '#ff7a1e', tahtaE='#0d0a10') for k, v in KORSAN.items()}
+USTA = {k: dict(v, yelken='#8f1420', on='#b01c28', kenar='#2c0408', flama='#1a1c24', govde={'seker': '#8a3a5c', 'obsidyan': '#15161c', 'mercan': '#3b3540', 'gunbatimi': '#5a2a4a', 'mehtap': '#1f3560', 'buzul': '#3f7598', 'volkan': '#2a2022', 'galaksi': '#2f2950', 'atlantis': '#1f4a4e', 'kutup': '#1c3a5a', 'sakura': '#5e2c3c', 'hayalet': '#26302f', 'sonbahar': '#4a2616', 'lavanta': '#3c3058', 'vaha': '#5a3a1c', 'yagmur': '#2c3a46', 'zafer': '#23406e', 'zumrut': '#1f4a30', 'kristal': '#33206e', 'gokyuzu': '#1f5596', 'sonsuz': '#150d38'}[k], direk='#c9952e', serit=G, top=v['top'] if k in ('mehtap', 'galaksi', 'kristal', 'sonsuz') else '#ff7a1e', tahtaE='#0d0a10') for k, v in KORSAN.items()}
 
 
 # Filo liderinin gemisi: siyah yelken, altın kenar, turkuaz flama

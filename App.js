@@ -104,6 +104,8 @@ const SKIN_IMAGES = {
   kristal: require('./assets/temalar/kristal.webp'),
   gokyuzu: require('./assets/temalar/gokyuzu.webp'),
   sonsuz: require('./assets/temalar/sonsuz.webp'),
+  seker: require('./assets/temalar/seker.webp'),
+  obsidyan: require('./assets/temalar/obsidyan.webp'),
 };
 
 const DAILY_REWARDS = [
@@ -2235,7 +2237,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
         {renderSidebarButton('gorev', share.percent === 100 ? '%100' : `Görev %${Math.floor(share.percent)}`, () => setIsProfileOpen(true), hasUnclaimedQuests || (!!daily && daily.boxes > 0), share.percent)}
         {renderSidebarButton('gunluk', 'Günlük', () => setIsDailyOpen(true), timeRemainingStr === 'ALINABİLİR')}
         {renderSidebarButton('album', 'Albüm', () => setIsAlbumOpen(true), readyThemes(topLevel, album).length > 0)}
-        {renderSidebarButton('liman', 'Binalar', () => setIsPortOpen(true))}
+        {renderSidebarButton('liman', 'Limanlar', () => setIsPortOpen(true))}
       </View>
 
       {/* SAĞ YAN BAR */}
@@ -2625,7 +2627,7 @@ function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* TEMA MAĞAZASI */}
-      <Panel visible={isPortOpen} width={460} icon="liman" title="Binalar" subtitle="Elmasla yükselt, her limanda işler" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve bulunduğun limanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
+      <Panel visible={isPortOpen} width={460} icon="liman" title="Limanlar" subtitle="Elmasla yükselt, her limanda işler" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve bulunduğun limanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
         <Harbor port={port} diamonds={diamonds} chest={[CHEST_EVERY / 1000, CHEST_EVERY / 1000 * chestSpeed(items) * perks.chest]} onBuy={buyPort} />
       </Panel>
       <Panel visible={isTitlesOpen} width={460} icon="madalya" title="Unvanlar" subtitle="Oynadıkça açılır" footer="Seçtiğin unvan, sıralamaya katıldıysan adının altında herkese görünür." onClose={() => setIsTitlesOpen(false)}>

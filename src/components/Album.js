@@ -18,7 +18,7 @@ const CSS = `
 .pn .al-ship:disabled { background: rgba(120,165,215,.2); cursor: default }
 .al-ship img { position: absolute; left: 2px; top: 13px; width: calc(100% - 4px); height: calc(100% - 16px); object-fit: contain } .al-ship:disabled img { filter: brightness(0); opacity: .5 }
 .al-ship span { position: absolute; top: 3px; left: 6px; font-size: 10.5px; font-weight: 800; color: #ffe08a } .al-ship:disabled span { color: #a9bddb }
-.al-big { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px; background: radial-gradient(circle at 50% 42%, #1f6fa8, #0a1833 72%); text-align: center; animation: al-in .18s ease-out }
+.al-big { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px; background: radial-gradient(circle at 50% 42%, #1f6fa8, #0a1833 72%); text-align: center; animation: al-in .18s ease-out }
 .al-big img { height: min(46vh, 330px); max-width: 80%; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(0,0,0,.45)) }
 .al-big h3 { margin: 12px 0 0; font-size: 22px; font-weight: 800; color: #fff } .al-big p { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13.5px; color: #c3d4ec } .pn .al-big button { margin-top: 16px }
 @keyframes al-in { from { opacity: 0; transform: scale(.96) } }

@@ -21,13 +21,13 @@ export const portSkins = (passed) => PORTS.slice(0, clamp(passed) + 1).map((p) =
 
 export const PORT_BONUS = 50;
 export const portRate = (passed) => 1 + (clamp(passed) * PORT_BONUS) / 100;
-export const portGems = (no) => 500 + 200 * (no - 2); // no. limana varınca: 500, 700, 900, 1100
+export const portGems = (no) => 100 + 50 * (no - 2); // no. limana varınca: 100, 150, 200, 250
 export const topShips = (grid, level) => grid.filter((s) => s && !s.isChest && Number(s.level) >= level).length;
 export const isPortFull = (grid, passed) => grid.length > 0 && topShips(grid, portOf(passed).to) === grid.length;
 
 // Liman görevleri: ikinci limandan sonra her PORT_TASK_EVERY seviyede elmas. Oyunun yüzdesine sayılmaz.
 export const PORT_TASK_EVERY = 10;
-export const PORT_TASK_GEMS = 75;
+export const PORT_TASK_GEMS = 25;
 const TASK_FROM = PORTS[0].to;
 export const PORT_TASK_COUNT = (MAX_LEVEL - TASK_FROM) / PORT_TASK_EVERY;
 export const PORT_TASK_TOTAL = PORT_TASK_COUNT * PORT_TASK_GEMS;

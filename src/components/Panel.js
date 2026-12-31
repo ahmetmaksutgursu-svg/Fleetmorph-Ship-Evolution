@@ -5,7 +5,7 @@ import { useBack } from '../utils/back';
 
 // Oyundaki bütün pencerelerin ortak çerçevesi ve ortak görünümü
 const CSS = `
-.pn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(2,8,22,.78); color: #e6eefb; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+.pn { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(2,8,22,.78); color: #e6eefb; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
 .pn * { box-sizing: border-box }
 .pn-card { outline: none; display: flex; flex-direction: column; width: 100%; max-height: min(100%, 780px); overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, #17335f 0, #0e2142 128px, #0a1833); box-shadow: 0 0 0 1px rgba(133,190,240,.32), 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14) }
 .pn-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px; border-bottom: 1px solid rgba(133,190,240,.16) }
@@ -25,6 +25,21 @@ const CSS = `
 @media (max-width: 359px) { .pn-body { padding: 12px } .pn-head { padding: 12px } .pn-icon { width: 42px; height: 42px } .pn-title h2 { font-size: 17px } .pn-chip { padding: 0 9px 0 6px; font-size: 13.5px } }
 `;
 
+// Eski tarayıcılar (Chrome 84'ten önce, Android 4 tabletler) kutuların arasını "gap" ile açamaz ve düğmenin içini ortalayamaz
+const hasGap = (() => {
+  const e = document.createElement('div');
+  e.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+  e.append(document.createElement('i'), document.createElement('i'));
+  document.documentElement.appendChild(e);
+  const is = e.scrollHeight === 1;
+  e.remove();
+  return is;
+})();
+const OLD_CSS = hasGap ? '' : `
+.pn-head > * + * { margin-left: 12px } .pn-chip > * + *, .pn .pn-gold > * + * { margin-left: 6px } .pn-chip img { margin-right: 6px }
+.pn .pn-x { position: relative } .pn .pn-x svg { position: absolute; left: 12px; top: 12px }
+`;
+
 const Card = ({ icon, title, subtitle, chip, width, onClose, footer, children }) => {
   const down = useRef(false); // içeride başlayıp dışarıda biten sürükleme pencereyi kapatmasın
   const close = useRef(onClose);
@@ -36,7 +51,7 @@ const Card = ({ icon, title, subtitle, chip, width, onClose, footer, children })
   }, []);
   return (
     <div className="pn" onPointerDown={(e) => { down.current = e.target === e.currentTarget; }} onClick={(e) => { if (down.current && e.target === e.currentTarget) onClose(); }}>
-      <style>{CSS}</style>
+      <style>{CSS + OLD_CSS}</style>
       <section className="pn-card" tabIndex={-1} style={{ maxWidth: width }} aria-label={title}>
         <header className="pn-head">
           <div className="pn-icon"><Ico n={icon} s={36} /></div>

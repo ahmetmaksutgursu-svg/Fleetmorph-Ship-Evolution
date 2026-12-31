@@ -29,11 +29,11 @@ export const RAID_STAYS = 16e3;
 export const RAID_FROM = 3; // en yüksek gemi bu seviyeye gelince baskınlar başlar
 // Limanı gelen korsan türü eskilerin arasına katılır. hits: batırmak için gereken dokunuş (MIGHT ile çarpılır)
 export const RAIDERS = [
-  { key: 'korsan', name: 'Korsan gemisi', hits: 12, moves: [], tip: 'Batırmak için gemisine dokun.' },
-  { key: 'akinci', name: 'Akıncı', hits: 16, moves: ['kacis'], tip: 'Yerinde durmaz, peşini bırakma!' },
-  { key: 'bombaci', name: 'Bombacı', hits: 18, moves: ['bomba'], tip: 'Gemilerine attığı bombalara dokunup söndür!' },
-  { key: 'hayalet', name: 'Hayalet gemi', hits: 17, moves: ['sis'], tip: 'Sise girince vurulmaz, görünmesini bekle!' },
-  { key: 'zirhli', name: 'Zırhlı kalyon', hits: 20, moves: ['kalkan'], tip: 'Kalkanı kalkıkken vuruşların işlemez!' },
+  { key: 'korsan', name: 'Korsan gemisi', hits: 16, moves: [], tip: 'Batırmak için gemisine dokun.' },
+  { key: 'akinci', name: 'Akıncı', hits: 20, moves: ['kacis'], tip: 'Yerinde durmaz, peşini bırakma!' },
+  { key: 'bombaci', name: 'Bombacı', hits: 22, moves: ['bomba'], tip: 'Gemilerine attığı bombalara dokunup söndür!' },
+  { key: 'hayalet', name: 'Hayalet gemi', hits: 21, moves: ['sis'], tip: 'Sise girince vurulmaz, görünmesini bekle!' },
+  { key: 'zirhli', name: 'Zırhlı kalyon', hits: 24, moves: ['kalkan'], tip: 'Kalkanı kalkıkken vuruşların işlemez!' },
 ];
 export const RAID_STEALS = [0, 0.01, 0.015, 0.02, 0.025]; // batırılamayan baskının altından aldığı pay
 const RAID_PRIZES = [
@@ -50,9 +50,9 @@ export const TAX_EVERY = 10 * 60e3;
 export const TAX_COSTS = [5, 6, 8, 10, 12];
 export const TAX_FROM = 10;
 const FLEET_SIZE = 6;
-const FLEET_HITS = 4;
-const TOUGH = { zirhli: 6, lider: 8 }; // batırmak için gereken dokunuş
-export const FLEET_STAYS = 26e3;
+const FLEET_HITS = 9;
+const TOUGH = { zirhli: 12, lider: 15 }; // batırmak için gereken dokunuş
+export const FLEET_STAYS = 32e3;
 export const FLEET_STEALS = [0.02, 0.02, 0.025, 0.03, 0.035];
 const FLEET_PRIZES = [ // batan her gemiden
   { type: 'coin', seconds: 15, weight: 48 },
@@ -77,13 +77,13 @@ export const BOSS_WAIT = 10e3; // "Savaş" denmezse bu kadar sonra kendisi sald�
 export const BOSS_STEAL = 0.1;
 const OLD_BOSS = 0.3; // ikinci limandan sonra bu olasılıkla önceki limanlardan bir kaptan, güçlenmiş olarak döner
 export const BOSSES = [
-  { key: 'marcos', name: 'Kaptan Marcos', hits: 90, stays: 30e3, gems: 20, takes: 5, moves: ['kalkan'], tip: 'Altın kalkanı kalkıkken vuruşların işlemez!' },
-  { key: 'moreno', name: 'Kaptan Moreno', hits: 77, stays: 32e3, gems: 26, takes: 8, moves: ['kalkan', 'onarim'], tip: 'Kalkanın altında gemisini onarır, açıkken durmadan vur!' },
-  { key: 'vega', name: 'Kaptan Vega', hits: 88, stays: 35e3, gems: 34, takes: 11, moves: ['kalkan', 'eskort'], tip: 'Eskortları batmadan kalkanı inmez, önce onları batır!' },
-  { key: 'storm', name: 'Kaptan Storm', hits: 65, stays: 35e3, gems: 42, takes: 14, moves: ['kacis', 'sis', 'bomba'], tip: 'Sise girip yer değiştirir. Attığı bombaları söndür!' },
-  { key: 'nero', name: 'Amiral Nero', hits: 80, stays: 38e3, gems: 50, takes: 18, moves: ['kalkan', 'eskort', 'bomba'], tip: 'Kalkan, eskort, bomba: elindeki her şeyle gelir!' },
+  { key: 'marcos', name: 'Kaptan Marcos', hits: 90, stays: 30e3, gems: 10, takes: 5, moves: ['kalkan'], tip: 'Altın kalkanı kalkıkken vuruşların işlemez!' },
+  { key: 'moreno', name: 'Kaptan Moreno', hits: 77, stays: 32e3, gems: 12, takes: 6, moves: ['kalkan', 'onarim'], tip: 'Kalkanın altında gemisini onarır, açıkken durmadan vur!' },
+  { key: 'vega', name: 'Kaptan Vega', hits: 88, stays: 35e3, gems: 15, takes: 7, moves: ['kalkan', 'eskort'], tip: 'Eskortları batmadan kalkanı inmez, önce onları batır!' },
+  { key: 'storm', name: 'Kaptan Storm', hits: 65, stays: 35e3, gems: 18, takes: 9, moves: ['kacis', 'sis', 'bomba'], tip: 'Sise girip yer değiştirir. Attığı bombaları söndür!' },
+  { key: 'nero', name: 'Amiral Nero', hits: 80, stays: 38e3, gems: 20, takes: 10, moves: ['kalkan', 'eskort', 'bomba'], tip: 'Kalkan, eskort, bomba: elindeki her şeyle gelir!' },
 ];
-const ESCORT_HITS = 4;
+const ESCORT_HITS = 7;
 export const pickBoss = (tier, a = Math.random(), b = Math.random()) => { const t = tierOf(tier); return t && a < OLD_BOSS ? Math.floor(b * t) : t; };
 export const bossGems = (no, tier) => Math.max(BOSSES[no].gems, Math.round(BOSSES[tierOf(tier)].gems * 0.8)); // güçlenip dönen eski kaptanın ödülü de büyür
 export const bossTakes = (no, tier) => Math.max(BOSSES[no].takes, Math.round(BOSSES[tierOf(tier)].takes * 0.8));
@@ -95,7 +95,7 @@ export const makeRaid = (what, stars, no = 0, rnd = Math.random) => {
   if (what === 'kaptan') { const b = BOSSES[no]; return { ...raid, left: b.stays, ships: [ship('kaptan', b.hits * (no < tier ? 0.92 : 1), tier, b.moves)] }; }
   if (what === 'filo') { // zor gemilerin yeri her saldırıda değişir; dördüncü limandan sonra ikinci bir zırhlı gelir
     const lead = Math.floor(rnd() * FLEET_SIZE), armor = Array.from({ length: tier >= 3 ? 2 : 1 }, (_, i) => (lead + 1 + i * 2 + Math.floor(rnd() * 2)) % FLEET_SIZE);
-    return { ...raid, left: FLEET_STAYS, ships: Array.from({ length: FLEET_SIZE }, (_, i) => { const kind = i === lead ? 'lider' : armor.includes(i) ? 'zirhli' : null; return ship(kind, (TOUGH[kind] || FLEET_HITS) * (1 + tier * 0.12), tier, kind === 'lider' && tier ? ['bomba'] : []); }) };
+    return { ...raid, left: FLEET_STAYS, ships: Array.from({ length: FLEET_SIZE }, (_, i) => { const kind = i === lead ? 'lider' : armor.includes(i) ? 'zirhli' : null; return ship(kind, (TOUGH[kind] || FLEET_HITS) * (1 + tier * 0.05), tier, kind === 'lider' && tier ? ['bomba'] : []); }) };
   }
   const r = RAIDERS[pick(RAIDERS.slice(0, tier + 1).map((_, i) => ({ i, weight: i === tier ? 2 : 1 })), rnd()).i]; // limanın yeni türü daha sık gelir
   return { ...raid, no: RAIDERS.indexOf(r), left: RAID_STAYS, ships: [ship(null, r.hits, tier, r.moves)] };
@@ -130,7 +130,9 @@ export const tickRaid = (raid, dt, cells = [], rnd = Math.random) => {
   return { raid: { ...raid, t, left, wave, thrown, ships, bombs }, booms };
 };
 export const canHit = (s) => !!s && !s.end && !s.isGuarded && !s.isHidden;
-export const hurt = (raid, i, power) => { const s = raid.ships[i], hp = Math.max(0, s.hp - power); return { ...raid, ships: raid.ships.map((x, k) => (k === i ? { ...s, hp } : x)) }; };
+// En güçlü topla bile hiçbir gemi MIN_TAPS dokunuştan önce batmaz
+export const MIN_TAPS = 4;
+export const hurt = (raid, i, power) => { const s = raid.ships[i], hp = Math.max(0, s.hp - Math.min(power, s.max / MIN_TAPS)); return { ...raid, ships: raid.ships.map((x, k) => (k === i ? { ...s, hp } : x)) }; };
 
 // Hiç vurulmadan süresi dolan baskın bir gemi batırır. En yüksek seviyedeki gemiler asla seçilmez; onlardan başka gemi yoksa hiçbiri batmaz.
 // ships: ızgaradaki gemiler (sandıksız) -> batacak gemi ya da null

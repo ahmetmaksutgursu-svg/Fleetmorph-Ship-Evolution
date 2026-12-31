@@ -6,7 +6,7 @@ import { getPace, onGrid, onPace, paceAnimation, useLess, usePaced } from '../ut
 // Deniz süsleri, pistteki gemiler ve sandıklar. Hareketlerin tamamı transform/opacity ile tarayıcının kendi
 // animasyonlarında (CSS ve Web Animations) çalışır: JavaScript her karede iş yapmaz, telefonda takılmaz.
 const CSS = `
-.sea { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; contain: strict }
+.sea { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; overflow: hidden; pointer-events: none; contain: strict }
 .sea i { position: absolute; display: block }
 .sea-line { height: 2px; border-radius: 1px; background: var(--cizgi); opacity: 0; animation: sea-line ease-in-out infinite alternate }
 @keyframes sea-line { to { opacity: .4; transform: translateX(30px) scaleX(1.3) } }
@@ -40,7 +40,7 @@ const CSS = `
 @keyframes sea-sis { from { opacity: .35; transform: translate3d(-34%, 0, 0) } to { opacity: .85; transform: translate3d(38%, 0, 0) } }
 .sea-damla { top: -24px; width: 1.5px; height: 17px; border-radius: 1px; background: linear-gradient(rgba(224,240,248,0), rgba(224,240,248,.5)); animation: sea-damla linear infinite }
 @keyframes sea-damla { to { transform: translate3d(-16px, 106vh, 0) } }
-.sea-sakin { position: absolute; inset: 0; opacity: .5 } .sea-sakin i { animation-duration: 8s !important }
+.sea-sakin { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: .5 } .sea-sakin i { animation-duration: 8s !important }
 .sea.yok { display: none } .sea.sade .sea-line, .sea.sade .sea-wave, .sea.sade > i:nth-of-type(2n), .sea.sade .sea-sakin > i:nth-of-type(2n) { display: none }
 @media (prefers-reduced-motion: reduce) { .sea { display: none } }
 `;
@@ -58,6 +58,8 @@ const EXTRA = {
   kristal: () => [mist('sea-perde', 'rgba(214,120,255,.24)', '22%', '6%', 11, 0, '40%'), mist('sea-perde', 'rgba(120,220,255,.20)', '44%', '50%', 13, -6, '42%'), ...spread(16, shine('#ffe6ff', 4, 72))],
   gokyuzu: () => [mist('sea-sis', 'rgba(255,255,255,.34)', '2%', '10%', 24, 0), mist('sea-sis', 'rgba(255,255,255,.28)', '8%', '46%', 30, -12), mist('sea-sis', 'rgba(255,255,255,.34)', '0%', '74%', 26, -19), ...spread(8, shine('#fff6cf', 4, 74))],
   sonsuz: () => [...spread(14, shine('#ffe3a0', 4, 74)), <div key="s" className="sea-sakin">{spread(8, shine('#cfd4ff', 3, 75))}</div>],
+  seker: () => spread(14, leaves(['#ff7ba6', '#ffe07a', '#7fe0ea', '#ffffff', '#b8a0f4'], 5)), // şekerleme yağmuru
+  obsidyan: () => spread(14, shine('#ffd468', 4, 74)),
   atlantis: () => [...spread(13, (i, a, b, c) => <i key={`k${i}`} className="sea-kabar" style={{ left: `${3 + a * 94}%`, width: 5 + c * 8, height: 5 + c * 8, '--kay': `${b * 50 - 25}px`, animationDuration: `${10 + b * 8}s`, animationDelay: `${-c * 18}s` }} />), ...spread(7, shine('#ffe6a8', 4, 72))],
   kutup: () => [mist('sea-perde', 'rgba(80,240,176,.30)', '26%', '4%', 9, 0, '34%'), mist('sea-perde', 'rgba(140,130,240,.28)', '46%', '34%', 12, -5, '32%'), mist('sea-perde', 'rgba(80,226,200,.24)', '30%', '52%', 10, -7, '34%'), ...spread(9, shine('#d8fff0', 3, 74))],
   sakura: () => spread(15, leaves(['#ffd3de', '#ffc0d0', '#fdeaee'], 7)),
@@ -92,7 +94,7 @@ export const Sea = memo(({ skin }) => {
 });
 
 // Arka plan resmi. Tema değişince yenisi inene kadar eskisi durur, sonra üstüne yumuşakça gelir.
-const FILL = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' };
+const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' };
 export const Backdrop = memo(({ image }) => {
   const uri = Asset.fromModule(image).uri;
   const [shown, setShown] = useState([uri]);

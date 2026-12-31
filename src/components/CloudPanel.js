@@ -9,7 +9,7 @@ import { joinRanking } from '../utils/ranking';
 
 // Cihazlar arası kaydın pencereleri: ilk soru, denetleniyor, hangi kayıtla devam edilsin
 const CSS = `
-.cp { position: fixed; inset: 0; z-index: 90000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,8,22,.82); color: #d5e1f2; font: 14px/1.45 system-ui, sans-serif; text-align: center }
+.cp { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,8,22,.82); color: #d5e1f2; font: 14px/1.45 system-ui, sans-serif; text-align: center }
 .cp-late { animation: cp-in .2s .7s both } @keyframes cp-in { from { opacity: 0 } }
 .cp-box { box-sizing: border-box; width: 100%; max-width: 380px; max-height: 100%; overflow: auto; padding: 22px 18px; border-radius: 24px; background: linear-gradient(#17335f, #0a1833); box-shadow: 0 0 0 1px rgba(133,190,240,.32), 0 24px 60px rgba(0,0,0,.55) }
 .cp h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #fff } .cp p { margin: 0 }

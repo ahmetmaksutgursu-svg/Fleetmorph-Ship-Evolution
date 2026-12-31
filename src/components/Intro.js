@@ -16,17 +16,17 @@ const TIPS = [
   'Kalkan kalkıkken vurma, inince yüklen!',
   'Keşifçi Pablo\'ya çok veren çok kazanır ya da çok kaybeder.',
   'On gemin de limanın son seviyesine gelince yeni liman açılır.',
-  'Binaları yükselt: etkileri her limanda sürer.',
+  'Limanlar bölümünde binalarını yükselt: etkileri her limanda sürer.',
   'Günlük ödülünü almayı unutma, her gün büyür.',
 ];
 const early = typeof document !== 'undefined' && document.querySelector('#acilis .ac-dolu');
 const FROM = early ? Math.min(0.6, Math.max(0, early.getBoundingClientRect().width / (early.parentElement.offsetWidth || 1))) : 0;
 
 const CSS = `
-.gr { position: fixed; inset: 0; z-index: 100010; overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #1766a8, #0b356b 52%, #04122b); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; user-select: none; -webkit-user-select: none; transition: opacity ${FADE_MS}ms ease-in, transform ${FADE_MS}ms ease-in }
+.gr { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100010; overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #1766a8, #0b356b 52%, #04122b); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; user-select: none; -webkit-user-select: none; transition: opacity ${FADE_MS}ms ease-in, transform ${FADE_MS}ms ease-in }
 .gr.bitti { opacity: 0; transform: scale(1.08); pointer-events: none }
-.gr-deniz { position: absolute; inset: 0; background: center / cover; opacity: 0; transition: opacity .8s } .gr-deniz.var { opacity: .62 }
-.gr-golge { position: absolute; inset: 0; background: linear-gradient(rgba(4,18,43,.72), rgba(4,18,43,.08) 38%, rgba(4,18,43,.08) 58%, rgba(4,18,43,.88)) }
+.gr-deniz { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: center / cover; opacity: 0; transition: opacity .8s } .gr-deniz.var { opacity: .62 }
+.gr-golge { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(rgba(4,18,43,.72), rgba(4,18,43,.08) 38%, rgba(4,18,43,.08) 58%, rgba(4,18,43,.88)) }
 .gr-orta { position: absolute; left: 0; right: 0; top: 34%; bottom: 30%; display: flex; align-items: center; justify-content: center }
 .gr-isin { position: absolute; width: 460px; height: 460px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,226,140,.24) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(#000 12%, transparent 66%); mask: radial-gradient(#000 12%, transparent 66%); animation: gr-don 40s linear infinite } @keyframes gr-don { to { transform: rotate(360deg) } }
 .gr-gemi { position: absolute; width: min(44vw, 30vh, 210px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 12px rgba(0,12,34,.45)); animation: gr-gel 1s cubic-bezier(.2,1.2,.4,1) both, gr-sal 2.6s 1s ease-in-out infinite alternate } @keyframes gr-gel { from { opacity: 0; transform: translateY(60px) scale(.5) } } @keyframes gr-sal { from { transform: translateY(5px) rotate(-3deg) } to { transform: translateY(-7px) rotate(3deg) } }

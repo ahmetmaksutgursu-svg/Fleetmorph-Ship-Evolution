@@ -5,7 +5,7 @@ import { PREVIEW } from './ThemeShop';
 import { SKINS, TIER_NAME, againGems, chestOdds, hasMusic } from '../constants/skins';
 import { play } from '../utils/sound';
 
-// Çark sandığı: çarkın "Çark sandığı" dilimi gelince aynı pencerede açılır. İçinden bir tema çıkar; tema zaten varsa fiyatının yarısı kadar elmas verir.
+// Çark sandığı: çarkın "Çark sandığı" dilimi gelince aynı pencerede açılır. İçinden bir tema çıkar; tema zaten varsa fiyatının %30'u kadar elmas verir.
 const SHAKE_MS = 450;
 const COLOR = { efsanevi: '#ffd84d', destansi: '#c99bff', siradan: '#7fe3d2' };
 
@@ -19,7 +19,7 @@ const CSS = `
 @keyframes sn-salla { 12% { transform: rotate(-6deg) } 24% { transform: rotate(6deg) } 36% { transform: rotate(-8deg) scale(1.03) } 48% { transform: rotate(8deg) scale(1.05) } 60% { transform: rotate(-9deg) scale(1.08) } 72% { transform: rotate(9deg) scale(1.11) } 84% { transform: rotate(-6deg) scale(1.15) } 100% { transform: scale(1.22) } }
 .sn-kart { position: relative; width: 100%; height: 190px; border-radius: 18px; overflow: hidden; background-size: cover; background-position: center; box-shadow: 0 0 0 2px var(--renk), 0 10px 26px rgba(0,0,0,.45); animation: sn-cik .55s cubic-bezier(.2,1.4,.4,1) both }
 @keyframes sn-cik { from { transform: translateY(46px) scale(.35); opacity: 0 } }
-.sn-kart::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,10,28,.05) 35%, rgba(6,14,34,.88)) }
+.sn-kart::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(180deg, rgba(4,10,28,.05) 35%, rgba(6,14,34,.88)) }
 .sn-kart span { position: absolute; left: 12px; top: 12px; padding: 4px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #14202e; background: var(--renk) }
 .sn-kart div { position: absolute; left: 14px; right: 14px; bottom: 10px; text-align: left; text-shadow: 0 1px 4px rgba(0,0,0,.7) } .sn-kart b { display: block; font-size: 21px; line-height: 1.2; color: #fff }
 .sn-pul { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 3px; background: var(--renk); animation: sn-pul .9s cubic-bezier(.1,.7,.4,1) both; pointer-events: none }
@@ -79,7 +79,7 @@ export default function ThemeChest({ left, stars, active, isQuick, onOpen, onUse
       </div>
       <div className="sn-bilgi" role="status">
         {!found ? <p>{isShaking ? 'Açılıyor…' : 'Çarktan bir sandık çıktı. İçinde bir deniz teması var.'}</p>
-          : !found.isNew ? <><p>Bu tema sende vardı. Fiyatının yarısını kazandın:</p><p className="elmas">+{againGems(skin)}<Ico n="elmas" s={24} /></p></>
+          : !found.isNew ? <><p>Bu tema sende vardı. Karşılığında elmas kazandın:</p><p className="elmas">+{againGems(skin)}<Ico n="elmas" s={24} /></p></>
             : <p>{hasMusic(skin) ? 'Yeni tema artık senin. Kendi müziğiyle gelir.' : 'Yeni tema artık senin.'}</p>}
       </div>
       <div className="sn-dugme">
@@ -90,7 +90,7 @@ export default function ThemeChest({ left, stars, active, isQuick, onOpen, onUse
           </>
         )}
       </div>
-      <p className="sn-oran">{`Şanslar: ${Object.entries(odds).map(([t, n]) => `${TIER_NAME[t].toLocaleLowerCase('tr-TR')} %${n}`).join(', ')}. ${odds.efsanevi ? '' : `Efsanevi temalar ${firstLegend} yıldızda sandığa girer. `}Sende olan tema çıkarsa fiyatının yarısı kadar elmas alırsın.`}</p>
+      <p className="sn-oran">{`Şanslar: ${Object.entries(odds).map(([t, n]) => `${TIER_NAME[t].toLocaleLowerCase('tr-TR')} %${n}`).join(', ')}. ${odds.efsanevi ? '' : `Efsanevi temalar ${firstLegend} yıldızda sandığa girer. `}Sende olan tema çıkarsa fiyatının %30'u kadar elmas alırsın.`}</p>
     </div>
   );
 }

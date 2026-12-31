@@ -675,6 +675,46 @@ def sonsuz():  # 5. liman: evrenin kıyısı; ortada altın usturlap halkaları 
     return ekran(t, isiklar(o, 40, 'ffd45a') * .30)[:, ::-1]
 
 
+def seker():  # çilekli süt rengi su, nane yeşili ve renkli pamuk şekeri ağaçlar, suda şekerleme serpintisi
+    ton = np.clip(derin + .12 * (gurultu(241, 4) - .5), 0, 1)
+    su = gecis(ton, [(0, 'fff6ea'), (.07, 'ffdfe4'), (.2, 'ffbfd2'), (.45, 'f79cbd'), (.75, 'ea80ac'), (1, 'df709f')])
+    krema = .5 + .5 * np.sin((yy * .8 + xx * .5 + .22 * (gurultu(242, 3, 4) - .5)) * 60)                    # karışan krema çizgileri
+    su = ekran(su, (st(.72, 1, krema) * (.14 + .30 * st(140, 10, uzak)) * (1 - K))[..., None] * renk('fff4ec'))
+    su *= (1 - .20 * golge)[..., None]
+    su = ekran(su, kopuk[..., None] * 1.7); su = ekran(su, parilti(243, .80, .11)[..., None] * renk('fffaf0') * .46)
+    ny = np.clip(isik * 1.12, 0, 1); n, n2 = gurultu(244, 11, 3), gurultu(245, 9, 3)
+    nane = gecis(ny, [(0, '1f6f66'), (.35, '46b8a0'), (.65, '96ead0'), (1, 'effff8')])
+    limon = gecis(ny, [(0, '9a6a1c'), (.35, 'e0ab3c'), (.65, 'ffdf7c'), (1, 'fffbe0')])
+    mavi = gecis(ny, [(0, '2c5a9c'), (.35, '5a9ade'), (.65, 'a4d2fb'), (1, 'f2faff')])
+    bitki = karis(karis(nane, limon, st(.60, .66, n)), mavi, st(.62, .68, n2))
+    kumr = gecis(isik_t, [(0, '9a6248'), (.6, 'ecc09c'), (.85, 'fff0dc'), (1, 'ffffff')])                    # bisküvi kırıntısı
+    k = karis(karis(im * renk('ffeee8'), kumr, KUM), bitki, BITKI)
+    nes = karis(im * renk('ffe0ec'), gecis(isik, [(0, '3f9cae'), (.5, '9ce4dc'), (1, 'fffbe0')]), .45)
+    t = birles(su, k, nes); R = ['ff5c8a', 'ffd23c', '3cc8e0', '7ad65a', 'ffffff', 'a878f0']
+    t = serpinti(t, 246, 1500, R, 3.6, np.clip(st(130, 12, uzak + 50 * (gurultu(247, 6) - .5)) * .7 + .015, 0, 1) * (1 - K) * (uzak > 6), .34)
+    return serpinti(t, 248, 900, R, 3.0, KUM * .75, .34)
+
+
+def obsidyan():  # siyah kum, altın yapraklı ağaçlar, içinde altın damarlar akan koyu su
+    ton = np.clip(derin + .14 * (gurultu(251, 4) - .5), 0, 1)
+    su = gecis(ton, [(0, '3a8a84'), (.05, '1f5f62'), (.16, '123f48'), (.42, '0c2a35'), (.75, '081d28'), (1, '061620')])
+    su *= (1 - .45 * golge)[..., None]
+    d = np.abs(gurultu(252, 4, 5, .9, 1.7) - .5); damar = st(.020, .0, d) * (.30 + .70 * gurultu(253, 7)) * (1 - K)
+    su = ekran(su, damar[..., None] * renk('ffc24a') * .50); su = ekran(su, (blur(damar, 7) * .75)[..., None] * renk('d98a1c'))
+    su = ekran(su, kopuk[..., None] * 1.5 * renk('ffe2a0')); su = ekran(su, parilti(254, .79, .11)[..., None] * renk('ffe0a0') * .50)
+    su = ekran(su, (np.exp(-uzak / 10) * (1 - K))[..., None] * renk('ffb63c') * .55)                        # kıyıya vuran altın ışık
+    ny = np.clip(isik * 1.10, 0, 1); n = gurultu(255, 9, 4)
+    altin = gecis(ny, [(0, '3a2206'), (.3, '94620f'), (.55, 'd99e28'), (.8, 'ffd766'), (1, 'fff8d4')])
+    kara_ = gecis(ny, [(0, '05090c'), (.35, '14262b'), (.6, '2a4a4c'), (.85, '5c8c84'), (1, 'b4dccc')])
+    bitki = karis(altin, kara_, st(.52, .60, n) * .95)
+    kumr = gecis(np.clip(isik_t + .14 * (gurultu(256, 26, 4) - .5), 0, 1), [(0, '07080b'), (.6, '1c1e25'), (.85, '353843'), (1, '565a68')])
+    k = karis(karis(im * renk('8a7f74') * .85, kumr, KUM_T), bitki, BITKI_T)
+    k = ekran(k, yildizlar(257, 900, .7, ['ffd877', 'fff2c8'], KUM_T) * .85)                                # kumdaki altın zerreler
+    k = karis(k, renk('ffcb52'), blur(st(2, 4, ic) * st(8, 6, ic) * kara, .7) * .80); k = ekran(k, isiklar(EVLER, 32, 'ffc45a') * .60)
+    nes = karis(gecis(isik, [(0, '081c22'), (.45, '2a5a58'), (.75, 'd0a040'), (1, 'fff0b8')]), im * renk('c8b888'), .22)
+    return birles(su, k, nes)
+
+
 def uzay(cikti):  # Space.js'in gezegen yüzeyi (yatayda dikişsiz) ve halkası
     G, Y = 768, 192; r = np.random.default_rng(9); x = np.linspace(0, 2 * np.pi, G, False)[None, :]; y = np.linspace(0, 1, Y)[:, None]
     kay = sum(a * np.sin(k * x + p + y * q) for a, k, p, q in zip((.022, .014, .010, .007), (2, 3, 5, 9), r.random(4) * 6, (9, -14, 22, 30)))
@@ -689,7 +729,7 @@ def uzay(cikti):  # Space.js'in gezegen yüzeyi (yatayda dikişsiz) ve halkası
 
 TEMALAR = {'gunbatimi': gunbatimi, 'mehtap': mehtap, 'buzul': buzul, 'volkan': volkan, 'galaksi': galaksi,
            'atlantis': atlantis, 'kutup': kutup, 'sakura': sakura, 'hayalet': hayalet, 'sonbahar': sonbahar, 'lavanta': lavanta, 'vaha': vaha, 'yagmur': yagmur, 'zafer': zafer,
-           'zumrut': zumrut, 'kristal': kristal, 'gokyuzu': gokyuzu, 'sonsuz': sonsuz}
+           'zumrut': zumrut, 'kristal': kristal, 'gokyuzu': gokyuzu, 'sonsuz': sonsuz, 'seker': seker, 'obsidyan': obsidyan}
 if __name__ == '__main__':
     cikti = sys.argv[1]; os.makedirs(cikti, exist_ok=True)
     if 'uzay' in sys.argv: uzay(cikti); sys.exit()

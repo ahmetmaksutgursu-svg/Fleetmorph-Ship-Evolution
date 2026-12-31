@@ -20,11 +20,11 @@ const CSS = `
 @keyframes us-bob { 50% { transform: translateY(-7px) } }
 @keyframes us-spark { 0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1 } 100% { transform: rotate(var(--a)) translateX(var(--d)) scale(.2); opacity: 0 } }
 @keyframes us-text { from { transform: translateY(18px) scale(.8); opacity: 0 } }
-.us { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; user-select: none;
+.us { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; user-select: none;
   background: radial-gradient(circle, rgba(8,40,84,.88), rgba(2,8,22,.95)); font-family: system-ui, sans-serif; color: #fff; text-align: center;
   animation: us-fade .2s, us-out .3s ${SHOW_MS - 300}ms forwards }
 .us-stage { position: relative; width: 260px; height: 260px }
-.us-stage > * { position: absolute; inset: 0; margin: auto }
+.us-stage > * { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto }
 .us-old { width: 92px; height: 92px; animation: us-spiral .9s cubic-bezier(.5,0,.9,.6) both, us-gone .01s .9s forwards }
 .us-flash { width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(#fff, #ffe9a0 40%, transparent 70%); animation: us-flash .55s .88s ease-out both }
 .us-ring { width: 130px; height: 130px; border-radius: 50%; border: 5px solid #ffd84d; box-sizing: border-box; opacity: 0; animation: us-ring .8s .9s ease-out forwards }

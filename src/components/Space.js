@@ -10,7 +10,7 @@ const RING = Asset.fromModule(require('../../assets/temalar/halka.webp')).uri;
 const DUST = Array.from({ length: 14 }, (_, k) => { const f = (m) => ((k + 1) * m) % 1; return [8 + f(0.618) * 92, 14 + f(0.7549) * 70, 1.6 + f(0.5698) * 1.4, 22 + f(0.43) * 20]; });
 
 const CSS = `
-.uz { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict }
+.uz { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; contain: strict }
 .uz div, .uz svg { position: absolute; display: block; box-sizing: border-box }
 .uz-toz { border-radius: 50%; background: #dcdff6; opacity: 0; animation: uz-toz linear infinite }
 @keyframes uz-toz { 15%, 80% { opacity: .75 } 100% { opacity: 0; transform: translate3d(-110px, 14px, 0) } }
@@ -22,7 +22,7 @@ const CSS = `
 .uz-kure { left: -39px; top: -39px; width: 78px; height: 78px; border-radius: 50%; overflow: hidden; isolation: isolate; box-shadow: 0 0 30px 4px rgba(150,130,196,.30) }
 .uz-yuz { left: 0; top: 0; width: 624px; height: 78px; background: url("${SURFACE}") 0 0 / 312px 78px repeat-x; animation: uz-don 48s linear infinite }
 @keyframes uz-don { to { transform: translate3d(-312px, 0, 0) } }
-.uz-isik { inset: 0; border-radius: 50%; background: radial-gradient(circle 72px at 24% 34%, rgba(24,18,52,.14), rgba(24,18,52,.30) 38%, rgba(16,12,38,.72) 72%, rgba(10,8,26,.94) 100%) }
+.uz-isik { top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: radial-gradient(circle 72px at 24% 34%, rgba(24,18,52,.14), rgba(24,18,52,.30) 38%, rgba(16,12,38,.72) 72%, rgba(10,8,26,.94) 100%) }
 .uz-halka { left: -86px; top: -24px; width: 172px; height: 48px; background: url("${RING}") center / 100% 100% no-repeat; opacity: .66 }
 .uz-arka { clip-path: inset(0 0 50% 0) } .uz-on { clip-path: inset(50% 0 0 0) }
 .uz-ayx { left: 0; top: 0; animation: uz-ayx 16s cubic-bezier(.37,0,.63,1) infinite alternate } .uz-ayy { left: 0; top: 0; animation: uz-ayy 16s cubic-bezier(.37,0,.63,1) -8s infinite alternate }

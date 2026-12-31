@@ -22,12 +22,12 @@ const CSS = `
 .rd-adi { left: -90px; right: -90px } .rd-zor .rd-can { height: 9px } .rd-zirhli .rd-can i { background: linear-gradient(#c9dcf0, #6f8fb4) } .rd-lider .rd-can i { background: linear-gradient(#ffe48a, #e2a21c) }
 .rd-lider .rd-ad span { background: rgba(6,32,40,.88); box-shadow: 0 0 0 1px rgba(63,240,220,.7); color: #d4fff8; font-size: 13px }
 .rd-gemi { transition: opacity .3s } .rd-sisli .rd-gemi { opacity: .13 }
-.rd-sis { position: absolute; inset: -6px -14px 4px; pointer-events: none; opacity: .35; transition: opacity .3s } .rd-sisli .rd-sis { opacity: 1 }
+.rd-sis { position: absolute; top: -6px; right: -14px; bottom: 4px; left: -14px; pointer-events: none; opacity: .35; transition: opacity .3s } .rd-sisli .rd-sis { opacity: 1 }
 .rd-sis i { position: absolute; width: 62px; height: 40px; border-radius: 50%; background: radial-gradient(rgba(226,236,250,.85), rgba(200,214,236,.35) 55%, transparent 72%); animation: rd-sis 2.4s ease-in-out infinite alternate } .rd-sis i:nth-child(1) { left: 0; top: 30px } .rd-sis i:nth-child(2) { right: 0; top: 34px; animation-delay: -1s } .rd-sis i:nth-child(3) { left: 22px; top: 10px; animation-delay: -1.7s }
 @keyframes rd-sis { from { transform: translateX(-6px) } to { transform: translateX(8px) scale(1.12) } }
 .rd-bomba { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 61; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transform: scale(var(--boy)); animation: rd-at .5s cubic-bezier(.3,.1,.5,1) both }
 @keyframes rd-at { from { transform: translate(var(--gx), var(--gy)) scale(.4) rotate(-260deg) } 55% { transform: translate(calc(var(--gx) * .4), calc(var(--gy) * .4 - 46px)) scale(calc(var(--boy) * 1.15)) rotate(-90deg) } to { transform: scale(var(--boy)) } }
-.rd-bomba svg { position: absolute; inset: 0; transform: rotate(-90deg) } .rd-bomba circle { fill: rgba(28,6,8,.72); stroke: rgba(255,255,255,.22); stroke-width: 6 } .rd-bomba .rd-fitil { fill: none; stroke: #ff6a3d; stroke-linecap: round; stroke-dasharray: 100; animation: rd-fitil linear both }
+.rd-bomba svg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform: rotate(-90deg) } .rd-bomba circle { fill: rgba(28,6,8,.72); stroke: rgba(255,255,255,.22); stroke-width: 6 } .rd-bomba .rd-fitil { fill: none; stroke: #ff6a3d; stroke-linecap: round; stroke-dasharray: 100; animation: rd-fitil linear both }
 @keyframes rd-fitil { from { stroke: #ffd75e; stroke-dashoffset: 0 } to { stroke: #ff2e1f; stroke-dashoffset: 100 } }
 .rd-dur .rd-fitil { animation-play-state: paused }
 .rd-boom, .rd-duman { position: absolute; width: 0; height: 0; z-index: 62; pointer-events: none } .rd-boom i, .rd-duman i { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50% }
@@ -41,7 +41,7 @@ const CSS = `
 .rd-ganimet { position: absolute; left: -90px; top: -34px; width: 180px; display: flex; align-items: center; justify-content: center; gap: 4px; pointer-events: none; font: 800 21px/1 system-ui, sans-serif; color: #ffe08a; text-shadow: 0 2px 4px #04122b, 0 0 2px #04122b; animation: rd-ganimet 1.1s ease-out forwards }
 @keyframes rd-ganimet { from { transform: scale(.6) } 20% { transform: none; opacity: 1 } to { transform: translateY(-34px); opacity: 0 } }
 .rd-batan { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; z-index: 59; pointer-events: none } .rd-batan img { width: 100%; height: 100%; object-fit: contain; animation: rd-batti 1.3s ease-in forwards }
-.rd-batan::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(#fff3c0, #ff7a2e 45%, transparent 70%); animation: rd-patla .5s ease-out both }
+.rd-batan::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: radial-gradient(#fff3c0, #ff7a2e 45%, transparent 70%); animation: rd-patla .5s ease-out both }
 @keyframes rd-patla { from { transform: scale(.3) } to { transform: scale(1.7); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .rd-gir, .rd-salla, .rd-sis i, .rd-bomba { animation: none } }
 `;

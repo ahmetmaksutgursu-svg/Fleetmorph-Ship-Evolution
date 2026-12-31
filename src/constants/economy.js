@@ -32,18 +32,18 @@ export const fleetIncome = (levels, topLevel, bonus = 0) => Math.max(
 
 // Altınla elmas: [elmas, kaç dakikalık kazanç]. Bütün güçlendirmeler en ucuz paketten birlikte açılınca 1 elmas ~48 saniyelik
 // kazanç getirir; başlangıç fiyatı bunun altındadır (21-24 sn). Sınırsız altın-elmas-altın döngüsünü artan fiyat önler:
-// alınan her elmas fiyatı 1/20 artırır, oynanan her 75 saniye bir elmaslık artışı geri alır. heat: henüz geri alınmamış elmas sayısı
+// alınan her elmas fiyatı 1/20 artırır, oynanan her 150 saniye bir elmaslık artışı geri alır. heat: henüz geri alınmamış elmas sayısı
 export const GEM_PACKS = [[5, 2, 'Bir Tutam Elmas'], [15, 5.5, 'Elmas Kesesi'], [40, 14, 'Elmas Sandığı']];
-export const GEM_COOL_MS = 75 * 1000;
+export const GEM_COOL_MS = 150 * 1000;
 export const gemFactor = (heat) => 1 + heat / 20;
 export const goldForGems = (minutes, income, heat = 0) => Math.ceil(income * 60 * minutes * gemFactor(heat));
 
-// --- Elmas turu --- pistteki en yüksek gemi (yalnızca biri) her GEM_LAPS turda elmas getirir: Lv.80'den sonra 1, Bereket Boynuzu hazinesi her seviyede 1 ekler
-export const GEM_LAPS = 25;
+// --- Elmas turu --- pistteki en yüksek gemi (yalnızca biri) her GEM_LAPS turda elmas getirir (üçün katı olmalı, GemLap.js): Lv.80'den sonra 1, Bereket Boynuzu hazinesi her seviyede 1 ekler
+export const GEM_LAPS = 60;
 export const GEM_LAP_FROM = 80;
 export const lapGems = (maxLevel, extra = 0) => (maxLevel >= GEM_LAP_FROM ? 1 : 0) + extra;
-// Bu seviyelere ilk kez ulaşınca bir kez verilen elmas: her 10 seviyede seviyenin kendisi kadar, limanların son gemilerinde çok daha fazlası
-export const MILESTONES = { ...Object.fromEntries(Array.from({ length: MAX_LEVEL / 10 }, (_, i) => [(i + 1) * 10, (i + 1) * 10])), 200: 1000, 300: 1000, 400: 1200, 450: 1500, 500: 2500 };
+// Bu seviyelere ilk kez ulaşınca bir kez verilen elmas: her 10 seviyede 10'dan 26'ya yavaşça büyür, limanların son gemilerinde daha fazlası
+export const MILESTONES = { ...Object.fromEntries(Array.from({ length: MAX_LEVEL / 10 }, (_, i) => [(i + 1) * 10, 10 + Math.floor(i / 3)])), 200: 100, 300: 125, 400: 150, 450: 175, 500: 250 };
 
 // --- Çark --- weight: yüzde şans (toplam 100). treasure: hazine çarkını, sandik: içinden tema çıkan çark sandığını açar (items.js, skins.js). Altın ödülü filoyla büyür (base: Lv.5'teki miktar).
 // Geri gelen elmas ile altın ve güçlendirmenin elmas karşılığı birlikte SPIN_COST'un altında kalmalı, yoksa üst üste çeviren kâr eder; tools/denge.mjs bunu yazar.
@@ -57,7 +57,7 @@ export const SPIN_PRIZES = [
   { type: 'speed', val: 180e3, weight: 1, rarity: 'efsane' },
   { type: 'income', val: 45e3, weight: 5.5, rarity: 'nadir' },
   { type: 'coin', base: 3000, weight: 19, rarity: 'sik' },
-  { type: 'diamond', val: 50, weight: 1.5, rarity: 'efsane' },
+  { type: 'diamond', val: 25, weight: 1.5, rarity: 'efsane' },
   { type: 'speed', val: 45e3, weight: 9, rarity: 'nadir' },
   { type: 'bos', weight: 9, rarity: 'trol' }, // eski çizme: hiçbir şey vermez
   { type: 'sandik', weight: 4, rarity: 'tema' },
@@ -110,7 +110,7 @@ export const EXTRAS = { sandik: 2, korsan: 4, barut: 2 }; // sandık kaç kat s�
 export const boostSale = (type, minutes, cost) => Math.floor((1 - cost / (minutes * BOOSTS[type].base)) * 100 + 1e-9); // yüzde
 
 // --- Oyuncu seviyesi --- her seviyede elmas ve altın, her beşincide büyük ödül: bol elmas ve LEVEL_BOOST kadar 5x altın
-export const levelGems = (level) => (level % 5 === 0 ? level * 5 : level + 5);
+export const levelGems = (level) => (level % 5 === 0 ? level * 2 : Math.ceil(level / 3) + 2);
 export const LEVEL_BOOST = 60e3;
 
 // --- Denizaltı teklifleri --- normal fiyatın %40-60 altında. Gemi ve sandıklar oyuncunun o anki market fiyatından hesaplanır.

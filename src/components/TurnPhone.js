@@ -26,7 +26,7 @@ export const useSideways = () => {
   return is;
 };
 
-const box = { position: 'fixed', inset: 0, zIndex: 100002, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#04122b', color: '#fff', textAlign: 'center', fontFamily: 'system-ui, sans-serif' };
+const box = { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 100002, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#04122b', color: '#fff', textAlign: 'center', fontFamily: 'system-ui, sans-serif' };
 export const TurnPhone = () => createPortal(
   <div style={box} role="alert">
     <div style={{ width: 34, height: 60, border: '3px solid #00E5FF', borderRadius: 8 }} />

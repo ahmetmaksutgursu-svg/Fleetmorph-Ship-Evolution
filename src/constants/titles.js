@@ -14,7 +14,7 @@ export const TITLES = [
   { key: 'tugra', name: 'Kaptanların Kâbusu', stat: 'boss', need: 10, tier: 'efsane', icon: 'marcos', how: 'Liman kaptanlarını 10 kez yen' },
   { key: 'moda', name: 'Yedi Denizin Şıkı', stat: 'skins', need: 5, tier: 'efsane', icon: 'tema', how: 'Destansı ya da efsanevi 5 deniz teması topla' },
   { key: 'sadik', name: 'Sadık Kaptan', stat: 'dailies', need: 30, tier: 'efsane', icon: 'gunluk', how: 'Günlük ödülü 30 kez al' },
-  { key: 'reis', name: 'Liman Reisi', stat: 'port', need: 50, tier: 'efsane', icon: 'liman', how: 'Binaları toplam 50 kademe yükselt' },
+  { key: 'reis', name: 'Liman Reisi', stat: 'port', need: 50, tier: 'efsane', icon: 'liman', how: 'Limanlar bölümünde toplam 50 kademe yükselt' },
   { key: 'hazine', name: 'Hazine Bekçisi', stat: 'treasure', need: 13, tier: 'efsane', icon: 'hazine', how: '13 farklı hazine topla' },
   { key: 'hukumdar', name: 'Okyanus Hâkimi', stat: 'top', need: 200, tier: 'efsane', icon: 'amblem', how: '200. seviye gemiye ulaş' },
   { key: 'ufuk', name: 'Son Ufkun Sahibi', stat: 'top', need: 500, tier: 'efsane', icon: 'kupa', how: '500. seviye gemiye ulaş' },

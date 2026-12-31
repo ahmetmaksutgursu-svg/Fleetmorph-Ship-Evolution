@@ -9,8 +9,8 @@ export const SKINS = [
   { key: 'mercan', name: 'Mercan Adası', tier: 'liman', port: 1, cost: 0, note: 'Yolculuğun başladığı deniz', perks: { bonus: 5, chest: 5 } },
   { key: 'zumrut', name: 'Zümrüt Lagün', tier: 'liman', port: 2, cost: 0, note: 'Işıldayan ormanın sakladığı su', perks: { bonus: 30, chest: 8, loot: 40 } },
   { key: 'kristal', name: 'Kristal Koy', tier: 'liman', port: 3, cost: 0, note: 'Suyun içinden yükselen dev kristaller', perks: { bonus: 45, chest: 10, loot: 60, boost: 15 } },
-  { key: 'gokyuzu', name: 'Gök Limanı', tier: 'liman', port: 4, cost: 0, note: 'Bulutların üstünde yüzen adalar', perks: { bonus: 60, chest: 12, loot: 80, boost: 20, laps: 20 } },
-  { key: 'sonsuz', name: 'Sonsuzluk Limanı', tier: 'liman', port: 5, cost: 0, note: 'Yıldızların denize değdiği yer', perks: { bonus: 80, chest: 15, loot: 100, boost: 30, laps: 18, spin: 4 } },
+  { key: 'gokyuzu', name: 'Gök Limanı', tier: 'liman', port: 4, cost: 0, note: 'Bulutların üstünde yüzen adalar', perks: { bonus: 60, chest: 12, loot: 80, boost: 20, laps: 54 } },
+  { key: 'sonsuz', name: 'Sonsuzluk Limanı', tier: 'liman', port: 5, cost: 0, note: 'Yıldızların denize değdiği yer', perks: { bonus: 80, chest: 15, loot: 100, boost: 30, laps: 48, spin: 4 } },
   { key: 'atlantis', name: 'Kayıp Atlantis', tier: 'efsanevi', cost: 100, star: 2, note: 'Berrak suyun altında batık bir şehir', perks: {} },
   { key: 'kutup', name: 'Kutup Işıkları', tier: 'efsanevi', cost: 100, star: 1, note: 'Buzların üstünde dans eden gökyüzü', perks: {} },
   { key: 'galaksi', name: 'Galaksi Okyanusu', tier: 'efsanevi', cost: 100, star: 4, note: 'Halkalı gezegenin altında sessiz bir gece', perks: {} },
@@ -24,6 +24,8 @@ export const SKINS = [
   { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, star: 0, note: 'Mor tarlalar', perks: {} },
   { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, star: 1, note: 'Altın kumullar', perks: {} },
   { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, star: 2, note: 'Gri ve huzurlu', perks: {} },
+  { key: 'seker', name: 'Şeker Adası', tier: 'siradan', cost: 10, star: 3, note: 'Çilekli sütün ortasında', perks: {} },
+  { key: 'obsidyan', name: 'Obsidyan Koyu', tier: 'siradan', cost: 10, star: 4, note: 'Siyah kumlar, altın ağaçlar', perks: {} },
 ];
 export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', liman: 'Liman' };
 // Alınmış tema her zaman kullanılır; liman temaları satılmaz, diğerleri yıldızı yetmeyene kapalıdır
@@ -35,8 +37,8 @@ export const skinOf = (key) => SKINS.find((s) => s.key === key) || SKINS[0];
 export const countFeatured = (owned) => SKINS.filter((s) => s.cost > 10 && owned.includes(s.key)).length; // destansı ve efsanevi temaların sayısı
 
 // Çark sandığı (economy.js SPIN_PRIZES 'sandik'): içinden bir tema çıkar. Önce türü seçilir (yüzde), sonra o türün temalarından biri.
-// Çıkan tema zaten varsa mağaza fiyatının yarısını verir (againGems).
-export const againGems = (skin) => Math.floor(skin.cost / 2);
+// Çıkan tema zaten varsa mağaza fiyatının %30'unu verir (againGems).
+export const againGems = (skin) => Math.floor(skin.cost * 0.3);
 export const CHEST_ODDS = { siradan: 85, destansi: 12, efsanevi: 3 };
 const inChest = (tier, stars) => SKINS.filter((s) => s.tier === tier && s.star <= stars);
 // Yıldızı yetmediği için boş kalan türün payı bir alt türe geçer
@@ -91,4 +93,6 @@ export const LOOKS = {
   lavanta: { card: { colors: ['#5A4A92', '#362B60'], edge: '#DCCBFF', back: 'rgba(50,40,90,.92)', line: 'rgba(220,203,255,.38)' }, path: 'rgba(246,238,255,.85)', glow: '#7E5CC8', arrow: '#F0E6FF', slot: ['rgba(46,36,92,.20)', 'rgba(240,234,255,.36)', 'rgba(240,234,255,.52)'], btn: ['#8C78C8', '#604E9C', '#3C2F6A'], edge: ['#DCCBFF', '#1F1640'], top: ['rgba(46,36,84,.95)', 'rgba(62,50,108,.72)'], bottom: ['rgba(36,28,70,0)', 'rgba(36,28,70,.95)', '#241B4A'], base: '#5582b8', line: 'rgba(250,250,255,.55)', wave: 'rgba(246,246,255,.5)', fish: true },
   vaha: { card: { colors: ['#8A5A22', '#573510'], edge: '#FFE09A', back: 'rgba(76,46,14,.92)', line: 'rgba(255,224,154,.38)' }, path: 'rgba(255,240,196,.85)', glow: '#C98A22', arrow: '#FFF0C0', slot: ['rgba(14,62,58,.20)', 'rgba(255,244,208,.36)', 'rgba(255,244,208,.52)'], btn: ['#C98F40', '#93601F', '#5C390F'], edge: ['#FFE09A', '#331D05'], top: ['rgba(70,42,12,.95)', 'rgba(96,60,22,.72)'], bottom: ['rgba(54,31,8,0)', 'rgba(54,31,8,.95)', '#372005'], base: '#22878a', line: 'rgba(240,255,240,.55)', wave: 'rgba(240,255,236,.5)', fish: true },
   yagmur: { card: { colors: ['#3C5A6E', '#223644'], edge: '#C4DCE8', back: 'rgba(30,48,62,.92)', line: 'rgba(196,220,232,.38)' }, path: 'rgba(226,240,246,.85)', glow: '#4C7C98', arrow: '#E2F0F6', slot: ['rgba(18,34,46,.20)', 'rgba(216,232,240,.36)', 'rgba(216,232,240,.52)'], btn: ['#5F8298', '#3F5D72', '#263C4C'], edge: ['#C4DCE8', '#101E28'], top: ['rgba(26,42,54,.95)', 'rgba(38,58,72,.72)'], bottom: ['rgba(18,30,40,0)', 'rgba(18,30,40,.95)', '#13202A'], base: '#37586f', line: 'rgba(214,230,238,.55)', wave: 'rgba(214,230,238,.5)', fish: true },
+  seker: { card: { colors: ['#A83A72', '#702048'], edge: '#FFF0C8', back: 'rgba(104,30,70,.92)', line: 'rgba(255,240,200,.42)' }, path: 'rgba(255,255,255,.95)', glow: '#C8346E', arrow: '#FFFFFF', slot: ['rgba(140,34,88,.18)', 'rgba(255,250,240,.55)', 'rgba(255,252,246,.72)'], btn: ['#3FB8A4', '#22867A', '#125A54'], edge: ['#D8FFF2', '#0A3A36'], top: ['rgba(98,26,64,.95)', 'rgba(132,42,90,.72)'], bottom: ['rgba(84,20,54,0)', 'rgba(84,20,54,.95)', '#541436'], base: '#ea80ac', line: 'rgba(255,255,255,.6)', wave: 'rgba(255,250,244,.55)', fish: true },
+  obsidyan: { card: { colors: ['#2A2A32', '#111218'], edge: '#FFCF5A', back: 'rgba(16,17,23,.94)', line: 'rgba(255,207,90,.42)' }, path: 'rgba(255,212,104,.9)', glow: '#C8861A', arrow: '#FFE39A', slot: ['rgba(4,8,12,.36)', 'rgba(255,214,120,.4)', 'rgba(255,220,140,.58)'], btn: ['#4A4638', '#2A2822', '#121210'], edge: ['#FFCF5A', '#060608'], top: ['rgba(10,11,15,.96)', 'rgba(20,21,27,.76)'], bottom: ['rgba(6,7,10,0)', 'rgba(6,7,10,.95)', '#07080B'], base: '#081d28', line: 'rgba(255,220,140,.5)', wave: 'rgba(255,226,160,.42)', fish: true },
 };

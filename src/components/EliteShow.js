@@ -7,7 +7,7 @@ import { play } from '../utils/sound';
 
 // Hazine çarkından nadir bir hazine çıkınca bütün ekranı kaplayan patlama. Patlama 0,55. saniyede olur ('elit' sesiyle eşleşir).
 const CSS = `
-.el { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; overflow: hidden; cursor: pointer; user-select: none; text-align: center; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 50% 42%, rgba(96,22,92,.94), rgba(14,4,34,.97)); animation: el-ac .2s }
+.el { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; overflow: hidden; cursor: pointer; user-select: none; text-align: center; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 50% 42%, rgba(96,22,92,.94), rgba(14,4,34,.97)); animation: el-ac .2s }
 @keyframes el-ac { from { opacity: 0 } }
 .el-sahne { position: relative; width: 250px; height: 250px; animation: el-sars .5s .55s linear } @keyframes el-sars { 15% { transform: translate(-9px, 6px) } 35% { transform: translate(8px, -7px) } 55% { transform: translate(-6px, -4px) } 75% { transform: translate(4px, 5px) } }
 .el-sahne > * { position: absolute; left: 50%; top: 50% }

@@ -1,9 +1,9 @@
 // Liman binaları: elmasla alınan kalıcı geliştirmeler, her biri HARBOR_STEPS kademe. perk: skins.js perksOf'taki avantajla aynı ad, step: her kademenin
 // yüzde katkısı, power: kademe başına korsana vuruş gücü (yüzde), base: ilk kademenin elması; sonrakiler GROW ile artar.
-// Bütün binaların toplamı yaklaşık 20.200 elmas; tools/gorev.mjs binaların ilerlemeye etkisini gösterir.
+// Bütün binaların toplamı yaklaşık 13.200 elmas; tools/gorev.mjs binaların ilerlemeye etkisini gösterir.
 // Altın bonusu bilerek yok. Market ve sandık kazancı dolaylı hızlandırır: step ya da kademe artarsa sunucudaki MARGIN (egri.js) de gözden geçirilmeli.
 export const HARBOR_STEPS = 15;
-const GROW = 1.32;
+const GROW = 1.27;
 const tr = (n) => n.toLocaleString('tr-TR');
 export const HARBOR = [
   { key: 'tersane', name: 'Tersane', note: 'Gemiler daha ucuza yapılır', perk: 'market', step: 0.5, base: 24, text: (n) => `Market %${tr(n)} ucuz` },
