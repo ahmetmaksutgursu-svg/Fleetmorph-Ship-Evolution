@@ -157,8 +157,9 @@ export default function AuthScreen({ visible, startView = 'menu', player, backgr
             <Image source={ships[2]} resizeMode="contain" style={{ width: 70, height: 110, transform: [{ rotate: '14deg' }] }} />
           </View>
           <Text style={{ color: '#fff', fontSize: 38, fontWeight: '900', letterSpacing: 2, marginTop: 6, textShadowColor: '#04122b', textShadowRadius: 10, textShadowOffset: { width: 0, height: 3 } }}>
-            SHIP <Text style={{ color: '#FFC832' }}>MERGE</Text>
+            FLEET<Text style={{ color: '#FFC832' }}>MORPH</Text>
           </Text>
+          <Text style={{ color: '#7fe3ff', fontSize: 17, fontWeight: '800', letterSpacing: 1, textShadowColor: '#04122b', textShadowRadius: 8, marginBottom: 4 }}>Ship Evolution</Text>
           <Text style={{ color: '#e6eefb', fontSize: 15, textAlign: 'center', marginTop: 2 }}>Gemileri birleştir, beş limanı fethet, 500 seviyelik filonu kur.</Text>
 
           <View style={{ width: '100%', maxWidth: 360, backgroundColor: 'rgba(8,24,52,0.92)', borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(0,229,255,0.5)', padding: 20, marginTop: 14, alignItems: 'center' }}>
