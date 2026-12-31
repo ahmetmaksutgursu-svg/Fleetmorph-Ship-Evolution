@@ -1,6 +1,9 @@
 // Fiyat ve kazanç hesapları. React'e bağlı değildir; tools/denge.mjs aynı formüllerle dengeyi sınar.
-export const NUMBER_UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qd', 'Qt', 'Sd', 'St', 'Od', 'Nd', 'Vg', 'Uv', 'Dv', 'Tv', 'Qv'];
-export const MAX_LEVEL = 200;
+export const NUMBER_UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qd', 'Qt', 'Sd', 'St', 'Od', 'Nd', 'Vg', 'Uv', 'Dv', 'Tv', 'Qv',
+  ...Array.from({ length: 36 }, (_, i) => 'abcdefghij'[Math.floor(i / 10)] + 'abcdefghij'[i % 10])]; // 1e78'den sonra aa, ab ... dj
+export const MAX_LEVEL = 500;
+const FIRST_PORT = 200; // ilk limanın son seviyesi (ports.js). Buraya kadarki fiyat ve hızlar limanlardan önceki gibidir
+const PORT_COST = 1.0145; // sonrasında fiyat kazançtan her seviye bu kadar hızlı artar: limanların artan bonusunu dengeler, her liman bir öncekinden biraz zordur
 const MID = 50; // ilk filo burada biter; sonrasında fiyat daha yumuşak artar
 const LATE_COST = 2.05;
 const FAR = 100; // 100'den sonra fiyat kazançla aynı hızda artar: son 100 seviye uzundur ama tıkanmaz
@@ -11,9 +14,9 @@ const rateMs = (l) => 4500 - (2500 * (Math.min(MID, Number(l)) - 1)) / (MID - 1)
 export const coinPerSecond = (l) => coinRate(l) / (rateMs(l) / 1000);
 // Pistteki tur süresi. Gemi büyüdükçe kısalır; ayrıca en yüksek geminin her seviye gerisindeki gemi %2,5 daha yavaş yüzer (en çok %36): büyük gemi küçüğü
 // göz önünde geçer, fark abartılı olmaz. Hız kazancı değiştirmez: tur başına ödeme, saniyelik kazanç ile tur süresinin çarpımıdır.
-export const getLapMs = (l, top) => (rateMs(l) - 600 * (Math.max(MID, Number(l)) - MID) / (MAX_LEVEL - MID)) * (1 + Math.min(0.36, 0.025 * Math.max(0, top - l)));
+export const getLapMs = (l, top) => (rateMs(l) - 600 * (Math.min(FIRST_PORT, Math.max(MID, Number(l))) - MID) / (FIRST_PORT - MID)) * (1 + Math.min(0.36, 0.025 * Math.max(0, top - l)));
 export const lapPay = (l, top) => coinPerSecond(l) * getLapMs(l, top) / 1000;
-export const getShipCost = (level, pCount) => Math.floor(50 * Math.pow(2.2, Math.min(MID, Number(level)) - 1) * Math.pow(LATE_COST, Math.max(0, Math.min(FAR, Number(level)) - MID)) * Math.pow(FAR_COST, Math.max(0, Number(level) - FAR)) * Math.pow(1.15, pCount));
+export const getShipCost = (level, pCount) => Math.floor(50 * Math.pow(2.2, Math.min(MID, Number(level)) - 1) * Math.pow(LATE_COST, Math.max(0, Math.min(FAR, Number(level)) - MID)) * Math.pow(FAR_COST, Math.max(0, Number(level) - FAR)) * Math.pow(PORT_COST, Math.max(0, Number(level) - FIRST_PORT)) * Math.pow(1.15, pCount));
 
 // Satılan geminin altını: marketin ilk fiyatının onda biri. Yer açmak içindir, kazanç yolu değildir; sıralama puanına ve görevlere sayılmaz.
 // Marketin en ucuz hâlinin bile çok altında kalmalı, yoksa al-sat kâr eder.
@@ -39,8 +42,8 @@ export const goldForGems = (minutes, income, heat = 0) => Math.ceil(income * 60 
 export const GEM_LAPS = 25;
 export const GEM_LAP_FROM = 80;
 export const lapGems = (maxLevel, extra = 0) => (maxLevel >= GEM_LAP_FROM ? 1 : 0) + extra;
-// Bu seviyelere ilk kez ulaşınca bir kez verilen elmas
-export const MILESTONES = { 50: 50, 100: 100, 150: 150, 200: 1000 };
+// Bu seviyelere ilk kez ulaşınca bir kez verilen elmas: her 10 seviyede seviyenin kendisi kadar, limanların son gemilerinde çok daha fazlası
+export const MILESTONES = { ...Object.fromEntries(Array.from({ length: MAX_LEVEL / 10 }, (_, i) => [(i + 1) * 10, (i + 1) * 10])), 200: 1000, 300: 1000, 400: 1200, 450: 1500, 500: 2500 };
 
 // --- Çark --- weight: yüzde şans (toplam 100). treasure: hazine çarkını, sandik: içinden tema çıkan çark sandığını açar (items.js, skins.js). Altın ödülü filoyla büyür (base: Lv.5'teki miktar).
 // Geri gelen elmas ile altın ve güçlendirmenin elmas karşılığı birlikte SPIN_COST'un altında kalmalı, yoksa üst üste çeviren kâr eder; tools/denge.mjs bunu yazar.
@@ -94,89 +97,24 @@ export const AWAY_MAX_MS = 10 * 3600e3;
 export const AWAY_MIN_MS = 5 * 60e3; // bundan kısa ayrılık sayılmaz
 export const awayGold = (levels, ms, bonus = 0, maxMs = AWAY_MAX_MS) => (ms < AWAY_MIN_MS ? 0 : Math.floor(levels.reduce((s, l) => s + coinPerSecond(l), 0) * (1 + bonus / 100) * AWAY_RATE * Math.min(ms, maxMs) / 1e3));
 
-// --- Korsan baskını --- bir kez olsun vurulursa kaçırmanın cezası yoktur. seconds: kaç saniyelik kazanç, weight: yüzde şans
-export const RAID_EVERY = 4 * 60e3;
-export const RAID_STAYS = 16e3;
-export const RAID_HITS = 12; // batırmak için gereken dokunuş
-export const RAID_FROM = 3; // en yüksek gemi bu seviyeye gelince baskınlar başlar
-export const RAID_PRIZES = [
-  { type: 'coin', seconds: 30, weight: 45 },
-  { type: 'chest', weight: 38 },
-  { type: 'income', val: 20e3, weight: 6 },
-  { type: 'speed', val: 30e3, weight: 6 },
-  { type: 'diamond', val: 3, weight: 5 },
-];
-// rich: Emirhan'ın Kancası hazinesi. Altın dışındaki ödüllerin payını yarısı kadar artırır, altının payı o kadar düşer
-const richer = (list) => {
-  const others = list.reduce((s, p) => s + (p.type === 'coin' ? 0 : p.weight), 0), k = Math.min(1.5, 100 / others);
-  return list.map((p) => ({ ...p, weight: p.type === 'coin' ? 100 - others * k : p.weight * k }));
+// --- Güçlendirme menüsü --- [dakika, elmas]. Etiketteki indirim, dakikası base elmas olan ana ekran düğmesine göre hesaplanır: indirimli fiyat etiketsiz kalmaz
+export const BOOSTS = {
+  speed: { base: 5, packs: [[2, 10], [5, 18], [10, 32]] },
+  income: { base: 10, packs: [[2, 20], [5, 45], [10, 80]] },
+  // İlerlemeyi en çok sandıklar belirler: hiç kapanmayan 2x sandık 500 seviyeyi ~73 saatten ~45 saate indirir (5x altın ~64'e), fiyatı bu yüzden yüksektir
+  sandik: { base: 8, packs: [[2, 16], [5, 36], [10, 64]] },
+  korsan: { base: 2, packs: [[5, 9], [10, 16], [20, 28]] },
+  barut: { base: 3, packs: [[3, 9], [10, 25], [20, 42]] },
 };
-const rollPrize = (list, rich, rnd) => pick(rich ? richer(list) : list, rnd);
-export const rollRaid = (rnd = Math.random(), rich = false) => rollPrize(RAID_PRIZES, rich, rnd);
+export const EXTRAS = { sandik: 2, korsan: 4, barut: 2 }; // sandık kaç kat sık iner, korsan baskını kaç kat sık olur (kaptanlar ve filo değil), top kaç kat güçlü vurur
+export const boostSale = (type, minutes, cost) => Math.floor((1 - cost / (minutes * BOOSTS[type].base)) * 100 + 1e-9); // yüzde
 
-// --- Ziyaretçiler --- süreler oyun saatiyle işler; aynı anda tek olay olur, aralarında en az EVENT_GAP geçer
-export const EVENT_GAP = 15e3;
-export const VISIT_STAYS = 30e3; // cevap beklediği süre
-// Kaşif: elması borç alır, SCOUT_OUT sonra döner. Yarı yarıya 17-18 ya da 2-3 getirir; ortalaması verdiğin 10 elmastır: elmas kaynağı olmaz, şans oyunudur.
-export const SCOUT_EVERY = 5 * 60e3;
-export const SCOUT_OUT = 2 * 60e3;
-export const SCOUT_COST = 10;
-export const SCOUT_FROM = 5;
-export const rollScout = (rnd = Math.random()) => (rnd < 0.5 ? (rnd < 0.25 ? 17 : 18) : (rnd < 0.75 ? 2 : 3));
-// Korsan kaptan: haraç verilmezse Korsan Emirhan'ın filosu saldırır. Süre bitince batmayan her gemi eldeki altının FLEET_STEAL kadarını çalar.
-// Altı geminin ikisi zor batar ama ganimeti iyidir: zırhlı gemi ve Emirhan'ın kendisi. Hepsi 30 vuruş, süre 26 saniye.
-export const TAX_EVERY = 10 * 60e3;
-export const TAX_COST = 5;
-export const TAX_FROM = 10;
-export const FLEET_SIZE = 6;
-export const FLEET_HITS = 4;
-export const TOUGH = { zirhli: 6, emirhan: 8 }; // batırmak için gereken dokunuş
-export const FLEET_STAYS = 26e3;
-export const FLEET_STEAL = 0.02;
-export const FLEET_PRIZES = [ // batan her gemiden
-  { type: 'coin', seconds: 15, weight: 48 },
-  { type: 'chest', weight: 28 },
-  { type: 'speed', val: 20e3, weight: 8 },
-  { type: 'income', val: 10e3, weight: 6 },
-  { type: 'diamond', val: 1, weight: 10 },
-];
-export const TOUGH_PRIZES = [ // zırhlı gemiden ve Emirhan'dan
-  { type: 'ship', below: 3, weight: 36 },
-  { type: 'income', val: 20e3, weight: 20 },
-  { type: 'speed', val: 30e3, weight: 19 },
-  { type: 'diamond', val: 3, weight: 15 },
-  { type: 'coin', seconds: 60, weight: 10 },
-];
-// Zor iki geminin yeri her saldırıda değişir
-export const makeFleet = (rnd = Math.random) => {
-  const lead = Math.floor(rnd() * FLEET_SIZE), armor = (lead + 1 + Math.floor(rnd() * (FLEET_SIZE - 1))) % FLEET_SIZE;
-  return Array.from({ length: FLEET_SIZE }, (_, i) => { const kind = i === lead ? 'emirhan' : i === armor ? 'zirhli' : null, max = TOUGH[kind] || FLEET_HITS; return { kind, max, hp: max, end: null }; });
-};
-// Korsan Melih Tuğra: tek başına gelen güçlü korsan. Can çubuğu süre dolmadan bitmezse kazanır: bir gemi batırır (pickVictim), BOSS_TAKES elmas alır,
-// o kadar elmas yoksa altının BOSS_STEAL kadarını çalar. Her BOSS_CYCLE'ın sonunda kalkan kaldırıp yer değiştirir; vuruş yalnızca ilk BOSS_OPEN'da işler.
-// 30 saniyenin 21'i vuruşa açıktır: saniyede ~4,5 dokunuşla yenilir.
-export const BOSS_EVERY = 20 * 60e3;
-export const BOSS_FROM = 15;
-export const BOSS_WAIT = 10e3; // "Savaş" denmezse bu kadar sonra kendisi saldırır
-export const BOSS_STAYS = 30e3;
-export const BOSS_CYCLE = 5e3;
-export const BOSS_OPEN = 3.5e3;
-export const BOSS_HITS = 90;
-export const BOSS_GEMS = 20;
-export const BOSS_TAKES = 5;
-export const BOSS_STEAL = 0.1;
-export const bossTurn = (left) => { const t = Math.max(0, BOSS_STAYS - left); return { isGuarded: t % BOSS_CYCLE >= BOSS_OPEN, spot: Math.floor((t + BOSS_CYCLE - BOSS_OPEN) / BOSS_CYCLE) % 3 }; };
-// Hiç vurulmadan süresi dolan baskın bir gemi batırır. En yüksek seviyedeki gemiler asla seçilmez; onlardan başka gemi yoksa hiçbiri batmaz.
-// ships: ızgaradaki gemiler (sandıksız) -> batacak gemi ya da null
-export const pickVictim = (ships, rnd = Math.random()) => {
-  const top = Math.max(...ships.map((s) => Number(s.level)));
-  const weak = ships.filter((s) => Number(s.level) < top);
-  return weak.length ? weak[Math.floor(rnd * weak.length)] : null;
-};
-export const rollLoot = (isTough, rnd = Math.random(), rich = false) => rollPrize(isTough ? TOUGH_PRIZES : FLEET_PRIZES, rich, rnd);
+// --- Oyuncu seviyesi --- her seviyede elmas ve altın, her beşincide büyük ödül: bol elmas ve LEVEL_BOOST kadar 5x altın
+export const levelGems = (level) => (level % 5 === 0 ? level * 5 : level + 5);
+export const LEVEL_BOOST = 60e3;
 
 // --- Denizaltı teklifleri --- normal fiyatın %40-60 altında. Gemi ve sandıklar oyuncunun o anki market fiyatından hesaplanır.
-const GEM_SECONDS = 24; // 30 sn'lik 5x altın düğmesinde 1 elmasın getirdiği kazanç (sn)
+const GEM_SECONDS = 24; // 1 dakikalık 5x altın düğmesinde 1 elmasın getirdiği kazanç (sn)
 const DEAL = 0.4;
 const MIN_SHIP_DEAL = 3; // değeri bundan az elmas eden gemi (ilk seviyeler) teklif edilmez, pahalıya gelirdi
 const MAX_SHIP_DEAL = 10;
@@ -184,9 +122,9 @@ const MAX_SHIP_DEAL = 10;
 // marketRate: Tüccar Mührü indirimi
 export const makeOffers = ({ maxLevel, income, purchaseCounts, gemHeat = 0, marketRate = 1 }) => {
   const list = [
-    { icon: 'roket', title: 'Rüzgârın Gücü', desc: '3 dakika 2x hız', cost: 5, normal: 12, slots: 0, speed: 180e3 },
+    { icon: 'roket', title: 'Rüzgârın Gücü', desc: '3 dakika 2x hız', cost: 5, normal: 15, slots: 0, speed: 180e3 },
     { icon: 'kese', title: 'Korsan Hazinesi', desc: '1 dakika 5x altın', cost: 6, normal: 10, slots: 0, income: 60e3 },
-    { icon: 'simsek', title: 'Fırtına Paketi', desc: '1 dakika 5x altın ve 2x hız birlikte', cost: 8, normal: 14, slots: 0, income: 60e3, speed: 60e3 },
+    { icon: 'simsek', title: 'Fırtına Paketi', desc: '1 dakika 5x altın ve 2x hız birlikte', cost: 8, normal: 15, slots: 0, income: 60e3, speed: 60e3 },
     { icon: 'elmas', title: 'Elmas Takası', desc: '5 elmas', gold: goldForGems(GEM_PACKS[0][1] * 0.75, income, gemHeat), normal: goldForGems(GEM_PACKS[0][1], income, gemHeat), slots: 0, gems: 5 },
   ];
   const ships = (count, back, make) => {

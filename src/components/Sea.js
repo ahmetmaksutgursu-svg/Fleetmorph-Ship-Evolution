@@ -54,6 +54,10 @@ const shine = (color, size, blur) => (i, a, b, c) => <i key={i} className="sea-p
 const leaves = (colors, size) => (i, a, b, c) => <i key={i} className="sea-yaprak" style={{ left: `${a * 104 - 2}%`, width: size + c * 4, height: size + c * 4, background: colors[i % colors.length], opacity: 0.8, '--kay': `${20 + b * 34}px`, animationDuration: `${12 + b * 9}s`, animationDelay: `${-c * 21}s` }} />;
 const mist = (cls, color, left, top, time, delay, width) => <i key={`${cls}${left}${top}`} className={cls} style={{ left, top, width, background: `radial-gradient(closest-side, ${color}, transparent)`, animationDuration: `${time}s`, animationDelay: `${delay}s` }} />;
 const EXTRA = {
+  zumrut: () => [...spread(13, shine('#e9ff8f', 5, 74)), ...spread(6, leaves(['#7fd89a', '#b6e88a', '#4fb98a'], 6)).map((e) => React.cloneElement(e, { key: `y${e.key}` }))], // ateş böcekleri ve düşen yapraklar
+  kristal: () => [mist('sea-perde', 'rgba(214,120,255,.24)', '22%', '6%', 11, 0, '40%'), mist('sea-perde', 'rgba(120,220,255,.20)', '44%', '50%', 13, -6, '42%'), ...spread(16, shine('#ffe6ff', 4, 72))],
+  gokyuzu: () => [mist('sea-sis', 'rgba(255,255,255,.34)', '2%', '10%', 24, 0), mist('sea-sis', 'rgba(255,255,255,.28)', '8%', '46%', 30, -12), mist('sea-sis', 'rgba(255,255,255,.34)', '0%', '74%', 26, -19), ...spread(8, shine('#fff6cf', 4, 74))],
+  sonsuz: () => [...spread(14, shine('#ffe3a0', 4, 74)), <div key="s" className="sea-sakin">{spread(8, shine('#cfd4ff', 3, 75))}</div>],
   atlantis: () => [...spread(13, (i, a, b, c) => <i key={`k${i}`} className="sea-kabar" style={{ left: `${3 + a * 94}%`, width: 5 + c * 8, height: 5 + c * 8, '--kay': `${b * 50 - 25}px`, animationDuration: `${10 + b * 8}s`, animationDelay: `${-c * 18}s` }} />), ...spread(7, shine('#ffe6a8', 4, 72))],
   kutup: () => [mist('sea-perde', 'rgba(80,240,176,.30)', '26%', '4%', 9, 0, '34%'), mist('sea-perde', 'rgba(140,130,240,.28)', '46%', '34%', 12, -5, '32%'), mist('sea-perde', 'rgba(80,226,200,.24)', '30%', '52%', 10, -7, '34%'), ...spread(9, shine('#d8fff0', 3, 74))],
   sakura: () => spread(15, leaves(['#ffd3de', '#ffc0d0', '#fdeaee'], 7)),

@@ -498,6 +498,183 @@ def zafer():  # görevlerin tamamını bitirene verilen tema: safir su, mermer k
     return birles(su, k, nes)
 
 
+# --- Limanların denizleri. Adalar aynı resimden, aynalanıp çevrilerek yeni bir koya döner; üstlerine limanın kendi nesneleri çizilir. ---
+def poli(t, pts, c, a=1.0):
+    """Kenarı yumuşak dolu çokgen."""
+    p = np.array(pts, np.float32); x0, y0 = np.maximum(np.floor(p.min(0)).astype(int) - 2, 0); x1, y1 = np.minimum(np.ceil(p.max(0)).astype(int) + 3, N)
+    if x1 <= x0 or y1 <= y0: return
+    m = np.zeros((y1 - y0, x1 - x0), np.uint8); cv2.fillPoly(m, [np.round((p - [x0, y0]) * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    m = (m.astype(np.float32) / 255 * a)[..., None]; c = renk(c) if isinstance(c, str) else c
+    t[y0:y1, x0:x1] = t[y0:y1, x0:x1] * (1 - m) + np.clip(c, 0, 1) * m
+
+
+def yerler(tohum, adet, aralik, maske):
+    """Birbirine aralik pikselden yakın olmayan, maskenin izin verdiği rastgele yerler (yukarıdan aşağı sıralı)."""
+    r = np.random.default_rng(tohum); o = []
+    for _ in range(adet * 60):
+        x, y = r.random(2) * (N - 40) + 20
+        if r.random() < maske[int(y), int(x)] and all((x - a) ** 2 + (y - b) ** 2 > aralik ** 2 for a, b in o): o.append((x, y))
+        if len(o) >= adet: break
+    return sorted(o, key=lambda q: q[1]), r
+
+
+def billur(t, x, y, h, w, a, c):
+    """Yüzeyli kristal: (x, y) kökü, h boyu, a eğimi."""
+    ca, sa = np.cos(a), np.sin(a); P = lambda q: [(x + u * w * ca + v * h * sa, y + u * w * sa - v * h * ca) for u, v in q]; c = renk(c)
+    poli(t, [(p + 3, q + 3) for p, q in P([(-.55, 0), (-.6, .7), (0, 1), (.6, .7), (.55, 0)])], '0a0618', .30)
+    poli(t, P([(-.66, -.04), (-.7, .72), (0, 1.07), (.7, .72), (.66, -.04)]), c * .32)
+    for q, k in (([(-.5, 0), (-.5, .7), (-.12, .62), (-.12, 0)], 1.25), ([(-.12, 0), (-.12, .62), (.5, .7), (.5, 0)], .72), ([(-.5, .7), (0, 1), (-.12, .62)], 1.7), ([(0, 1), (.5, .7), (-.12, .62)], 1.02)):
+        poli(t, P(q), c * k + (.12 if k > 1.2 else 0))
+    poli(t, P([(-.42, .1), (-.42, .62), (-.32, .6), (-.32, .1)]), 'ffffff', .55)
+
+
+def kume(t, x, y, b, r, renkler):
+    c = [renkler[r.integers(len(renkler))] for _ in range(5)]
+    for k, (d, h, w, a) in enumerate(((-.55, .7, .30, -.55), (.55, .75, .30, .5), (-.25, 1.05, .34, -.2), (.28, .95, .32, .22), (0, 1.3, .40, .03))):
+        billur(t, x + d * b * .5, y + (.12 if k > 1 else 0) * b, h * b * (.85 + .3 * r.random()), w * b, a, c[k])
+
+
+def nilufer(t, x, y, b, r, cicek):
+    a0 = r.random() * 6.3; q = [(np.cos(a0 + .25 + i / 26 * 5.8), np.sin(a0 + .25 + i / 26 * 5.8)) for i in range(27)] + [(0, 0)]
+    for d, k, c in ((3, 1.0, '06302a'), (0, 1.06, '1d5a34'), (0, .95, '54a84e')): poli(t, [(x + b * k * u, y + d + b * k * .84 * v) for u, v in q], c, .35 if d else 1)
+    poli(t, [(x - b * .12 + b * .66 * u, y - b * .10 + b * .54 * v) for u, v in q], '86cc62', .75)
+    for i in range(3, 27, 4): u, v = q[i]; poli(t, [(x, y), (x + b * .8 * u, y + b * .68 * v), (x + b * .8 * u + 1, y + b * .68 * v + 1)], '2c7038', .7)
+    if cicek:
+        for n, R, c in ((8, .62, cicek), (6, .40, 'fff0f6')):
+            for i in range(n):
+                a = i / n * 6.283 + R; poli(t, [(x, y)] + [(x + b * R * (np.cos(a + d) * k), y - b * .08 + b * R * .9 * np.sin(a + d) * k) for d, k in ((-.42, .62), (0, 1), (.42, .62))], c)
+        poli(t, [(x + b * .15 * np.cos(i), y - b * .08 + b * .13 * np.sin(i)) for i in np.linspace(0, 6.2, 12)], 'ffd54a')
+
+
+def zumrut():  # 2. liman: ormanın içindeki yeşil lagün; nilüferler, ışıyan mantarlar, ateş böcekleri
+    ton = np.clip(derin + .12 * (gurultu(201, 4) - .5), 0, 1)
+    su = gecis(ton, [(0, 'd4f8b0'), (.06, '8ee8a8'), (.18, '3fcf9c'), (.42, '17a884'), (.75, '0d8470'), (1, '0a6a60')])
+    su *= (1 - .36 * golge)[..., None]
+    f, _, _ = hucre(202, 520, .11); ag = blur(st(.17, 0, f) * st(.35, .8, gurultu(203, 6)), 1.1)
+    su = ekran(su, (ag * (.10 + .24 * st(160, 10, uzak)) * (1 - K))[..., None] * renk('d8ffc0'))
+    su = ekran(su, kopuk[..., None] * 1.6 * renk('e4ffd8')); su = ekran(su, parilti(204, .79, .11)[..., None] * renk('f4ffc0') * .42)
+    n, ny = gurultu(205, 8, 4), np.clip(isik * 1.06, 0, 1)
+    koyu = gecis(ny, [(0, '04241a'), (.35, '0d5a34'), (.6, '1f8f48'), (.82, '6cca5a'), (1, 'daf59a')])
+    cic = gecis(ny, [(0, '3c0f3a'), (.35, '8c2f7c'), (.6, 'd65cae'), (.82, 'f7a2d2'), (1, 'ffe6f4')])
+    bitki = karis(koyu, cic, st(.63, .69, n) * .92)
+    kumr = gecis(isik_t, [(0, '5c4a2c'), (.6, 'b8a468'), (.85, 'e9dca0'), (1, 'fbf6cc')])
+    kumr = karis(kumr, renk('6fae52'), st(.52, .66, gurultu(206, 13, 4)) * .65)      # yosun tutmuş kumsal
+    k = karis(karis(im * renk('e4f4c0'), kumr, KUM), bitki, BITKI)
+    nes = karis(im * renk('c8f4c8'), gecis(isik, [(0, '0d5a4a'), (.5, '6cc48a'), (1, 'fff0c0')]), .35)
+    t = birles(su, k, nes); acik = (1 - K) * (uzak > 20) * (uzak < 88) * (np.abs(xx - .5) > .10)
+    o, r = yerler(207, 90, 27, acik)
+    for i, (x, y) in enumerate(o): nilufer(t, x, y, 8 + 9 * r.random(), r, [None, 'ff7ab8', None, 'ffb0dc', 'fff0a0'][i % 5])
+    o, r = yerler(208, 60, 34, BITKI)
+    for x, y in o:
+        b = 7 + 6 * r.random(); c = ['ff5a6a', '5af0d8', 'ffb84a', 'c87aff'][r.integers(4)]
+        poli(t, [(x - b * .25, y), (x - b * .2, y + b), (x + b * .3, y + b), (x + b * .25, y)], 'f4ecd8')
+        for R, q in ((1.12, renk(c) * .35), (1, renk(c)), (.62, renk(c) * .7 + .3)): poli(t, [(x + b * R * np.cos(a) - (1 - R) * b * .4, y + b * R * .74 * np.sin(a) - (1 - R) * b * .4) for a in np.linspace(0, 6.2, 22)], q)
+        for d, e in ((-.4, -.2), (.3, -.35), (.1, .25)): poli(t, [(x + b * (d + .15 * np.cos(a)), y + b * (e + .12 * np.sin(a))) for a in np.linspace(0, 6, 9)], 'fffbe8')
+    t = ekran(t, isiklar(o[::4], 26, '7affd0') * .28)
+    t = ekran(t, yildizlar(209, 420, 1.35, ['f6ff8a', 'd8ff70', 'fff4b0'], np.clip(BITKI + (uzak < 60) * 1.0, 0, 1)) * .95)
+    return t[:, ::-1]
+
+
+def kristal():  # 3. liman: ametist mağarasının ağzı; adaların bitkisi yer yer dev kristallere döner, su alttan aydınlanır
+    ton = np.clip(derin + .14 * (gurultu(211, 4) - .5), 0, 1)
+    su = gecis(ton, [(0, 'ffd8fb'), (.06, 'd69cf4'), (.18, '8f6ae6'), (.42, '5a48c8'), (.75, '3c34a0'), (1, '2e2a86')])
+    su *= (1 - .40 * golge)[..., None]
+    f, no, r = hucre(212, 300, .10); var = r.random(no.max() + 1)[no]                  # suyun altındaki kesme taş yüzeyler
+    su = ekran(su, (st(.10, 0, f) * (.16 + .30 * st(170, 10, uzak)) * (1 - K))[..., None] * renk('9fe8ff'))
+    su *= (.88 + .24 * var)[..., None]
+    su = ekran(su, kopuk[..., None] * 1.7 * renk('f0d8ff')); su = ekran(su, parilti(213, .79, .11)[..., None] * renk('c0f0ff') * .46)
+    n = gurultu(214, 8, 4)
+    mor = gecis(isik, [(0, '160a34'), (.35, '3e2478'), (.6, '7448b8'), (.82, 'b88ae8'), (1, 'f4dcff')])
+    cam = gecis(isik, [(0, '062a44'), (.35, '14648c'), (.6, '34a4c4'), (.82, '8ae4ec'), (1, 'eaffff')])
+    bitki = karis(mor, cam, st(.50, .58, n))
+    fc, _, _ = hucre(215, 700, .04)
+    kumr = gecis(np.clip(isik_t - .10 * st(.12, 0, fc), 0, 1), [(0, '4a3a74'), (.6, 'a894d0'), (.85, 'e2d4f6'), (1, 'fdf6ff')])
+    k = karis(karis(im * renk('d8c4ff'), kumr, KUM_T), bitki, BITKI_T)
+    k = ekran(k, (st(8, 0, ic) * kara)[..., None] * renk('c8a0ff') * .35); k = ekran(k, isiklar(EVLER, 30, 'ff9ae8') * .5)
+    nes = karis(gecis(isik, [(0, '2a1a68'), (.45, '7a5ad8'), (.75, '8ad8f0'), (1, 'ffffff')]), im * renk('d8b8ff'), .30)
+    t = birles(su, k, nes); R = ['c87aff', '7ae0ff', 'ff8ad8', '9a8aff', '8affe8']
+    o, r = yerler(216, 46, 52, np.clip(BITKI * .9 + (1 - K) * (uzak > 12) * (uzak < 70) * (np.abs(xx - .5) > .12) * .5, 0, 1))
+    t = ekran(t, isiklar(o[::2], 40, 'b87aff') * .24 + isiklar(o[1::2], 40, '5ad8ff') * .24)
+    t = t[::-1, ::-1].copy()                                       # kristaller çevrilmiş resme çizilir ki baş aşağı durmasın
+    for x, y in [(N - x, N - y) for x, y in o[::-1]]: c = R[r.integers(5)]; kume(t, x, y + 8, 17 + 17 * r.random(), r, [c, c, R[r.integers(5)]])
+    return ekran(t, yildizlar(217, 260, 1.5, ['ffffff', 'e0d0ff', 'c0f8ff'], np.clip(K + (uzak < 70), 0, 1)[::-1, ::-1]) * .9)
+
+
+def bulutla(t, tohum, noktalar, r0, r1, c0='b8cdea', c1='ffffff', a=.96):
+    """Yukarıdan görülen kabarık bulutlar: her nokta bir yığın yumru; gölge alta düşer."""
+    r = np.random.default_rng(tohum); yuk = np.zeros((N, N), np.float32); my = np.zeros((N, N), np.float32)
+    for x, y in noktalar:
+        b = r0 + (r1 - r0) * r.random()
+        for _ in range(22):
+            u, w = np.clip(r.normal(0, .5, 2), -.95, .95) * b; q = b * (.52 - .30 * np.hypot(u, w) / b) * (.75 + .5 * r.random()); px, py = x + u * 1.25, y + w * .8
+            x0, x1, y0, y1 = max(0, int(px - q) - 1), min(N, int(px + q) + 2), max(0, int(py - q) - 1), min(N, int(py + q) + 2)
+            if x1 <= x0 or y1 <= y0: continue
+            gx, gy = np.meshgrid((np.arange(x0, x1) - px) / q, (np.arange(y0, y1) - py) / q); d = 1 - gx * gx - gy * gy
+            yuk[y0:y1, x0:x1] = np.maximum(yuk[y0:y1, x0:x1], np.sqrt(np.maximum(d, 0)) * q); my[y0:y1, x0:x1] = np.maximum(my[y0:y1, x0:x1], np.clip(d * q * .35, 0, 1))
+    g = blur(np.roll(np.roll(my, 12, 0), 7, 1), 7); t = t * (1 - .24 * g * (1 - my))[..., None]
+    y2 = blur(yuk, 2.6) + .5 * blur(yuk, 6); gy, gx = np.gradient(y2); l = np.clip(.62 - .34 * gx - .42 * gy + .012 * y2, 0, 1)
+    return karis(t, gecis(l, [(0, c0), (.45, 'dfeafa'), (.72, c1), (1, 'fffdf4')]), blur(my, 1.6) * a)
+
+
+def gokyuzu():  # 4. liman: bulutların üstünde yüzen adalar; deniz yerine gökyüzü, kıyılarda bulut kümeleri, mermer ve altın
+    ton = np.clip(derin + .10 * (gurultu(221, 4) - .5), 0, 1)
+    su = gecis(ton, [(0, 'cdeeff'), (.10, '9cd8fb'), (.30, '66b8f4'), (.6, '3f94e6'), (1, '2f7cd6')])
+    su = ekran(su, (st(.45, .95, gurultu(222, 3, 5, 1.0, 1.8)) * .34)[..., None] * renk('ffd8c0'))
+    tel = st(.52, .86, gurultu(223, 3, 5, .7, 3.6)); su = karis(su, renk('f4faff'), tel * .42)   # yüksekten geçen tül bulut
+    g = blur(np.roll(np.roll(kara, 34, 0), 16, 1), 12) * (1 - K); su *= (1 - .30 * g)[..., None]      # adalar yüksekte: gölge uzağa düşer
+    n, ny = gurultu(224, 9, 4), np.clip(isik * 1.08, 0, 1)
+    yes = gecis(ny, [(0, '0f3a3c'), (.35, '22806a'), (.6, '4fb884'), (.82, 'a8e49a'), (1, 'f4ffd0')])
+    alt = gecis(ny, [(0, '5a3410'), (.35, 'b07a22'), (.6, 'e8b43e'), (.82, 'ffe07e'), (1, 'fffbdc')])
+    bitki = karis(yes, alt, st(.58, .66, n) * .95)
+    damar = np.abs(gurultu(225, 5, 5, 1.0, 1.6) - .5)
+    kumr = gecis(np.clip(isik_t - .14 * st(.02, 0, damar), 0, 1), [(0, '7c86a4'), (.6, 'c8d0e4'), (.85, 'f4f6fc'), (1, 'ffffff')])
+    k = karis(karis(im * renk('fff4e4'), kumr, KUM_T), bitki, BITKI_T)
+    k = karis(k, renk('f0bc4a'), blur(st(3, 5, ic) * st(9, 7, ic) * kara, .7) * KUM * .92); k = ekran(k, isiklar(EVLER, 26, 'ffe08a') * .35)
+    t = karis(su, k, K)
+    kiyi = (1 - K) * (uzak > 10) * (uzak < 105) * (np.abs(xx - .5) > .125)
+    o, _ = yerler(226, 105, 30, kiyi); t2 = bulutla(t, 227, o, 15, 34)
+    t = karis(t2, k, K * st(1, 9, ic))                                             # bulut kıyıyı sarar, adanın üstüne taşmaz
+    o, _ = yerler(228, 9, 120, (np.abs(xx - .5) < .11).astype(np.float32)); t = bulutla(t, 229, o, 7, 15, a=.50)
+    return ekran(t, yildizlar(230, 90, 1.5, ['fff6d0', 'ffffff'], K) * .8)[::-1]
+
+
+def sonsuz():  # 5. liman: evrenin kıyısı; ortada altın usturlap halkaları ve takımyıldızlar, adalarda ışıyan bitkiler
+    n1, n2, n3 = gurultu(231, 2, 5), gurultu(232, 3, 5), gurultu(233, 7, 5); kenar = st(.08, .40, np.abs(xx - .5 + .05 * np.sin(yy * 6)))
+    su = gecis(np.clip(.25 + .5 * n1 + .15 * kenar, 0, 1), [(0, '0a0524'), (.4, '1a0c4a'), (.7, '321a78'), (1, '4a2a9c')])
+    su = ekran(su, (st(.42, .9, n2) * (.35 + .65 * kenar))[..., None] * renk('d03a9c') * .62)
+    su = ekran(su, (st(.45, .95, 1 - n2 * .6 - n3 * .4 + .1) * (.30 + .70 * kenar))[..., None] * renk('1a8ad0') * .62)
+    su = ekran(su, yildizlar(234, 1400, .7, ['ffffff', 'ffe8b8', 'c8dcff'], 1 - K) * .8); su = ekran(su, yildizlar(235, 46, 2.0, ['fff0c0', 'e0f0ff'], 1 - K) * .85)
+    def usturlap(m, S):
+        for cy, R in ((512, 128), (172, 74), (852, 74)):
+            for r, w in ((1, 3), (.90, 1), (.62, 2), (.30, 2)): cv2.circle(m, (512 * S, cy * S), int(R * r * S), 255, w * S, cv2.LINE_AA)
+            for i in range(48):
+                a = i * np.pi / 24; q = .90 if i % 4 else .80; cv2.line(m, (int((512 + R * q * np.cos(a)) * S), int((cy + R * q * np.sin(a)) * S)), (int((512 + R * np.cos(a)) * S), int((cy + R * np.sin(a)) * S)), 220, S, cv2.LINE_AA)
+            for i in range(8):
+                a = i * np.pi / 4; L = .60 if i % 2 else .88
+                for d in (-1, 1): cv2.line(m, (int((512 + R * .09 * np.cos(a + d * 1.57)) * S), int((cy + R * .09 * np.sin(a + d * 1.57)) * S)), (int((512 + R * L * np.cos(a)) * S), int((cy + R * L * np.sin(a)) * S)), 230, S, cv2.LINE_AA)
+            cv2.ellipse(m, (512 * S, cy * S), (int(R * 1.16 * S), int(R * .40 * S)), -24, 0, 360, 200, S, cv2.LINE_AA)
+    u_ = cizgi(usturlap, bl=.8) * (.60 + .40 * n3) * (1 - K); su = karis(su, renk('ffd468'), u_ * .72); su = ekran(su, (blur(u_, 8) * .55)[..., None] * renk('ff9a3a'))
+    o, r = yerler(236, 70, 58, (1 - K) * (np.abs(xx - .5) > .15) * (uzak > 14))
+    def takim(m, S):
+        for i, (x, y) in enumerate(o):
+            for _, a, b in sorted(((x - a) ** 2 + (y - b) ** 2, a, b) for a, b in o[i + 1:])[:1]:
+                if (x - a) ** 2 + (y - b) ** 2 < 120 ** 2: cv2.line(m, (int(x * S), int(y * S)), (int(a * S), int(b * S)), 200, S, cv2.LINE_AA)
+    su = ekran(su, (cizgi(takim, bl=.6) * (1 - K))[..., None] * renk('ffe0a0') * .62); su = ekran(su, isiklar(o, 9, 'fff0c8'))
+    su *= (1 - .45 * golge)[..., None]; su = ekran(su, (np.exp(-uzak / 11) * (1 - K))[..., None] * renk('ffb84a') * .62)
+    su = ekran(su, blur(kopuk, 1.2)[..., None] * .8 * renk('c0a8ff'))
+    tur = gecis(isik, [(0, '041a3a'), (.35, '0c4a7c'), (.6, '1c94b4'), (.82, '6ae8e0'), (1, 'f0fff0')])
+    pem = gecis(isik, [(0, '24083c'), (.35, '6a1c84'), (.6, 'c23cb4'), (.82, 'ff8ad8'), (1, 'fff0ff')])
+    bitki = karis(tur, pem, st(.46, .56, gurultu(237, 8, 4)))
+    kumr = gecis(np.clip(isik_t + .10 * (gurultu(238, 22, 4) - .5), 0, 1), [(0, '1c1040'), (.6, '4a3480'), (.85, '7c62b4'), (1, 'b8a0e4')])
+    k = karis(karis(im * renk('b8a4ff'), kumr, KUM_T), bitki, BITKI_T)
+    k = ekran(k, yildizlar(239, 700, .7, ['fff0c0', 'ffffff'], KUM_T) * .8)
+    k = karis(k, renk('ffcf5a'), blur(st(2, 4, ic) * st(9, 7, ic) * kara, .7) * .95); k = ekran(k, isiklar(EVLER, 32, 'ffcf6a') * .65)
+    nes = karis(gecis(isik, [(0, '1c0c50'), (.45, '6a3ac0'), (.75, 'ff9ac8'), (1, 'fff0c0')]), im * renk('c8a8ff'), .25)
+    t = birles(su, k, nes); o, r = yerler(240, 16, 110, BITKI)
+    for x, y in o: kume(t, x, y + 6, 13 + 10 * r.random(), r, ['ffd45a', 'ffe9a0', '6af0ff'])
+    return ekran(t, isiklar(o, 40, 'ffd45a') * .30)[:, ::-1]
+
+
 def uzay(cikti):  # Space.js'in gezegen yüzeyi (yatayda dikişsiz) ve halkası
     G, Y = 768, 192; r = np.random.default_rng(9); x = np.linspace(0, 2 * np.pi, G, False)[None, :]; y = np.linspace(0, 1, Y)[:, None]
     kay = sum(a * np.sin(k * x + p + y * q) for a, k, p, q in zip((.022, .014, .010, .007), (2, 3, 5, 9), r.random(4) * 6, (9, -14, 22, 30)))
@@ -511,12 +688,13 @@ def uzay(cikti):  # Space.js'in gezegen yüzeyi (yatayda dikişsiz) ve halkası
 
 
 TEMALAR = {'gunbatimi': gunbatimi, 'mehtap': mehtap, 'buzul': buzul, 'volkan': volkan, 'galaksi': galaksi,
-           'atlantis': atlantis, 'kutup': kutup, 'sakura': sakura, 'hayalet': hayalet, 'sonbahar': sonbahar, 'lavanta': lavanta, 'vaha': vaha, 'yagmur': yagmur, 'zafer': zafer}
+           'atlantis': atlantis, 'kutup': kutup, 'sakura': sakura, 'hayalet': hayalet, 'sonbahar': sonbahar, 'lavanta': lavanta, 'vaha': vaha, 'yagmur': yagmur, 'zafer': zafer,
+           'zumrut': zumrut, 'kristal': kristal, 'gokyuzu': gokyuzu, 'sonsuz': sonsuz}
 if __name__ == '__main__':
     cikti = sys.argv[1]; os.makedirs(cikti, exist_ok=True)
     if 'uzay' in sys.argv: uzay(cikti); sys.exit()
     for ad in sys.argv[2:] or TEMALAR:
-        t = (np.clip(TEMALAR[ad](), 0, 1) * 255 + .5).astype(np.uint8)
+        t = (np.clip(TEMALAR[ad]().copy(), 0, 1) * 255 + .5).astype(np.uint8)
         yol = os.path.join(cikti, ad + '.webp')
         Image.fromarray(t).save(yol, quality=82, method=6)
         print(ad, os.path.getsize(yol) // 1024, 'KB')

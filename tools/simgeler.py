@@ -408,17 +408,23 @@ KORSAN = dict(
     lavanta=dict(yelken='#6c5a9e', on='#8a78bc', kenar='#231a40', govde='#9a7458', tahtaE='#2e1c1c', direk='#b08c70', flama='#f0e4ff', serit='#e2d4fa', top='#33233a'),
     vaha=dict(yelken='#c79a52', on='#e4bd74', kenar='#4a2f10', govde='#a8682e', tahtaE='#381c08', direk='#8a5a2a', flama='#2fa39c', serit='#fff0c0', top='#3a2008'),
     yagmur=dict(yelken='#4c6476', on='#637e90', kenar='#16232e', govde='#6e5a48', tahtaE='#1e1610', direk='#7d6a56', flama='#ffc070', serit='#c4d6de', top='#1e2228'),
-    zafer=dict(yelken='#e9e4f0', on='#ffffff', kenar='#4a3a1c', govde='#2c5c9c', tahtaE='#0e2140', direk='#c9a04a', flama='#ffcf5a', serit='#ffdf90', top='#8a6420'))
-# Melih Tuğra'nın kalyonu her temada kızıl yelkenlidir; gövde temaya uyar
-MELIH = {k: dict(v, yelken='#8f1420', on='#b01c28', kenar='#2c0408', flama='#1a1c24', govde={'mercan': '#3b3540', 'gunbatimi': '#5a2a4a', 'mehtap': '#1f3560', 'buzul': '#3f7598', 'volkan': '#2a2022', 'galaksi': '#2f2950', 'atlantis': '#1f4a4e', 'kutup': '#1c3a5a', 'sakura': '#5e2c3c', 'hayalet': '#26302f', 'sonbahar': '#4a2616', 'lavanta': '#3c3058', 'vaha': '#5a3a1c', 'yagmur': '#2c3a46', 'zafer': '#23406e'}[k], direk='#c9952e', serit=G, top=v['top'] if k in ('mehtap', 'galaksi') else '#ff7a1e', tahtaE='#0d0a10') for k, v in KORSAN.items()}
+    zafer=dict(yelken='#e9e4f0', on='#ffffff', kenar='#4a3a1c', govde='#2c5c9c', tahtaE='#0e2140', direk='#c9a04a', flama='#ffcf5a', serit='#ffdf90', top='#8a6420'),
+    zumrut=dict(yelken='#2f7d45', on='#4aa95a', kenar='#0a2c16', govde='#7a5230', tahtaE='#1c1408', direk='#8a6a3c', flama='#ff7ab8', serit='#c8f56a', top='#d8ff70'),
+    kristal=dict(yelken='#7a4ad0', on='#a87af0', kenar='#1e0c44', govde='#4a3a9a', tahtaE='#140a34', direk='#c8b8f0', flama='#ff8ad8', serit='#8aeaff', top='#8aeaff'),
+    gokyuzu=dict(yelken='#cfe4fa', on='#ffffff', kenar='#2a5a9a', govde='#4a92e0', tahtaE='#0e2c5a', direk='#e8b84a', flama='#ffb43a', serit='#ffd870', top='#ffe9a0'),
+    sonsuz=dict(yelken='#2c1a6a', on='#43279a', kenar='#ffca50', govde='#1c1248', tahtaE='#d89a2a', direk='#ffcf5a', flama='#ff5ac0', serit='#ffe08a', top='#7af0ff'))
+# Kaptanların kalyonu her temada kızıl yelkenlidir; gövde temaya uyar
+USTA = {k: dict(v, yelken='#8f1420', on='#b01c28', kenar='#2c0408', flama='#1a1c24', govde={'mercan': '#3b3540', 'gunbatimi': '#5a2a4a', 'mehtap': '#1f3560', 'buzul': '#3f7598', 'volkan': '#2a2022', 'galaksi': '#2f2950', 'atlantis': '#1f4a4e', 'kutup': '#1c3a5a', 'sakura': '#5e2c3c', 'hayalet': '#26302f', 'sonbahar': '#4a2616', 'lavanta': '#3c3058', 'vaha': '#5a3a1c', 'yagmur': '#2c3a46', 'zafer': '#23406e', 'zumrut': '#1f4a30', 'kristal': '#33206e', 'gokyuzu': '#1f5596', 'sonsuz': '#150d38'}[k], direk='#c9952e', serit=G, top=v['top'] if k in ('mehtap', 'galaksi', 'kristal', 'sonsuz') else '#ff7a1e', tahtaE='#0d0a10') for k, v in KORSAN.items()}
 
 
-# Korsan Emirhan'ın gemisi: siyah yelken, altın kenar, turkuaz flama
-EMIRHAN = {k: dict(v, yelken='#191d28', on='#232938', kenar='#d99a1f', flama='#19c2b0', serit=G, direk='#b98a3c', top='#19c2b0') for k, v in MELIH.items()}
+# Filo liderinin gemisi: siyah yelken, altın kenar, turkuaz flama
+LIDER = {k: dict(v, yelken='#191d28', on='#232938', kenar='#d99a1f', flama='#19c2b0', serit=G, direk='#b98a3c', top='#19c2b0') for k, v in USTA.items()}
 
 
 def korsan(s, tema='mercan', usta=False, renk=None):
-    r = renk or (MELIH if usta else KORSAN)[tema]; tahtaE = r['tahtaE']
+    r = renk or (USTA if usta else KORSAN)[tema]; tahtaE = r['tahtaE']
+    if tema == 'sonsuz':  # yörünge halkasının arka yarısı
+        s.glow(rot(ell(0, K + 10, 188, 60, 60, 180, 360), -16, 0, K + 10), '#ffd45a', 6, .9)
     for x, ust, alt in ((-88, -150, 70), (30, -178, 70), (122, -112, 60)):  # direkler
         s.plate(rect(x, K + (ust + alt) / 2, 13, alt - ust, 4), r['direk'], b=5, sh=5, o=3.4, edge=tahtaE)
     s.plate([(30, K - 182), (92, K - 168), (72, K - 154), (94, K - 138), (30, K - 142)], r['flama'], b=5, sh=5, o=3.4, edge='#4a0a08')
@@ -457,6 +463,28 @@ def korsan(s, tema='mercan', usta=False, renk=None):
         for x, y, z in ((-112, -92, 6), (-66, -40, 5), (-104, -14, 4), (-20, -108, 5), (92, -112, 6), (88, -14, 5), (-24, -6, 4), (140, -54, 5), (112, -10, 4)): s.plate(yildiz(x, K + y, z * 1.7, .35, 4), '#ffffff', b=1, sh=0, o=0); s.glow(ell(x, K + y, 2), '#bfe6ff', 3, .7, True)
     elif tema == 'gunbatimi':  # fenerler
         for x in (-150, 164): s.orb(x, K + 4, 14, '#ffc46a')
+    elif tema == 'zumrut':  # direklere sarılan sarmaşık, güvertede ışıyan mantarlar
+        for x, y0, y1 in ((-88, -140, 30), (122, -100, 26)):
+            s.line(spline([(x + (13 if i % 2 else -13), K + y) for i, y in enumerate(range(y0, y1, 24))], 8), '#8fe04a', 7, 1, lit=.3)
+            for i, y in enumerate(range(y0 + 8, y1, 26)): d = 1 if i % 2 else -1; s.plate(rot(ell(x + d * 22, K + y, 15, 8), d * -28, x, K + y), '#7ad84a', b=5, sh=3, o=2.4, edge='#0f3a16')
+        for x, y in ((-26, -100), (96, -20), (-108, -92), (92, -110)): s.plate(yildiz(x, K + y, 13, .55, 5), '#ffa8d4', b=3, sh=2, o=2, edge='#7a1a4a')
+        for x, z, c in ((-160, 24, '#ff5a6a'), (-124, 17, '#5af0d8'), (164, 21, '#ffb84a')):
+            s.plate(rect(x, K + 8, z * .6, z * 1.3, 3), '#f4ecd8', b=4, sh=2, o=2.4, edge='#3a2412'); s.plate(ell(x, K - 8, z, z * .72), c, b=12, sh=4, o=3, edge='#2a100c', spec=1); s.glow(ell(x - z * .3, K - 13, z * .16), '#ffffff', 2, .8, True)
+    elif tema == 'kristal':  # gövdeden büyüyen kristaller
+        for x, y, w, h, a, c in ((-172, 0, 34, 92, -24, '#7ae0ff'), (-146, -8, 28, 72, 8, '#ff9ae0'), (172, 0, 32, 96, 26, '#7ae0ff'), (146, 4, 24, 62, -4, '#c89aff'), (-70, 128, 26, 60, 190, '#8aeaff'), (-20, 136, 30, 76, 178, '#d0a0ff'), (40, 132, 26, 58, 170, '#ff9ae0')):
+            s.shard(x, K + y, w, h, a, c, o=2.6, sh=4, edge='#1a0c40')
+        s.glow([(-180, K + 30), (0, K + 40), (186, K + 24)], '#8aeaff', 5, .6)
+    elif tema == 'gokyuzu':  # bulutların üstünde uçan gemi: yan kanat ve altındaki bulutlar
+        for i in range(3): s.plate([(-60 + 26 * i, K + 56), (-150 + 34 * i, K + 74 + 16 * i), (-176 + 44 * i, K + 108 + 14 * i), (-40 + 26 * i, K + 88)], ['#ffffff', '#ffe6a0', '#e2f0ff'][i], b=9, sh=6, o=3.2, edge='#2a5a9a', spec=.8)
+        for x, y, z in ((-150, 150, 34), (-104, 158, 42), (-46, 152, 38), (14, 160, 46), (74, 152, 38), (126, 156, 40), (166, 146, 26)): s.plate(ell(x, K + y, z, z * .72), '#ffffff', b=26, sh=4, o=2.6, edge='#8ab4e4', spec=.3)
+        for x in (-150, 164): s.orb(x, K + 6, 14, '#ffd45a')
+    elif tema == 'sonsuz':  # takımyıldızlı yelken, altın hale
+        q = [(-22, -104), (18, -116), (60, -100), (92, -112), (100, -40), (74, -8), (-20, -10)]
+        s.glow([(x, K + y) for x, y in q], '#ffd45a', 2.4, .8)
+        for x, y in q + [(-116, -96), (-70, -70), (-112, -30), (-76, -8), (146, -60), (112, -14)]: s.plate(yildiz(x, K + y, 11, .36, 4), '#fff4c8', b=1, sh=0, o=0); s.glow(ell(x, K + y, 3), '#ffe9a0', 3, .9, True)
+        s.glow([(-180, K + 30), (0, K + 40), (186, K + 24)], '#ffd45a', 5, .7)
+        s.glow(rot(ell(0, K + 10, 188, 60, 60, 0, 180), -16, 0, K + 10), '#ffd45a', 7, 1)
+        for x, y in ((-168, 74), (150, 34)): s.orb(x, K + y, 14, '#7af0ff')
     if not usta:
         return
     s.line([(-176, K + 26), (-140, K + 50), (0, K + 54), (130, K + 48), (184, K + 26)], G, 9, 1, lit=.4)
@@ -466,12 +494,12 @@ def korsan(s, tema='mercan', usta=False, renk=None):
     s.plate([(4, K - 112), (6, K - 136), (20, K - 122), (32, K - 142), (44, K - 122), (58, K - 136), (60, K - 112)], G, b=5, sh=4, o=2.8, edge=GD, spec=1)  # taç
 
 
-def melihgemi(s, tema='mercan'):  # Korsan Melih Tuğra: kızıl yelkenli, altın kaplamalı, zırhlı kalyon
+def kaptangemi(s, tema='mercan'):  # liman kaptanlarının gemisi: kızıl yelkenli, altın kaplamalı, zırhlı kalyon
     korsan(s, tema, True)
 
 
-def emirhangemi(s, tema='mercan'):  # Korsan Emirhan: saldıran filonun lideri
-    korsan(s, tema, False, EMIRHAN[tema])
+def lidergemi(s, tema='mercan'):  # saldıran filonun lideri
+    korsan(s, tema, False, LIDER[tema])
     s.plate([(30, K - 190), (112, K - 176), (84, K - 156), (114, K - 134), (30, K - 140)], '#19c2b0', b=6, sh=5, o=3.4, edge='#04403a', spec=.6)
     for x in (-150, 168): s.orb(x, K + 4, 15, '#3ff0dc')
     s.plate([(170, K + 10), (191, K - 26), (192, K + 32), (160, K + 58)], G, b=8, sh=5, o=4, edge=GD, spec=1)
@@ -527,53 +555,132 @@ def kaptan(s):
 
 
 
-def melih(s):  # Korsan Melih Tuğra: kızıl bandana, altın küpe, burma bıyık, yanakta yara
-    s.plate(spline([(-162, K + 186), (-138, K + 118), (-60, K + 90), (60, K + 90), (138, K + 118), (162, K + 186)], 10), '#23262f', b=18, sh=8, o=4.6, edge='#07090e')
-    s.plate([(-64, K + 98), (0, K + 170), (64, K + 98), (40, K + 84), (-40, K + 84)], '#e9dcbc', b=8, sh=4, o=3.6, edge='#4a3412')
+# ---- liman kaptanları (src/constants/pirates.js BOSSES) ve filonun lideri: ortak yüz, her birinin başlığı, sakalı ve ceketi ayrı ----
+def ceket(s, renk, kenar, yaka, apolet=None):
+    s.plate(spline([(-162, K + 186), (-138, K + 118), (-60, K + 90), (60, K + 90), (138, K + 118), (162, K + 186)], 10), renk, b=18, sh=8, o=4.6, edge=kenar)
+    s.plate([(-60, K + 98), (0, K + 170), (60, K + 98), (40, K + 84), (-40, K + 84)], yaka, b=8, sh=4, o=3.6, edge=kenar)
+    if apolet:
+        for d in (-1, 1):
+            s.plate(spline([(d * 88, K + 112), (d * 126, K + 104), (d * 156, K + 128), (d * 158, K + 152), (d * 118, K + 140)], closed=True), apolet, b=10, sh=5, o=3.6, edge=kenar, spec=1)
+
+
+def bakis(s, kas, egim=-15, kalin=14, bant=None, burun='#c98a5a'):  # kaşlar, gözler, burun; bant: göz bandının rengi
     for d in (-1, 1):
-        s.plate(spline([(d * 88, K + 112), (d * 126, K + 104), (d * 156, K + 128), (d * 158, K + 152), (d * 118, K + 140)], closed=True), G, b=10, sh=5, o=3.6, edge=GD, spec=1)
-    yuz(s, '#d99a68', K + 6)
-    s.plate(spline([(-60, K + 92), (-34, K + 82), (0, K + 90), (34, K + 82), (60, K + 92), (34, K + 134), (0, K + 160), (-34, K + 134)], closed=True), '#17181d', b=13, sh=5, o=4, edge='#05060a', spec=.4)
-    s.plate(spline([(-26, K + 84), (0, K + 90), (28, K + 80), (16, K + 104), (-14, K + 104)], closed=True), '#fff6e6', b=4, sh=0, o=3, edge='#3a0f10')
-    s.plate(rect(7, K + 94, 11, 13, 2), G, b=3, sh=0, o=1.6, edge=GD)
-    for d in (-1, 1):
+        if bant and d == 1:
+            s.line([(-96, K - 40), (38, K + 6), (98, K + 26)], '#0c0f16', 9, 1, lit=0)
+            s.plate(spline([(12, K - 10), (40, K - 16), (66, K - 4), (62, K + 28), (38, K + 42), (14, K + 24)], closed=True), bant, b=9, sh=4, o=3.4, edge='#05060a', spec=.9)
+            continue
         goz(s, d * 38, K + 12)
-        s.plate(rot(rect(d * 38, K - 14, 54, 15, 5), d * -17, d * 38, K - 14), '#121318', b=4, sh=0, o=2, edge='#05060a')
-        s.plate(spline([(0, K + 62), (d * 30, K + 54), (d * 64, K + 70), (d * 96, K + 46), (d * 104, K + 26), (d * 112, K + 50), (d * 84, K + 90), (d * 34, K + 86)], closed=True), '#17181d', b=10, sh=5, o=3.4, edge='#05060a', spec=.5)
-    s.plate(ell(0, K + 42, 19, 17), '#c47f50', b=11, sh=4, o=3, edge='#5a2a10')
-    s.line([(66, K - 6), (84, K + 34)], '#8f3a2c', 7, 1, lit=0)
-    for y in (4, 18):
-        s.line([(64, K + y + 4), (86, K + y - 4)], '#8f3a2c', 4, 1, lit=0)
-    s.plate(ell(-98, K + 52, 17), G, b=5, sh=4, o=3, edge=GD, hole=ell(-98, K + 52, 8), spec=1)
-    s.plate(spline([(98, K - 50), (150, K - 62), (184, K - 30), (156, K - 34), (170, K + 8), (132, K - 16), (100, K - 28)], closed=True), '#9c1722', b=9, sh=6, o=4, edge='#2c0408')
-    ust = spline([(-104, K - 22), (-108, K - 88), (-66, K - 152), (0, K - 172), (66, K - 152), (108, K - 88), (104, K - 22)], 12)
-    s.plate(ust + spline([(104, K - 22), (50, K - 48), (0, K - 54), (-50, K - 48), (-104, K - 22)], 10)[1:-1], '#c4202d', b=30, sh=8, o=5, edge='#2c0408', spec=.6)
-    s.line(spline([(-104, K - 36), (-50, K - 63), (0, K - 70), (50, K - 63), (104, K - 36)], 10), G, 10, 1, lit=.4)
-    kurukafa(s, 0, K - 118, .74)
+        s.plate(rot(rect(d * 38, K - 15, 52, kalin, 5), d * egim, d * 38, K - 15), kas, b=4, sh=0, o=2, edge='#08070a')
+    s.plate(ell(0, K + 42, 18, 16), burun, b=11, sh=4, o=3, edge='#5a2a10')
 
 
-def emirhan(s):  # Korsan Emirhan: siyah-turkuaz bandana, kısa sakal, kaşında çizik, yan gülüş
-    s.plate(spline([(-160, K + 186), (-136, K + 118), (-60, K + 92), (60, K + 92), (136, K + 118), (160, K + 186)], 10), '#12323a', b=18, sh=8, o=4.6, edge='#030f12')
+def gulus(s, y=88, renk='#fff6e6'):
+    s.plate(spline([(-28, K + y - 4), (0, K + y + 3), (30, K + y - 8), (18, K + y + 16), (-14, K + y + 16)], closed=True), renk, b=4, sh=0, o=3, edge='#3a0f10')
+
+
+def biyik(s, renk, uc=26, kenar='#05060a'):
     for d in (-1, 1):
-        s.plate([(d * 16, K + 186), (d * 40, K + 100), (d * 84, K + 106), (d * 66, K + 186)], '#1b1e28', b=8, sh=4, o=3.6, edge='#05060a')
-        s.dome(d * 58, K + 158, 9, G, 3, 2)
+        s.plate(spline([(0, K + 62), (d * 30, K + 54), (d * 64, K + 70), (d * 92, K + 52), (d * 100, K + uc), (d * 108, K + 54), (d * 82, K + 88), (d * 34, K + 86)], closed=True), renk, b=10, sh=5, o=3.4, edge=kenar, spec=.5)
+
+
+def sakal(s, renk, kenar, boy=176, en=100):
+    s.plate(spline([(-94, K + 12), (-en, K + 68), (-62, K + boy - 38), (0, K + boy), (62, K + boy - 38), (en, K + 68), (94, K + 12), (62, K + 56), (0, K + 58), (-62, K + 56)], closed=True), renk, b=22, sh=6, o=4.6, edge=kenar, spec=.4)
+
+
+def bandana(s, renk, kenar, serit, yon=1):
+    s.plate(spline([(yon * 98, K - 50), (yon * 150, K - 64), (yon * 186, K - 34), (yon * 157, K - 35), (yon * 174, K + 7), (yon * 133, K - 15), (yon * 100, K - 28)], closed=True), renk, b=9, sh=6, o=4, edge=kenar)
+    ust = spline([(-104, K - 22), (-108, K - 88), (-66, K - 152), (0, K - 172), (66, K - 152), (108, K - 88), (104, K - 22)], 12)
+    s.plate(ust + spline([(104, K - 22), (50, K - 48), (0, K - 54), (-50, K - 48), (-104, K - 22)], 10)[1:-1], renk, b=30, sh=8, o=5, edge=kenar, spec=.6)
+    s.line(spline([(-104, K - 37), (-50, K - 64), (0, K - 71), (50, K - 64), (104, K - 37)], 10), serit, 13, 1, lit=.4)
+
+
+def kupe(s, x=-98):
+    s.plate(ell(x, K + 52, 16), G, b=5, sh=4, o=3, edge=GD, hole=ell(x, K + 52, 7.5), spec=1)
+
+
+def marcos(s):  # 1. liman: tüylü kızıl şapka, burma bıyık, sivri sakal
+    ceket(s, '#a3202a', '#2c0408', '#f1e6cc', G)
+    yuz(s, '#dba06e', K + 6)
+    s.plate(spline([(-26, K + 100), (0, K + 94), (26, K + 100), (14, K + 144), (0, K + 170), (-14, K + 144)], closed=True), '#2a1712', b=11, sh=5, o=4, edge='#0a0504', spec=.4)
+    gulus(s); biyik(s, '#2a1712', 18, '#0a0504'); bakis(s, '#2a1712', -11); kupe(s)
+    s.plate(spline([(70, K - 92), (120, K - 176), (196, K - 178), (176, K - 132), (190, K - 108), (150, K - 92), (150, K - 66), (104, K - 60)], closed=True), '#fff2d8', b=16, sh=7, o=4.4, edge='#6a4a1e', spec=.7)
+    s.line(spline([(88, K - 78), (128, K - 122), (178, K - 162)], 10), '#d9b98a', 5, 1, lit=0)
+    s.plate(spline([(-92, K - 50), (-90, K - 118), (-44, K - 158), (10, K - 160), (62, K - 142), (92, K - 100), (92, K - 50)], 10), '#c4202d', b=28, sh=6, o=5, edge='#2c0408', spec=.6)
+    s.plate(spline([(-178, K - 62), (-120, K - 76), (0, K - 92), (120, K - 76), (178, K - 62), (120, K - 26), (0, K - 40), (-120, K - 26)], closed=True), '#a3151f', b=14, sh=9, o=5, edge='#2c0408', spec=.6)
+    s.line(spline([(-90, K - 84), (0, K - 100), (90, K - 84)], 10), G, 12, 1, lit=.4)
+    kurukafa(s, -6, K - 122, .56)
+
+
+def moreno(s):  # 2. liman: yaprak yeşili bandana, örgülü gür sakal, altın diş
+    ceket(s, '#1d5a3a', '#04170d', '#c9a466')
+    yuz(s, '#8f5a34', K + 6)
+    sakal(s, '#1c1410', '#050302', 158)
+    for d in (-1, 0, 1):
+        for i in range(3):
+            s.plate(ell(d * 42, K + 130 + i * 18 - abs(d) * 14, 14 - i * 2, 11), '#2b1e17', b=6, sh=3, o=3, edge='#050302')
+        s.plate(rect(d * 42, K + 180 - abs(d) * 14, 20, 9, 3), G, b=3, sh=2, o=2.4, edge=GD)
+    gulus(s, 86); s.plate(rect(8, K + 93, 12, 12, 2), G, b=3, sh=0, o=1.6, edge=GD)
+    bakis(s, '#140d09', -16, 16, burun='#75451f'); kupe(s); kupe(s, 98)
+    bandana(s, '#2f9a5a', '#052414', '#ffd75e', -1)
+    for x, a in ((-46, -24), (46, 24)):
+        s.plate(rot(spline([(x, K - 92), (x + 20, K - 116), (x, K - 150), (x - 20, K - 116)], closed=True), a, x, K - 118), '#a6e86a', b=7, sh=4, o=3, edge='#1c4a12', spec=.8)
+    kurukafa(s, 0, K - 116, .6)
+
+
+def vega(s):  # 3. liman: mor saçlı kadın kaptan, kristal taç ve kristal göz bandı
+    s.plate(spline([(-118, K - 70), (-146, K + 40), (-132, K + 150), (-70, K + 176), (70, K + 176), (132, K + 150), (146, K + 40), (118, K - 70), (0, K - 130)], closed=True), '#6a2fb0', b=26, sh=8, o=4.8, edge='#1c0836', spec=.7)
+    ceket(s, '#2b1552', '#0c0420', '#e9d8ff', '#c79aff')
+    yuz(s, '#f0c3a4', K + 6)
+    s.plate(spline([(-22, K + 88), (0, K + 84), (22, K + 88), (0, K + 104)], closed=True), '#c22f5a', b=5, sh=0, o=2.8, edge='#4a0a1e')
+    bakis(s, '#4a1f86', -12, 10, '#9a5cf0', '#e0a582')
+    s.line([(-58, K - 2), (-72, K - 12)], '#1c0836', 5, 1, lit=0); s.line([(-58, K + 6), (-74, K + 2)], '#1c0836', 4, 1, lit=0)
+    s.plate(spline([(-104, K + 6), (-112, K - 70), (-60, K - 134), (0, K - 146), (60, K - 134), (112, K - 70), (104, K + 6), (76, K - 40), (16, K - 58), (-52, K - 40)], closed=True), '#7e3fd0', b=26, sh=6, o=4.8, edge='#1c0836', spec=.8)
+    s.line(spline([(-98, K - 62), (-50, K - 92), (0, K - 100), (50, K - 92), (98, K - 62)], 10), G, 13, 1, lit=.4)
+    for x, h, w in ((-66, 62, 24), (-34, 84, 28), (0, 106, 34), (34, 84, 28), (66, 62, 24)):
+        y = K - 96 + abs(x) * .22
+        s.plate([(x - w / 2, y), (x - w / 2, y - h * .62), (x, y - h), (x + w / 2, y - h * .62), (x + w / 2, y)], '#a8efff', b=9, sh=4, o=3.4, edge='#1a4a7a', spec=1.3)
+        s.glow([(x - w * .18, y - 8), (x - w * .18, y - h * .56)], '#ffffff', 4, .8)
+
+
+def storm(s):  # 4. liman: fırtına mavisi kukuleta, kar beyazı sakal, şimşekli alın
+    s.plate(spline([(-150, K + 60), (-140, K - 80), (-84, K - 158), (0, K - 186), (84, K - 158), (140, K - 80), (150, K + 60), (120, K + 150), (-120, K + 150)], closed=True), '#1d4a86', b=30, sh=9, o=5, edge='#04142e', spec=.6)
+    ceket(s, '#17386a', '#04142e', '#9fd0ff', '#dfe9f6')
+    yuz(s, '#d9ab88', K + 6)
+    sakal(s, '#eef5ff', '#4a5f80', 182)
+    biyik(s, '#ffffff', 40, '#4a5f80'); bakis(s, '#eef5ff', -18, 17, burun='#c48a66')
+    s.plate(spline([(-112, K + 40), (-116, K - 60), (-66, K - 126), (0, K - 146), (66, K - 126), (116, K - 60), (112, K + 40), (92, K - 34), (48, K - 78), (0, K - 88), (-48, K - 78), (-92, K - 34)], closed=True), '#2d69b4', b=17, sh=8, o=4.8, edge='#04142e', spec=.8)
+    s.plate([(10, K - 176), (-26, K - 116), (-4, K - 116), (-14, K - 66), (28, K - 132), (4, K - 132)], '#ffe14a', b=6, sh=5, o=3.6, edge='#6a4a00', spec=1.2)
+
+
+def nero(s):  # 5. liman: siyah altın amiral şapkası, kır sakal, monokl
+    ceket(s, '#17141f', '#040308', '#d9c48a', G)
+    for x in (-34, 34):
+        s.plate(yildiz(x * 2.9, K + 158, 14), G, b=4, sh=3, o=2.4, edge=GD, spec=1)
+    yuz(s, '#e6c3a6', K + 6)
+    s.plate(spline([(-94, K + 14), (-92, K + 70), (-58, K + 112), (-30, K + 98), (0, K + 104), (30, K + 98), (58, K + 112), (92, K + 70), (94, K + 14), (74, K + 58), (0, K + 62), (-74, K + 58)], closed=True), '#aeb4c2', b=13, sh=4, o=4, edge='#3a3f4c', spec=.5)
+    s.plate(spline([(-24, K + 104), (0, K + 98), (24, K + 104), (10, K + 150), (0, K + 176), (-10, K + 150)], closed=True), '#c9ced9', b=10, sh=4, o=3.8, edge='#3a3f4c', spec=.5)
+    gulus(s, 88, '#7a1f22'); bakis(s, '#6a7080', -20, 13, burun='#d09a78')
+    s.plate(ell(38, K + 12, 31), G, b=6, sh=4, o=3.4, edge=GD, hole=ell(38, K + 12, 23), spec=1)
+    s.line(spline([(64, K + 28), (84, K + 70), (74, K + 120)], 10), G, 4, 1, lit=.4)
+    ust = spline([(-190, K - 34), (-150, K - 58), (-120, K - 118), (-60, K - 172), (0, K - 190), (60, K - 172), (120, K - 118), (150, K - 58), (190, K - 34)], 10)
+    s.plate(ust + spline([(190, K - 34), (96, K - 40), (0, K - 52), (-96, K - 40), (-190, K - 34)], 10)[1:-1], '#1c1826', b=26, sh=9, o=5, edge='#040308', spec=.8)
+    s.line(spline([(-182, K - 40), (-140, K - 66), (-112, K - 118), (-56, K - 164), (0, K - 180), (56, K - 164), (112, K - 118), (140, K - 66), (182, K - 40)], 10), G, 9, 1, lit=.4)
+    s.plate(yildiz(0, K - 112, 42), G, b=9, sh=6, o=3.8, edge=GD, spec=1.1)
+    for d in (-1, 1): s.plate(yildiz(d * 66, K - 92, 21), G, b=6, sh=4, o=3, edge=GD, spec=1)
+
+
+def diego(s):  # saldıran filonun lideri: turuncu bandana, kirli sakal, yan gülüş
+    ceket(s, '#3a2a5a', '#0d0718', '#1b1e28')
     yuz(s, '#e0a273', K + 6)
-    s.plate(spline([(-93, K + 10), (-92, K + 60), (-64, K + 110), (0, K + 134), (64, K + 110), (92, K + 60), (93, K + 10), (76, K + 52), (46, K + 72), (0, K + 66), (-46, K + 72), (-76, K + 52)], closed=True), '#2a1d16', b=12, sh=4, o=3.6, edge='#0c0705', spec=.35)
-    s.plate(spline([(-30, K + 84), (4, K + 92), (40, K + 76), (26, K + 104), (-8, K + 108)], closed=True), '#fff6e6', b=4, sh=0, o=3, edge='#3a0f10')
-    for d in (-1, 1):
-        goz(s, d * 38, K + 14)
-        s.plate(rot(rect(d * 39, K - 14, 54, 14, 5), d * -13, d * 39, K - 14), '#1d1410', b=4, sh=0, o=2, edge='#0c0705')
-    s.line([(50, K - 32), (62, K + 2)], '#e0a273', 8, 1, lit=0)
-    s.plate(ell(0, K + 42, 17, 15), '#cc8856', b=10, sh=4, o=3, edge='#5a2a10')
-    s.plate(ell(98, K + 52, 15), G, b=5, sh=4, o=3, edge=GD, hole=ell(98, K + 52, 7), spec=1)
-    s.plate(spline([(-98, K - 50), (-150, K - 66), (-186, K - 36), (-158, K - 36), (-176, K + 6), (-134, K - 14), (-100, K - 28)], closed=True), '#0e8f84', b=9, sh=6, o=4, edge='#03302c')
-    ust = spline([(-104, K - 22), (-108, K - 88), (-66, K - 152), (0, K - 172), (66, K - 152), (108, K - 88), (104, K - 22)], 12)
-    s.plate(ust + spline([(104, K - 22), (50, K - 48), (0, K - 54), (-50, K - 48), (-104, K - 22)], 10)[1:-1], '#1e2330', b=30, sh=8, o=5, edge='#05060a', spec=.7)
-    s.line(spline([(-104, K - 38), (-50, K - 65), (0, K - 72), (50, K - 65), (104, K - 38)], 10), '#19c2b0', 17, 1, lit=.4)
-    kurukafa(s, 0, K - 122, .7)
+    s.plate(spline([(-93, K + 10), (-92, K + 60), (-64, K + 110), (0, K + 132), (64, K + 110), (92, K + 60), (93, K + 10), (76, K + 54), (46, K + 74), (0, K + 68), (-46, K + 74), (-76, K + 54)], closed=True), '#4a2f1c', b=10, sh=3, o=3.4, edge='#1a0e06', spec=.3)
+    gulus(s, 88); bakis(s, '#3a2213', -9); kupe(s, 98)
+    s.line([(-52, K - 34), (-66, K + 4)], '#8f3a2c', 6, 1, lit=0)
+    bandana(s, '#e8792a', '#431a04', '#fff0c8', -1)
+    kurukafa(s, 0, K - 120, .7)
 
 
-def kanca(s):  # Emirhan'ın kancası
+def kanca(s):  # korsan kancası
     s.plate(rect(0, K + 146, 172, 62, 14), '#1e2330', b=13, sh=10, o=5, edge='#05060a', spec=.7)
     s.plate(rect(0, K + 108, 196, 30, 10), G, b=10, sh=7, o=4.4, edge=GD, spec=1)
     s.plate([(-66, K + 96), (66, K + 96), (36, K + 40), (-36, K + 40)], '#19a99a', b=12, sh=7, o=4.4, edge='#04403a', spec=.9)
@@ -832,10 +939,10 @@ def batarya(s):  # top bataryası: taş siperde altın çemberli top
     su(s, 134)
 
 
-HEPSI = dict(emirhan=emirhan, emirhangemi=emirhangemi, kanca=kanca, ejder=ejder, arp=arp, yonca=yonca, liman=liman, tersane=tersane, vinc=vinc, kule=kule, ambar=ambar, batarya=batarya, cizme=cizme, cop=cop, marti=marti, tema=tema, melih=melih, melihgemi=melihgemi, boynuz=boynuz, carksandigi=carksandigi, carksandigi_kapali=carksandigi_kapali, hazine=hazine, barut=barut, harita=harita, kalkan=kalkan, dumen=dumen, kasif=kasif, kaptan=kaptan, korsan=korsan, durbun=durbun, kumsaati=kumsaati, muhur=muhur, fener=fener, album=album, pusula=pusula, altincapa=altincapa, inci=inci, disli=disli, amblem=amblem, ayar=ayar, gorev=gorev, gunluk=gunluk, kupa=kupa, madalya=madalya, cark=cark, simsek=simsek, altin=altin, elmas=elmas,
+HEPSI = dict(diego=diego, moreno=moreno, vega=vega, storm=storm, nero=nero, lidergemi=lidergemi, kanca=kanca, ejder=ejder, arp=arp, yonca=yonca, liman=liman, tersane=tersane, vinc=vinc, kule=kule, ambar=ambar, batarya=batarya, cizme=cizme, cop=cop, marti=marti, tema=tema, marcos=marcos, kaptangemi=kaptangemi, boynuz=boynuz, carksandigi=carksandigi, carksandigi_kapali=carksandigi_kapali, hazine=hazine, barut=barut, harita=harita, kalkan=kalkan, dumen=dumen, kasif=kasif, kaptan=kaptan, korsan=korsan, durbun=durbun, kumsaati=kumsaati, muhur=muhur, fener=fener, album=album, pusula=pusula, altincapa=altincapa, inci=inci, disli=disli, amblem=amblem, ayar=ayar, gorev=gorev, gunluk=gunluk, kupa=kupa, madalya=madalya, cark=cark, simsek=simsek, altin=altin, elmas=elmas,
              roket=roket, kese=kese, sandik=sandik, denizalti=denizalti, zincir=zincir, kasa=kasa, bayrak=bayrak, yildiz=yildizs, hesap=hesap)
 
-HEPSI.update({f'{f.__name__}_{k}': (lambda s, f=f, k=k: f(s, k)) for f in (korsan, melihgemi, emirhangemi) for k in KORSAN if k != 'mercan'})
+HEPSI.update({f'{f.__name__}_{k}': (lambda s, f=f, k=k: f(s, k)) for f in (korsan, kaptangemi, lidergemi) for k in KORSAN if k != 'mercan'})
 
 
 def ciz(a):

@@ -1,6 +1,6 @@
 # Ship Merge
 
-Aynı gemileri birleştirip 200 seviyelik bir filo kurduğun, tarayıcıda çalışan Türkçe oyun.
+Aynı gemileri birleştirip 500 seviyelik bir filo kurduğun, tarayıcıda çalışan Türkçe oyun.
 
 **Oyna:** https://ahmetmaksutgursu.online (telefon ve bilgisayar, indirmeden, ücretsiz)
 
@@ -8,20 +8,25 @@ Aynı gemileri birleştirip 200 seviyelik bir filo kurduğun, tarayıcıda çal�
 
 ## Özellikler
 
-- 200 farklı gemi: kayıktan "Okyanusların Hükümdarı"na kadar, beşerli temalar halinde ([bütün gemiler](tum_gemiler.png))
-- Pistte yüzen gemilerle altın kazanma, sandıklar, güçlendirmeler ve denizaltı teklifleri
-- Parmakla savrularak ya da düğmeyle çevrilen (tek tek ya da beşli) şans çarkı, kalıcı etkisi olan 17 hazinenin çıktığı ikinci çark, 200. seviyeye kadar süren 24 görev
+- 500 farklı gemi, beşerli temalar halinde ([bütün gemiler](tum_gemiler.png))
+- Pistte yüzen gemilerle altın kazanma, sandıklar ve denizaltı teklifleri
+- 5 güçlendirme: 2x Hız, 5x Altın, Sandık Yağmuru (sandıklar iki kat sık iner), Korsan Borazanı (baskınlar dört kat sıklaşır) ve Çifte Barut (vuruşlar iki kat güçlü)
+- Parmakla savrularak ya da düğmeyle çevrilen (tek tek ya da beşli) şans çarkı, kalıcı etkisi olan 17 hazinenin çıktığı ikinci çark, 500. seviyeye kadar süren 34 görev (526 aşama). Nadir hazine çıkınca bütün ekranda patlar; sende olan yine çıkarsa nadirliğine göre 50-500 elmas verir
 - Her gece yenilenen üç günlük görev ve sandığı, günlük ödüller
 - Beşerli temalara ayrılmış gemi albümü
 - 80. seviyeden sonra en yüksek geminin her 25 turunda elmas
-- 13 deniz teması: 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Bütün ekranı değiştirir; efsanevi ve destansı olanlar kullanıldıkları sürece avantaj verir. Elmasla alınır ya da çark sandığından çıkar
-- Elmasla yükseltilen 5 bina (Liman) ve oynadıkça açılan, sıralamada görünen 21 unvan
+- 5 liman teması (her birinin kendi müziği, korsanları ve gittikçe güçlenen avantajları var) ve 13 deniz teması: 4 efsanevi (Kayıp Atlantis, Kutup Işıkları, Galaksi Okyanusu, Volkanın Kalbi), 5 destansı (Mehtap, Buzul Denizi, Günbatımı Körfezi, Sakura Körfezi, Hayalet Koyu) ve 4 sıradan. Bütün ekranı değiştirir; efsanevi ve destansı olanlar kullanıldıkları sürece avantaj verir. Elmasla alınır ya da çark sandığından çıkar
+- Elmasla yükseltilen, 15'er kademeli 5 liman binası ve oynadıkça açılan, sıralamada görünen 22 unvan
+- Son limanda on geminin hepsi 500. seviye olunca yolculuğun dökümünü (süre, birleştirme, yenilen korsanlar) gösteren bitiş sahnesi
 - Görevlerin %100'ünü bitirene final sahnesi, satılmayan ve en güçlü avantajları taşıyan "Zafer Denizi" teması ve Efsaneler Duvarı'nda bir yer
-- Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu; bütün filo 200. seviye olunca yeniden doğuş: filo sıfırlanır, karşılığında yıldız, kalıcı altın bonusu, gökkuşağı isim ve özel unvan gelir. Yıldızlı kaptana her turda yenilenen Yıldız görevleri açılır. En çok 5 yıldız alınır. Sıralama önce yıldıza, eşitse son doğuştan beri kazanılan altına bakar
-- Gemi satma: ızgaradan tutulan gemi alttaki çöp kutusuna bırakılınca satılır, 5 saniye içinde geri alınabilir; filonun en büyük gemisi satılmaz
+- Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu
+- Beş liman, beş yıldız: Mercan Adası (1-200), Zümrüt Lagün (200-300), Kristal Koy (300-400), Gök Limanı (400-450) ve Sonsuzluk Limanı (450-500). Izgaranın tamamı limanın son gemisiyle dolunca filo olduğu gibi sıradaki limana geçer; hiçbir şey sıfırlanmaz. Her liman kalıcı altın bonusu, elmas, tema ve unvan getirir. Sıralama önce yıldıza, eşitse kazanılan altına bakar
+- Gemi satma: ızgaradan tutulan gemi pistin üstündeki çöp kutusunda biraz bekletilip bırakılınca satılır, 8 saniye içinde geri alınabilir; filonun en büyük gemisi satılmaz
 - Yeni oyuncuya adım adım giriş rehberi, hediye ilk gemi ve 50 elmas; üç gün ve daha uzun aradan dönen kaptana karşılama hediyesi
-- Elmas borç isteyen Keşifçi Oruçhan, haraç isteyen Kaptan Demirkanca ve filosuyla saldıran Korsan Emirhan
-- 20 dakikada bir gelen güçlü rakip Korsan Melih Tuğra: yenersen 20 elmas, yenilirsen bir gemin gider
+- Korsanlarla savaşa giderken 10-50 elmas isteyen Keşifçi Pablo (yarı yarıya, büyük oynayan büyük kazanır ya da kaybeder), haraç isteyen Kaptan Demirkanca ve filosuyla saldıran Kaptan Diego
+- Her limanın kendi kaptanı: Marcos, Moreno, Vega, Storm ve Nero. Limanlar ilerledikçe korsanlar güçlenir, yeni saldırılar öğrenir: kalkan, onarım, eskort, sis, bomba. Yenersen elması senin, yenilirsen bir gemin gider
+- Oyuncu seviyesi atladıkça elmas, altın ve her beş seviyede 5x altın
+- Müzikli giriş ekranı: çubuk dolunca oyun açılır
 - Dokundukça batan korsan gemileri, oyun kapalıyken küçük bir kazanç
 - Filonu resim olarak paylaşma
 - Her Pazartesi sıfırdan başlayan haftalık yarış: puan altından değil yapılan işten gelir, yeni kaptan da kazanabilir; ilk üçe elmas
@@ -51,9 +56,12 @@ Sonra tarayıcıda http://localhost:8081 adresini aç. Sıralama ve cihazlar ara
 | `App.js` | Ana oyun ekranı |
 | `src/components` | Pencereler, çark, deniz animasyonu |
 | `src/constants/economy.js` | Fiyat, kazanç, teklif ve çark dengesi |
+| `src/constants/pirates.js` | Korsanlar, kaptanlar, saldırıları ve keşifçi |
 | `src/constants/quests.js` | Görevler |
-| `src/constants/rebirth.js` | Yeniden doğuş ve yıldızlar |
+| `src/constants/ports.js` | Limanlar, yıldızlar ve eski kayıtların çevrilmesi |
+| `src/components/PortTravel.js` | Yeni limana geçiş animasyonu |
 | `src/components/Trash.js` | Gemi satma: çöp kutusu ve geri alma |
+| `src/components/Intro.js` | Giriş ekranı (ilk karesi `public/index.html` içinde) |
 | `src/components/Finale.js` | Görevler bitince oynayan final |
 | `src/constants/race.js` | Haftalık yarışın puanları ve ödülleri |
 | `src/utils/time.js` | Sunucunun saati (cihazın saati değiştirilince ödül çıkmaması için) |
@@ -66,8 +74,10 @@ Ekonomiyi sınamak için:
 
 ```bash
 node tools/denge.mjs
+node tools/gorev.mjs 1 limanlar
+node tools/korsan.mjs
 ```
 
 ## Kullanılanlar
 
-React Native Web ve Expo (oyun), Cloudflare Workers ve D1 (sunucu), Python ile NumPy, OpenCV ve Pillow (11-29, 31-34, 36-39, 41-44, 46-49 ve 51-200 arası gemilerin çizimi).
+React Native Web ve Expo (oyun), Cloudflare Workers ve D1 (sunucu), Python ile NumPy, OpenCV ve Pillow (11-29, 31-34, 36-39, 41-44, 46-49 ve 51-500 arası gemilerin çizimi).

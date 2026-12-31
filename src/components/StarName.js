@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Yeniden doğan kaptanın adı gökkuşağı gibi renk değiştirir. Üç renk katmanı sırayla belirip kaybolur: yalnızca saydamlık değişir,
+// Birinci limanı geçen kaptanın adı gökkuşağı gibi renk değiştirir. Üç renk katmanı sırayla belirip kaybolur: yalnızca saydamlık değişir,
 // yazı yeniden boyanmaz, telefonu yormaz.
 const HUES = ['#ff8080', '#ffb84d', '#ffe964', '#74f096', '#58cfff', '#ab91ff', '#ff86d8'];
 const rainbow = (shift) => `linear-gradient(100deg, ${[...HUES, HUES[0]].map((_, i) => HUES[(i + shift) % HUES.length]).join(', ')})`;

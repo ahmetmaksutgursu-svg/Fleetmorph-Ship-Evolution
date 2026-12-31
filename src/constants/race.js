@@ -9,7 +9,7 @@ export const weekEnd = (no) => weekStart(no + 1);
 // Birleştirilen gemi filonun en yüksek seviyesine ne kadar yakınsa o kadar puan; 6 seviyeden aşağısı saymaz
 export const MERGE_POINTS = [5, 4, 3, 2, 2, 1, 1];
 export const mergePoints = (level, top) => MERGE_POINTS[Math.max(0, top - level)] || 0;
-export const POINTS = { chest: 1, raid: 10, boss: 40, tasks: 100, rebirth: 250 }; // boss: batan her korsanın puanına ek
+export const POINTS = { chest: 1, raid: 10, boss: 40, tasks: 100, port: 250 }; // boss: batan her korsanın puanına ek
 
 // Ödüller elmasla; sıralamaya yalnızca katılmış olmak yetmesin diye alt sınır var
 export const PRIZES = [500, 300, 100]; // ilk üç

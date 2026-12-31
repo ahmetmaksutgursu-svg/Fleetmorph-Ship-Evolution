@@ -2,7 +2,8 @@
 import fs from 'fs';
 const src = fs.readFileSync(new URL('../src/constants/economy.js', import.meta.url), 'utf8').replace(/FAR_COST = [\d.]+/, (x) => (process.argv[2] ? `FAR_COST = ${process.argv[2]}` : x));
 const E = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
-const { AGAIN_GEMS } = await import(`data:text/javascript;base64,${fs.readFileSync(new URL('../src/constants/items.js', import.meta.url)).toString('base64')}`);
+const P = await import(`data:text/javascript;base64,${fs.readFileSync(new URL('../src/constants/pirates.js', import.meta.url)).toString('base64')}`);
+const { ITEMS } = await import(`data:text/javascript;base64,${fs.readFileSync(new URL('../src/constants/items.js', import.meta.url)).toString('base64')}`);
 const { CHEST_ODDS, SKINS, againGems } = await import(`data:text/javascript;base64,${fs.readFileSync(new URL('../src/constants/skins.js', import.meta.url)).toString('base64')}`);
 const chestGems = Object.entries(CHEST_ODDS).reduce((s, [t, w]) => s + w / 100 * againGems(SKINS.find((x) => x.tier === t)), 0) * E.SPIN_PRIZES.find((p) => p.type === 'sandik').weight / 100; // bütün temalar varken çark sandığının çeviriş başına elması
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -19,7 +20,7 @@ export const run = (mode, seed = 1, hours = 150) => {
     if (top >= E.GEM_LAP_FROM && (laps += (speed > 0 ? 2 : 1) * 1000 / E.getLapMs(top, top)) >= E.GEM_LAPS) { laps -= E.GEM_LAPS; gems += 1; lapGems += 1; } // elmas turu
     if (t % 30 === 29 && ships.length < 10) add(Math.max(1, top - 5));
     const income = E.fleetIncome(ships, top);
-    if (mode.raid && top >= E.RAID_FROM && t % (E.RAID_EVERY / 1e3) === 200) { const p = E.rollRaid(rnd()); if (p.type === 'coin') coins += income * p.seconds; else if (p.type === 'diamond') gems += p.val; else if (p.type === 'speed') speed = Math.max(0, speed) + p.val / 1e3; else if (p.type === 'income') inc = Math.max(0, inc) + p.val / 1e3; else if (ships.length < 10) add(Math.max(1, top - 3)); }
+    if (mode.raid && top >= P.RAID_FROM && t % (P.RAID_EVERY / 1e3) === 200) { const p = P.rollRaid(0, rnd()); if (p.type === 'coin') coins += income * p.seconds; else if (p.type === 'diamond') gems += p.val; else if (p.type === 'speed') speed = Math.max(0, speed) + p.val / 1e3; else if (p.type === 'income') inc = Math.max(0, inc) + p.val / 1e3; else if (ships.length < 10) add(Math.max(1, top - 3)); }
     if (mode.awayAt === top && !mode.from) { mode.from = t; coins += E.awayGold(ships, mode.ms); }
     if (mode.from && t - mode.from === 600) return { top };
     heat = mode.flat ? 0 : Math.max(0, heat - 1000 / E.GEM_COOL_MS);
@@ -60,6 +61,6 @@ for (const L of [5, 10, 20, 30, 40, 50, 60, 80, 95, 120, 150, 190]) console.log(
 
 // Çarkın bir çevirişi, saniyelik kazanç cinsinden. Maliyet: 5 elmasın altınla alış fiyatı ve aynı elmasla 5x altın düğmesinin getirisi (120 sn).
 console.log('\nLv  | 5 elmasın altın fiyatı (sn) | çarkın altın+güçlendirme getirisi (sn) | geri gelen elmas, yeni oyuncu-bütün hazineler (maliyet ' + E.SPIN_COST + ') | toplam getiri, elmas');
-const keyGems = E.SPIN_PRIZES.find((p) => p.type === 'treasure').weight / 100 * AGAIN_GEMS;
+const keyGems = E.SPIN_PRIZES.find((p) => p.type === 'treasure').weight / 100 * ITEMS.reduce((s, it) => s + it.chance / 100 * it.again, 0);
 const gemBack = E.SPIN_PRIZES.reduce((s, p) => s + (p.type === 'diamond' ? p.val * p.weight / 100 : p.type === 'marti' ? -p.val * p.weight / 100 : 0), 0) + keyGems + chestGems; // en kötü durum: bütün hazineler ve temalar var, hepsi tekrar elması verir
 for (const m of [3, 5, 10, 20, 35, 50, 100]) { const income = E.fleetIncome(fleetOf(m), m); const v = E.SPIN_PRIZES.reduce((s, p) => s + p.weight / 100 * (p.type === 'coin' ? E.spinCoins(p.base, m) / income : p.type === 'income' ? p.val / 1e3 * 4 : p.type === 'speed' ? p.val / 1e3 : p.type === 'ship' ? E.getShipCost(Math.max(1, m - p.below), 0) / income : 0), 0); console.log(String(m).padEnd(4), '|', String(E.GEM_PACKS[0][1] * 60).padStart(6), '|', v.toFixed(0).padStart(6), '|', (gemBack - keyGems - chestGems).toFixed(2), '-', gemBack.toFixed(2), '|', (gemBack - keyGems - chestGems + v / 24).toFixed(1), '-', (gemBack + v / 24).toFixed(1)); }

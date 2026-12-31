@@ -1,16 +1,30 @@
-// Oyunun sesleri. Efektler tarayıcıda anlık üretilir, müzik tools/muzik.py ile bestelendi: ikisi de telifsizdir.
+// Oyunun sesleri. Efektler tarayıcıda anlık üretilir, müzikler tools/muzik.py, muzik_liman.py, muzik_bitis.py ve muzik_giris.py ile bestelendi: hepsi telifsizdir.
 import { Asset } from 'expo-asset';
 
-const MUSIC = Asset.fromModule(require('../../assets/audio/muzik.mp3')).uri;
-const MUSIC_START = 0.5; // dosyanın iki ucunda döngüden 1'er saniyelik pay var
-const MUSIC_LOOP = 50.526326530612245;
+// Her limanın kendi müziği (tools/muzik_liman.py; ports.js skin anahtarıyla): [dosya, döngünün uzunluğu sn, döngünün başı]. giris: açılış ekranı (Intro.js), bitis: bütün filo Seviye 500 olunca oynayan sahne
+const TRACKS = {
+  mercan: [require('../../assets/audio/muzik.mp3'), 50.526326530612245],
+  zumrut: [require('../../assets/audio/zumrut.mp3'), 78.36734693877551],
+  kristal: [require('../../assets/audio/kristal.mp3'), 66.97673469387755],
+  gokyuzu: [require('../../assets/audio/gokyuzu.mp3'), 72.45283446712018],
+  sonsuz: [require('../../assets/audio/sonsuz.mp3'), 83.47825396825397],
+  giris: [require('../../assets/audio/giris.mp3'), 19.2, 4.8],
+  bitis: [require('../../assets/audio/bitis.mp3'), 38.4, 33.6],
+};
+const MUSIC_START = 0.5; // liman müziklerinde dosyanın iki ucunda döngüden pay var
+export const ENDING_PEAK = 28.8; // bitiş müziğinin doruğu (sn)
+const INTRO_ENDS = 23.6; // giriş müziğinin tek çalışı (sn)
+const FADE = 2.6; // liman değişince iki müzik bu sürede (sn) iç içe geçer
 const MUSIC_GAIN = 0.15; // her seviye için kazanç; müzik dosyası kısık olduğundan 10. seviyede bile (1,5) ses patlamaz
 const PREF_KEY = 'shipmerge.ses';
 
 let ctx = null;
 let sfxOut = null;
 let musicOut = null;
-let musicState = 'yok'; // 'yok' | 'yukleniyor' | 'caliyor'
+let track = 'mercan'; // bulunulan limanın müziği
+let scene = null; // süren sahne: { key, zero }. zero: müziğin 0. saniyesinin anı (performance.now); geç inen müzik sahneye kaldığı yerden yetişir. null: ne zaman başlarsa baştan çalar
+let playing = null; // çalan müzik: { key, src, gain, zero }, zero: müziğin 0. saniyesi (ses saatiyle)
+let loading = null; // indirilen müziğin anahtarı
 const lastPlayed = {};
 let cfg = { soundEnabled: true, soundVolume: 7, musicEnabled: true, musicVolume: 4, vibrationEnabled: true };
 
@@ -22,23 +36,75 @@ export const getAudioPrefs = () => cfg;
 
 const level = (on, v, max) => (on ? Math.pow(v / 10, 1.6) * max : 0);
 
+const wanted = () => (scene ? scene.key : track);
+const begin = (key, buffer) => {
+  const [, loop, loopStart = MUSIC_START] = TRACKS[key], src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime;
+  const isScene = !!scene && scene.key === key, isJump = !!playing && playing.key === key; // atlama: sahne geçilince müziğin doruğuna
+  const fade = isJump ? 0.12 : isScene ? 1 : FADE;
+  let at = !isScene ? MUSIC_START : scene.zero === null ? 0 : Math.max(0, (performance.now() - scene.zero) / 1000);
+  if (at > loopStart + loop) at = loopStart + ((at - loopStart) % loop);
+  src.buffer = buffer;
+  src.loop = true;
+  src.loopStart = loopStart;
+  src.loopEnd = loopStart + loop;
+  src.connect(gain).connect(musicOut);
+  if (playing) {
+    const old = playing;
+    old.gain.gain.cancelScheduledValues(t);
+    old.gain.gain.setTargetAtTime(0, t, fade / 4);
+    old.src.stop(t + fade * 1.5);
+    old.src.onended = () => old.gain.disconnect(); // çözülmüş müzik bellekte kalmasın
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(1, t + (isJump ? 0.03 : fade));
+  }
+  src.start(t, at);
+  playing = { key, src, gain, zero: t - at };
+  if (key === 'giris') endIntro();
+};
+// Giriş müziği bir kez baştan sona çalar, sonra limanın müziğine geçer: oyun o sırada çoktan açılmış olabilir. Sekme arkadayken müzik durur, süre de beklemiş olur
+const endIntro = () => {
+  if (!scene || scene.key !== 'giris' || !playing || playing.key !== 'giris') return;
+  const left = playing.zero + INTRO_ENDS - ctx.currentTime;
+  if (left <= 0.05) stopScene(); else setTimeout(endIntro, Math.max(200, left * 1000));
+};
 const startMusic = async () => {
-  if (!ctx || musicState !== 'yok' || !cfg.musicEnabled || cfg.musicVolume === 0) return;
-  musicState = 'yukleniyor';
+  if (!ctx || loading || (playing && playing.key === wanted()) || !cfg.musicEnabled || cfg.musicVolume === 0) return;
+  const key = wanted(), [file] = TRACKS[key];
+  loading = key;
   try {
-    const data = await (await fetch(MUSIC)).arrayBuffer();
-    const src = ctx.createBufferSource();
-    src.buffer = await ctx.decodeAudioData(data);
-    src.loop = true;
-    src.loopStart = MUSIC_START;
-    src.loopEnd = MUSIC_START + MUSIC_LOOP;
-    src.connect(musicOut);
-    src.start(0, MUSIC_START);
-    musicState = 'caliyor';
+    const res = await fetch(Asset.fromModule(file).uri);
+    if (!res.ok) throw new Error('muzik');
+    const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+    if (key === wanted()) begin(key, buffer);
+    loading = null;
+    if (key !== wanted()) startMusic(); // inerken liman değişti ya da bitiş başladı
   } catch (e) {
-    musicState = 'yok'; // bağlantı koptuysa ayar değişince ya da sonraki dokunuşta yeniden dener
+    loading = null; // bağlantı koptuysa ayar değişince ya da sonraki dokunuşta yeniden dener; o ana kadar eski müzik sürer
   }
 };
+// key: ports.js'teki liman temasının anahtarı
+export const setTrack = (key) => {
+  if (!TRACKS[key] || key === track) return;
+  track = key;
+  startMusic();
+};
+// Bitiş müziğini second. saniyesinden çalar; zaten oralardaysa dokunmaz, değilse oraya atlar. Müzik kapalıysa false döner
+export const playEnding = (second) => {
+  scene = { key: 'bitis', zero: performance.now() - second * 1000 };
+  if (playing && playing.key === 'bitis' && Math.abs(ctx.currentTime - playing.zero - second) > 0.35) begin('bitis', playing.src.buffer);
+  startMusic();
+  return isMusicOn();
+};
+// Giriş müziği. Tarayıcı ses için ilk dokunuşu bekler: dokunuş oyun açıldıktan sonra gelirse müzik o anda baştan başlar. İzin veren (oyunu sık açan ya da kuran) Chrome'da dokunmadan çalar
+export const playIntro = () => {
+  if (!isMusicOn()) return; // müziği kapalı olan sonradan açarsa limanın müziği çalar
+  scene = { key: 'giris', zero: null };
+  fetch(Asset.fromModule(TRACKS.giris[0]).uri).then((r) => r.blob()).catch(() => {});
+  if (navigator.userAgentData) unlock();
+};
+export const isSoundOpen = () => !isMusicOn() || (!!ctx && ctx.state === 'running');
+export const stopScene = () => { scene = null; startMusic(); }; // liman müziği iç içe geçerek döner
+export const warmEnding = () => { if (isMusicOn()) fetch(Asset.fromModule(TRACKS.bitis[0]).uri).then((r) => r.blob()).catch(() => {}); }; // son gemiler birleşirken iner, sahne beklemez
 
 // Müzik kapalıyken ve ses çalmıyorken ses donanımı da dinlenir; sonraki seste hemen uyanır
 let restTimer = null;
@@ -123,14 +189,34 @@ const SOUNDS = {
     [523, 784, 1047].forEach((f) => tone(f, 1.5, 2, 0.2));
     tone(2093, 1.5, 1.6, 0.1, { type: 'sine' });
   },
+  gecis: () => { // liman değişimi: geçidin açılışı 3. saniyede (PortTravel ile eşleşir)
+    notes([392, 523, 659], 0.26, 0.9, 0.16);
+    noise(1.2, 1.8, 0.24, 220, 2600, true);
+    tone(110, 1.2, 1.8, 0.2, { type: 'sine', to: 660, swell: true });
+    tone(98, 3, 0.8, 0.5, { type: 'sine', to: 41 });
+    noise(3, 0.7, 0.22, 2400, 400);
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 3.1 + i * 0.11, 0.9, 0.2));
+    [262, 392, 523, 659].forEach((f) => tone(f, 3.8, 2.4, 0.13));
+  },
   korsan: () => { [196, 185, 147].forEach((f, i) => tone(f, i * 0.2, 0.34, 0.26)); noise(0, 0.5, 0.18, 900, 300); },
   top: () => { tone(150, 0, 0.16, 0.42, { type: 'sine', to: 55 }); noise(0, 0.1, 0.26, 1500, 400); },
   kalkan: () => { tone(1180, 0, 0.09, 0.16, { to: 760 }); tone(2360, 0, 0.05, 0.07); },
+  bomba: () => { tone(120, 0, 0.5, 0.6, { type: 'sine', to: 36 }); noise(0, 0.5, 0.42, 1600, 180); },
+  sondur: () => { noise(0, 0.28, 0.24, 5200, 1400); tone(620, 0, 0.12, 0.16, { to: 980 }); },
+  elit: () => { // patlama 0,55. saniyede (EliteShow ile eşleşir)
+    noise(0, 0.55, 0.26, 300, 4200, true);
+    tone(200, 0, 0.55, 0.2, { type: 'sine', to: 1200, swell: true });
+    tone(140, 0.55, 0.9, 0.7, { type: 'sine', to: 34 });
+    noise(0.55, 0.9, 0.42, 2600, 200);
+    [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.68 + i * 0.08, 0.6, 0.22));
+    [262, 392, 523, 659, 784].forEach((f) => tone(f, 1.3, 2.6, 0.14));
+    [2093, 2637, 3136].forEach((f, i) => tone(f, 1.5 + i * 0.16, 1.4, 0.06, { type: 'sine' }));
+  },
   sonar: () => { [0.22, 0.09, 0.04].forEach((g, i) => tone(880, i * 0.32, 0.5, g, { type: 'sine' })); },
 };
 
 // Titreşim (ms: titre, dur, titre...). iPhone tarayıcıları desteklemez.
-const VIBRATION = { merge: 25, buy: 12, top: 15, chest: [15, 30, 15], reward: 20, win: [30, 40, 30], error: [40, 50, 40], unlock: [15, 885, 80, 60, 120] };
+const VIBRATION = { merge: 25, buy: 12, top: 15, chest: [15, 30, 15], reward: 20, win: [30, 40, 30], bomba: 90, sondur: 15, elit: [15, 535, 140, 60, 140], error: [40, 50, 40], unlock: [15, 885, 80, 60, 120] };
 export const canVibrate = typeof navigator !== 'undefined' && !!navigator.vibrate && window.matchMedia('(pointer: coarse)').matches;
 
 export const play = (name) => {

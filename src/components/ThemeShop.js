@@ -3,8 +3,17 @@ import { Asset } from 'expo-asset';
 import Ico from './Ico';
 import { useBack } from '../utils/back';
 import { SKINS, TIER_NAME, isLocked, perkList } from '../constants/skins';
+import { PORTS, portInk } from '../constants/ports';
+
+const portNo = (key) => (PORTS.find((p) => p.skin === key) || {}).no;
+
+export const Lock = ({ s = 24 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" /><rect x="4.5" y="11" width="15" height="10" rx="2.6" fill="currentColor" stroke="none" /><circle cx="12" cy="15.6" r="1.7" fill="#14264a" stroke="none" /></svg>;
 
 export const PREVIEW = {
+  zumrut: require('../../assets/temalar/kucuk/zumrut.webp'),
+  kristal: require('../../assets/temalar/kucuk/kristal.webp'),
+  gokyuzu: require('../../assets/temalar/kucuk/gokyuzu.webp'),
+  sonsuz: require('../../assets/temalar/kucuk/sonsuz.webp'),
   zafer: require('../../assets/temalar/kucuk/zafer.webp'),
   atlantis: require('../../assets/temalar/kucuk/atlantis.webp'),
   kutup: require('../../assets/temalar/kucuk/kutup.webp'),
@@ -37,6 +46,8 @@ const CSS = `
 .tm-rozet { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.3; font-weight: 800; color: #fff; background: linear-gradient(#9a5cf0, #6a2fc4); box-shadow: 0 2px 6px rgba(0,0,0,.4) }
 .efsanevi .tm-rozet { color: #3b2300; background: linear-gradient(#ffe07a, #f5b01e) }
 .tm-k.final::after { box-shadow: inset 0 0 0 2px rgba(255,216,122,.95) } .final .tm-rozet { color: #3b2300; background: linear-gradient(#fff0bd, #f0b93a) }
+.tm-k.liman::after { box-shadow: inset 0 0 0 2px var(--liman) } .liman .tm-rozet { color: #14203a; background: var(--liman) }
+.tm-r.gizli { display: grid; place-items: center; height: 116px; background: repeating-linear-gradient(115deg, #17294d 0 16px, #1b3059 16px 32px); color: #b9cdec } .tm-r.gizli::before { display: none } .tm-r.gizli svg { position: relative; z-index: 2; margin-bottom: 44px }
 .tm-k.siradan::after { box-shadow: inset 0 0 0 1.5px rgba(127,227,210,.4) }
 .tm-ad { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 10px; text-shadow: 0 1px 4px rgba(0,0,0,.7) }
 .tm-ad h3 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 800; color: #fff } .tm-ad p { margin: 1px 0 0; font-size: 12.5px; color: #dbe7f8 }
@@ -72,21 +83,29 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
     return <button className="tm-b" aria-label={`${s.name} temasını ${s.cost} elmasa al`} onClick={() => setAsking(s.key)}>{s.cost}<Ico n="elmas" s={18} /></button>;
   };
 
+  // Varılmamış limanın teması sürprizdir: resmi, adı ve önizlemesi yok, yalnızca avantajları görünür
+  const secret = (s) => (
+    <article key={s.key} className="tm-k" aria-label={`${portNo(s.key)}. liman teması, kilitli`}>
+      <div className="tm-r gizli"><Lock s={36} /><div className="tm-ad"><h3>{portNo(s.key)}. Liman teması</h3><p>{portNo(s.key)}. limana varınca açılır</p></div></div>
+      <div className="tm-alt"><ul>{perkList(s).map(([icon, text]) => <li key={text}><Ico n={icon} s={22} />{text}</li>)}</ul>{button(s)}</div>
+    </article>
+  );
   // Avantajlı temalar geniş kart, yalnızca görünüm değiştirenler iki sütun küçük kart
   const card = (s) => {
+    if (s.tier === 'liman' && isLocked(s, owned)) return secret(s);
     const perks = perkList(s);
     return (
-      <article key={s.key} className={`tm-k ${s.tier || 'sade'}`} aria-label={s.name}>
+      <article key={s.key} className={`tm-k ${s.tier || 'sade'}`} aria-label={s.name} style={s.tier === 'liman' ? { '--liman': portInk(portNo(s.key) - 1)[1] } : undefined}>
         <div className="tm-r">
           <img src={Asset.fromModule(PREVIEW[s.key]).uri} alt="" loading="lazy" draggable={false} />
-          {perks.length > 0 && <span className="tm-rozet">{TIER_NAME[s.tier]}</span>}
+          {perks.length > 0 && <span className="tm-rozet">{s.tier === 'liman' ? `${portNo(s.key)}. Liman` : TIER_NAME[s.tier]}</span>}
           <div className="tm-ad"><h3>{s.name}</h3><p>{s.note}</p></div>
         </div>
         <div className="tm-alt">
           {perks.length > 0 && <ul>{perks.map(([icon, text]) => <li key={text}><Ico n={icon} s={22} />{text}</li>)}</ul>}
           <div>
             {button(s)}
-            {s.key !== active && !owned.includes(s.key) && (s.cost > 0 || s.tier === 'final') && <button className="tm-bak" aria-label={`${s.name} temasını önizle`} onClick={() => onTry(s.key)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>Önizle</button>}
+            {s.key !== active && !owned.includes(s.key) && (s.cost > 0 || isLocked(s, owned)) && <button className="tm-bak" aria-label={`${s.name} temasını önizle`} onClick={() => onTry(s.key)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>Önizle</button>}
           </div>
         </div>
       </article>
@@ -98,6 +117,8 @@ export default function ThemeShop({ owned, active, diamonds, onBuy, onUse, onTry
     <div className="tm">
       <style>{CSS}</style>
       <p className="tm-not"><Ico n="carksandigi" s={30} />Temalar çarktaki sandıktan da çıkar.</p>
+      <h4 className="tm-bas">Liman temaları<span>Limana varınca bedava</span></h4>
+      {of('liman')}
       <h4 className="tm-bas">Efsanevi</h4>
       {of('efsanevi')}
       <h4 className="tm-bas">Destansı</h4>
@@ -136,7 +157,7 @@ export function ThemeTry({ skin, diamonds, onBuy, onBack }) {
       <div className="to-k">
         <p>{skin.name}<span>{skin.tier === 'final' ? 'Görevlerin %100 ödülü' : 'Önizleme'}</span></p>
         <button onClick={onBack}>Geri</button>
-        {skin.tier !== 'final' && <button className={`to-al${isAsking ? ' onay' : ''}`} disabled={missing > 0} aria-label={`${skin.name} temasını ${skin.cost} elmasa al`} onClick={() => { if (isAsking) onBuy(); else setIsAsking(true); }}>
+        {!isLocked(skin, []) && <button className={`to-al${isAsking ? ' onay' : ''}`} disabled={missing > 0} aria-label={`${skin.name} temasını ${skin.cost} elmasa al`} onClick={() => { if (isAsking) onBuy(); else setIsAsking(true); }}>
           {missing > 0 ? `${missing} elmas eksik` : isAsking ? 'Onayla' : <>{skin.cost}<Ico n="elmas" s={18} /></>}
         </button>}
         <i className="to-sure" />

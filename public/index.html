@@ -5,16 +5,16 @@
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Ship Merge: Ücretsiz Gemi Birleştirme Oyunu</title>
-    <meta name="description" content="Gemileri birleştir, 200 seviyelik filonu kur ve küresel sıralamada yüksel. Ship Merge telefonda ve bilgisayarda, indirmeden ücretsiz oynanan Türkçe gemi oyunudur." />
+    <meta name="description" content="Gemileri birleştir, 500 seviyelik filonu kur ve küresel sıralamada yüksel. Ship Merge telefonda ve bilgisayarda, indirmeden ücretsiz oynanan Türkçe gemi oyunudur." />
     <link rel="canonical" href="https://ahmetmaksutgursu.online/" />
     <meta name="theme-color" content="#04122b" />
     <meta property="og:site_name" content="Ship Merge" />
     <meta property="og:title" content="Ship Merge: Gemi Birleştirme Oyunu" />
-    <meta property="og:description" content="Gemileri birleştir, 200 seviyelik filonu kur ve küresel sıralamada yüksel. Ücretsiz, indirmeden oyna." />
+    <meta property="og:description" content="Gemileri birleştir, 500 seviyelik filonu kur ve küresel sıralamada yüksel. Ücretsiz, indirmeden oyna." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ahmetmaksutgursu.online/" />
     <meta property="og:locale" content="tr_TR" />
-    <meta property="og:image" content="https://ahmetmaksutgursu.online/og.jpg" />
+    <meta property="og:image" content="https://ahmetmaksutgursu.online/og.jpg?v=500" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Ship Merge logosu ve oyundaki gemiler" />
@@ -29,7 +29,7 @@
     <script type="application/ld+json">
       {"@context":"https://schema.org","@graph":[
         {"@type":"WebSite","@id":"https://ahmetmaksutgursu.online/#site","name":"Ship Merge","alternateName":["Ship Merge Oyunu","ahmetmaksutgursu.online"],"url":"https://ahmetmaksutgursu.online/","inLanguage":"tr"},
-        {"@type":["VideoGame","WebApplication"],"name":"Ship Merge","url":"https://ahmetmaksutgursu.online/","image":"https://ahmetmaksutgursu.online/icon-512.png","description":"Gemileri birleştirerek 200 seviyelik filo kurulan, küresel sıralamalı ücretsiz tarayıcı oyunu.","inLanguage":"tr","genre":"Birleştirme oyunu","applicationCategory":"GameApplication","operatingSystem":"iOS, Android, Windows, macOS","gamePlatform":"Web","author":{"@type":"Person","name":"Ahmet Maksut Gürsu"},"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+        {"@type":["VideoGame","WebApplication"],"name":"Ship Merge","url":"https://ahmetmaksutgursu.online/","image":"https://ahmetmaksutgursu.online/icon-512.png","description":"Gemileri birleştirerek 500 seviyelik filo kurulan, küresel sıralamalı ücretsiz tarayıcı oyunu.","inLanguage":"tr","genre":"Birleştirme oyunu","applicationCategory":"GameApplication","operatingSystem":"iOS, Android, Windows, macOS","gamePlatform":"Web","author":{"@type":"Person","name":"Ahmet Maksut Gürsu"},"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
       ]}
     </script>
     <style id="expo-reset">
@@ -42,10 +42,17 @@
       input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
       #root { display: flex; position: fixed; inset: 0; overflow: hidden; touch-action: none; }
       /* Oyun yüklenene kadar görünen açılış; oyun başlayınca React bunun yerine geçer */
-      #acilis { margin: auto; padding: 24px; max-width: 420px; text-align: center; color: #d5e1f2; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-      #acilis img { width: 112px; height: 112px; }
-      #acilis h1 { margin: 14px 0 6px; color: #fff; font-size: 30px; font-weight: 900; }
-      #acilis p { margin: 0; }
+      #acilis { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 30%, #1766a8, #0b356b 52%, #04122b); text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      /* ac-: giriş ekranı (src/components/Intro.js) aynı yerleşimi kullanır, çubuk oradan sürer */
+      .ac-ust { position: absolute; left: 0; right: 0; top: 7%; }
+      .ac-ust img { width: min(112px, 15vh); height: auto; }
+      .ac-ust h1 { margin: 6px 0 0; font-size: clamp(34px, 11vw, 56px); line-height: 1.1; font-weight: 900; letter-spacing: -.5px; color: #fff; text-shadow: 0 3px 0 #0a2f5c, 0 8px 22px rgba(0,0,0,.45); }
+      .ac-alt { position: absolute; left: 0; right: 0; bottom: 11%; padding: 0 28px; color: #d5e1f2; }
+      .ac-cubuk { position: relative; width: 100%; max-width: 380px; height: 18px; margin: 0 auto; border-radius: 12px; background: rgba(3,14,34,.72); box-shadow: 0 0 0 2px rgba(255,255,255,.28), inset 0 2px 5px rgba(0,0,0,.5); }
+      .ac-dolu { height: 100%; border-radius: 12px; background: linear-gradient(#ffe48a, #f7a521); animation: ac-dolu 20s cubic-bezier(.1,.6,.3,1) both; }
+      @keyframes ac-dolu { from { width: 0; } to { width: 60%; } }
+      .ac-alt strong { display: block; margin-top: 10px; font-size: 18px; line-height: 1.2; font-weight: 900; color: #ffe08a; font-variant-numeric: tabular-nums; }
+      .ac-alt p { max-width: 380px; min-height: 42px; margin: 6px auto 0; font-size: 14.5px; line-height: 1.45; }
       noscript { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; color: #ffd27a; font: 15px system-ui, sans-serif; }
     </style>
   </head>
@@ -53,9 +60,12 @@
     <noscript>Oyunu oynamak için JavaScript'i açman gerekiyor.</noscript>
     <div id="root">
       <main id="acilis">
-        <img src="/favicon.png" width="112" height="112" alt="Ship Merge logosu" />
-        <h1>Ship Merge</h1>
-        <p>Aynı gemileri birleştir, 200 seviyelik filonu kur ve küresel sıralamada yüksel. Telefonda ve bilgisayarda, indirmeden ücretsiz oyna.</p>
+        <div class="ac-ust"><img src="/favicon.png" width="112" height="112" alt="Ship Merge logosu" /><h1>Ship Merge</h1></div>
+        <div class="ac-alt">
+          <div class="ac-cubuk"><div class="ac-dolu"></div></div>
+          <strong>Yükleniyor</strong>
+          <p>Aynı gemileri birleştir, 500 seviyelik filonu kur. Telefonda ve bilgisayarda ücretsiz oyna.</p>
+        </div>
       </main>
     </div>
   </body>

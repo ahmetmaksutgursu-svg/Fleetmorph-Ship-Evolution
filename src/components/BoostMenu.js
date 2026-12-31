@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import Ico from './Ico';
+import { BOOSTS, boostSale } from '../constants/economy';
 
 const CSS = `
 .bo { padding: 14px; border-radius: 18px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px rgba(133,190,240,.14) } .bo + .bo { margin-top: 14px }
 .bo-top { display: flex; align-items: center; gap: 12px }
 .bo-art { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px }
 .bo-hiz .bo-art { background: radial-gradient(circle at 50% 35%, #ff9a5c, #a83a12) } .bo-altin .bo-art { background: radial-gradient(circle at 50% 35%, #a98bff, #4b2a9e) }
+.bo-sandik .bo-art { background: radial-gradient(circle at 50% 35%, #5fd6a0, #0f6a4a) } .bo-korsan .bo-art { background: radial-gradient(circle at 50% 35%, #7fb4e8, #1f4274) } .bo-barut .bo-art { background: radial-gradient(circle at 50% 35%, #ff8f8f, #8f1f2c) }
 .bo h3 { margin: 0; font-size: 16.5px; font-weight: 800; color: #fff } .bo p { margin: 2px 0 0; font-size: 12.5px; color: #a9bddb }
 .bo-on { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #12814a; color: #fff; font-size: 11.5px; font-weight: 700; vertical-align: 2px; font-variant-numeric: tabular-nums }
 .bo-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px }
@@ -17,8 +19,11 @@ const CSS = `
 .bo-tag { position: absolute; top: -10px; padding: 2px 8px; border-radius: 99px; background: #1fae66; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap }
 `;
 const KINDS = [
-  { type: 'speed', cls: 'bo-hiz', icon: 'roket', title: '2x Hız', text: 'Gemiler pisti iki kat hızlı döner.', packs: [[2, 8], [5, 18, '%10 indirim'], [10, 32, '%20 indirim']] },
-  { type: 'income', cls: 'bo-altin', icon: 'kese', title: '5x Altın', text: 'Her tur beş kat altın kazandırır.', packs: [[2, 20], [5, 45, '%10 indirim'], [10, 80, '%20 indirim']] },
+  { type: 'speed', cls: 'bo-hiz', icon: 'roket', title: '2x Hız', text: 'Gemiler pisti iki kat hızlı döner.' },
+  { type: 'income', cls: 'bo-altin', icon: 'kese', title: '5x Altın', text: 'Her tur beş kat altın kazandırır.' },
+  { type: 'sandik', cls: 'bo-sandik', icon: 'sandik', title: 'Sandık Yağmuru', text: 'Hediye sandıkları iki kat sık iner.' },
+  { type: 'korsan', cls: 'bo-korsan', icon: 'korsan', title: 'Korsan Borazanı', text: 'Hemen bir korsan gelir, baskınlar dört kat sıklaşır.' },
+  { type: 'barut', cls: 'bo-barut', icon: 'barut', title: 'Çifte Barut', text: 'Korsanlara ve kaptanlara vuruşun iki kat güçlü.' },
 ];
 
 // getLeft(type): kalan süre (ms). Süre yalnızca oyun akarken işler.
@@ -40,13 +45,16 @@ export default function BoostMenu({ diamonds, getLeft, onBuy }) {
               </div>
             </div>
             <div className="bo-row">
-              {k.packs.map(([min, cost, tag]) => (
+              {BOOSTS[k.type].packs.map(([min, cost]) => {
+                const sale = boostSale(k.type, min, cost);
+                return (
                 <button key={min} className={`bo-opt${diamonds < cost ? ' bo-az' : ''}`} aria-label={`${k.title} ${min} dakika, ${cost} elmas`} onClick={() => onBuy(k.type, min, cost)}>
-                  {tag && <span className="bo-tag">{tag}</span>}
+                  {sale > 0 && <span className="bo-tag">%{sale} indirim</span>}
                   <span className="bo-min">{min} <small>dakika</small></span>
                   <span className="bo-price">{cost}<Ico n="elmas" s={18} /></span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </section>
         );

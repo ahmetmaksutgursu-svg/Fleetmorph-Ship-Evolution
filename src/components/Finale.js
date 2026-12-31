@@ -6,19 +6,30 @@ import Ico from './Ico';
 import { PREVIEW } from './ThemeShop';
 import { skinOf } from '../constants/skins';
 import { ShareFinale } from './ShareFleet';
-import { play } from '../utils/sound';
+import { ENDING_PEAK, play, playEnding, stopScene } from '../utils/sound';
 
 const ZAFER = skinOf('zafer').perks;
 
 // Bütün görevler bitince oynayan final: filo gün batımına yelken açar, gökte kaptanın sayıları geçer, sonunda ödül kartı gelir.
+// isFleet: son limanda on geminin hepsi Seviye 500 olunca oynayan bitiş; sahne aynı, gece geçer, sonunda ödül yerine yolculuğun dökümü gelir.
 // Bir kez kendiliğinden açılır, "Geç" her an çalışır; sonra Görevler penceresinden yeniden izlenir. Hareketler yalnızca transform/opacity.
 const INTRO_MS = 3600, STAT_MS = 2400, OUTRO_MS = 4600;
+// Filonun bitişi kendi müziğiyle geçer (tools/muzik_bitis.py): sayılar ölçü başında değişir, müzik ödül kartında doruğa çıkar
+const FLEET_EDGE_MS = 4800;
 // Gemiler ufka gerçek perspektifle gider: uzaklık (z) sabit hızla artar, büyüklük ve ufka uzaklık 1/z ile küçülür. --x geminin z=1'deki sırası
 const Z0 = 0.95, Z1 = 7;
 const SAIL = `@keyframes fn-gemi { ${Array.from({ length: 15 }, (_, i) => {
   const z = Z0 * (Z1 / Z0) ** (i / 14), k = (1 / z).toFixed(4);
   return `${(((z - Z0) / (Z1 - Z0)) * 100).toFixed(2)}% { transform: translate(calc(var(--x) * ${k}), calc(64vh * ${k})) scale(${k}, ${(0.84 / z).toFixed(4)}); opacity: ${i === 14 ? 0 : 1} }`;
 }).join(' ')} }`;
+// Son limandaki filonun bitişi gece geçer: yıldızlı mor gök, altın ay, sandaldan son gemiye bütün yolculuk
+const NIGHT = `
+.fn-gece { background: #0d0826 } .fn-gece .fn-gok { background: linear-gradient(#0b0724, #251252 40%, #5a2c86 72%, #b0649a 92%, #ffcf8f) } .fn-gece .fn-gunes { background: radial-gradient(#fffbe8 34%, #ffe9ae 64%, #ffc765); box-shadow: 0 0 100px 40px rgba(255,214,140,.42) }
+.fn-gece .fn-deniz { background: linear-gradient(#b56a92, #54307e 16%, #281b5c 46%, #0c0a2c) }
+.fn-yildiz { position: absolute; border-radius: 50%; background: #fff6d8; animation: fn-parla 2.6s ease-in-out infinite alternate }
+.fn-dokum { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 13px 0 12px } .fn-dokum div { padding: 9px 6px 8px; border-radius: 13px; background: rgba(255,255,255,.07) } .fn-dokum .uzun { grid-column: 1 / -1; background: rgba(255,216,110,.13); box-shadow: inset 0 0 0 1px rgba(255,216,110,.45) }
+.fn-dokum b { display: block; font-size: 19px; line-height: 1.2; font-weight: 800; color: #ffe7a6; font-variant-numeric: tabular-nums } .fn-dokum .uzun b { font-size: 25px } .fn-dokum span { font-size: 12.5px; color: #d3def2 }
+`;
 const CSS = `
 .fn { position: fixed; inset: 0; z-index: 100000; overflow: hidden; background: #1a1033; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; user-select: none; animation: fn-ac .7s }
 @keyframes fn-ac { from { opacity: 0 } }
@@ -48,31 +59,37 @@ ${SAIL}
 // [sıra (ekran genişliğinin yüzdesi), gecikme sn]; önce çıkan gemi uzakta kalır, o yüzden sonrakinin arkasında çizilir
 const PLACES = [[0, 0.3], [-52, 2], [52, 2.6], [-14, 5.4], [-88, 7.4], [70, 8.6], [16, 11.6], [-50, 13.6]];
 
-// stats: [[sayı, yazı, paylaşılan resimdeki kısa yazı (varsa)]], at: bitirdiği an, ships: gemi resimleri, onUse: ödül temasını kullan, onWall: Efsaneler Duvarı, canJoin: henüz sıralamada değil
-export default function Finale({ name, at, stats, ships, isUsed, canJoin, onUse, onWall, onClose }) {
+// stats: [[sayı, yazı, paylaşılan resimdeki kısa yazı (varsa)]], at: bitirdiği an, ships: gemi resimleri, onUse: ödül temasını kullan, onWall: Efsaneler Duvarı, canJoin: henüz sıralamada değil, percent: görevlerin yüzdesi (isFleet)
+export default function Finale({ isFleet, percent, name, at, stats, ships, isUsed, canJoin, onUse, onWall, onClose }) {
   const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [step, setStep] = useState(isCalm ? stats.length + 2 : 0); // 0 giriş, 1..n sayılar, n+1 kapanış, n+2 ödül kartı
   const [isSharing, setIsSharing] = useState(false);
   const last = stats.length + 2, isCard = step >= last;
+  const timeOf = (n) => (n === 0 ? (isFleet ? FLEET_EDGE_MS : INTRO_MS) : n === last - 1 ? (isFleet ? FLEET_EDGE_MS : OUTRO_MS) : STAT_MS);
   const shownAt = useRef(isCalm ? 0 : Infinity); // "Geç"e çift dokunuş karttaki düğmeye basmasın
+  useEffect(() => (isFleet ? stopScene : undefined), []);
   useEffect(() => {
-    if (isCard) { if (shownAt.current === Infinity) shownAt.current = Date.now(); play('win'); return undefined; }
-    if (step === 0) play('final');
-    const timer = setTimeout(() => setStep((s) => s + 1), step === 0 ? INTRO_MS : step === last - 1 ? OUTRO_MS : STAT_MS);
+    const sound = (name, second) => { if (!isFleet || !playEnding(second)) play(name); }; // müzik kapalıysa kısa efektler çalar
+    if (isCard) { if (shownAt.current === Infinity) shownAt.current = Date.now(); sound('win', ENDING_PEAK); return undefined; }
+    if (step === 0) sound('final', ENDING_PEAK - (2 * FLEET_EDGE_MS + stats.length * STAT_MS) / 1000);
+    const timer = setTimeout(() => setStep((s) => s + 1), timeOf(step));
     return () => clearTimeout(timer);
   }, [step]);
   const press = (f) => () => { if (Date.now() - shownAt.current > 500) f(); };
   const show = (isOpen) => press(() => { shownAt.current = Date.now(); setIsSharing(isOpen); });
   useBack(() => { if (!isCard) { shownAt.current = Date.now(); setStep(last); } else if (isSharing) show(false)(); else press(onClose)(); });
-  const stat = stats[step - 1], time = step === 0 ? INTRO_MS : step === last - 1 ? OUTRO_MS : STAT_MS;
+  const stat = stats[step - 1], time = timeOf(step);
   return createPortal(
-    <div className="fn" role="dialog" aria-label="Oyunun finali">
-      <style>{CSS}</style>
-      <div className="fn-gok"><i className="fn-gunes" /></div>
+    <div className={isFleet ? 'fn fn-gece' : 'fn'} role="dialog" aria-label="Oyunun finali">
+      <style>{CSS}{isFleet && NIGHT}</style>
+      <div className="fn-gok">
+        {isFleet && Array.from({ length: 34 }, (_, i) => { const w = 1.5 + ((i * 0.5698) % 1) * 2.5; return <i key={i} className="fn-yildiz" style={{ left: `${((i + 1) * 61.8) % 100}%`, top: `${((i + 1) * 75.49) % 78}%`, width: w, height: w, animationDelay: `${-i * 0.6}s` }} />; })}
+        <i className="fn-gunes" />
+      </div>
       <div className="fn-deniz">
         <i className="fn-yol" />
         {Array.from({ length: 16 }, (_, i) => { const y = ((i * 0.618) % 1), w = 16 + y * 60; return <i key={i} className="fn-parla" style={{ top: `${3 + y * 88}%`, left: `calc(${50 + (((i * 0.7549) % 1) - 0.5) * (24 + y * 60)}% - ${w / 2}px)`, width: w, animationDelay: `${-i * 0.7}s` }} />; })}
-        {ships.map((image, i) => (
+        {(isFleet ? [...ships].reverse() : ships).map((image, i) => (
           <div key={i} className="fn-gemi" style={{ '--x': `${PLACES[i][0]}vw`, animationDelay: `${isCalm ? PLACES[i][1] * 0.8 - 10 : PLACES[i][1]}s`, animationPlayState: isCalm ? 'paused' : undefined }}>
             <img src={Asset.fromModule(image).uri} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
           </div>
@@ -81,7 +98,7 @@ export default function Finale({ name, at, stats, ships, isUsed, canJoin, onUse,
       {!isCard && (
         <div className="fn-yazi" aria-live="polite">
           <div key={step} style={{ '--sure': `${time}ms` }}>
-            {stat ? <><b>{stat[0]}</b><p>{stat[1]}</p></> : step === 0 ? <><h2>Son görev de tamamlandı</h2><p>Bir sandalla çıkmıştın yola…</p></> : <><h2>Okyanus artık senin,<br />{name}</h2><p>İyi ki yelken açtın kaptan.</p></>}
+            {stat ? <><b>{stat[0]}</b><p>{stat[1]}</p></> : step === 0 ? <><h2>{isFleet ? 'On geminin onu da Seviye 500!' : 'Son görev de tamamlandı'}</h2><p>Bir sandalla çıkmıştın yola…</p></> : <><h2>Okyanus artık senin,<br />{name}</h2><p>{isFleet ? 'Beş liman, beş yıldız ve son ufuk.' : 'İyi ki yelken açtın kaptan.'}</p></>}
           </div>
         </div>
       )}
@@ -90,12 +107,25 @@ export default function Finale({ name, at, stats, ships, isUsed, canJoin, onUse,
         <div className="fn-perde">
           <div className="fn-kart">
             <h2>Zaferini paylaş</h2>
-            <ShareFinale name={name} at={at} ships={ships} numbers={stats.filter((s) => s[2]).map((s) => [s[0], s[2]])} />
+            <ShareFinale isFleet={isFleet} name={name} at={at} ships={ships} numbers={stats.filter((s) => s[2]).map((s) => [s[0], s[2]])} />
             <button onClick={show(false)}>Geri</button>
           </div>
         </div>
       )}
-      {isCard && !isSharing && (
+      {isCard && !isSharing && isFleet && (
+        <div className="fn-perde">
+          <div className="fn-kart">
+            <Ico n="kupa" s={54} />
+            <h2>Yolculuğu tamamladın!</h2>
+            <p>{name}, bütün filonu Seviye 500 yaptın. İşte bıraktığın iz:</p>
+            <div className="fn-dokum">{stats.map(([value, text], i) => <div key={text} className={i === 0 || (i === stats.length - 1 && stats.length % 2 === 0) ? 'uzun' : undefined}><b>{value}</b><span>{text}</span></div>)}</div>
+            {percent < 100 && <p style={{ marginBottom: 6 }}>Görevlerin %{percent.toLocaleString('tr-TR')} tamam. Hepsini bitirince Zafer Denizi teması ve Efsaneler Duvarı seni bekliyor.</p>}
+            <button className="ana" onClick={press(onClose)}>Oyuna dön</button>
+            <button onClick={show(true)}>Paylaş</button>
+          </div>
+        </div>
+      )}
+      {isCard && !isSharing && !isFleet && (
         <div className="fn-perde">
           <div className="fn-kart">
             <Ico n="kupa" s={58} />

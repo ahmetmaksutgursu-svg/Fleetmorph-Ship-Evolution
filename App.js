@@ -6,7 +6,7 @@ import { Backdrop, Chest, Draggable, LapRunner, Sea } from './src/components/Sea
 import { LinearGradient } from 'expo-linear-gradient';
 import ThemeChest from './src/components/ThemeChest';
 import ThemeShop, { ThemeTry } from './src/components/ThemeShop';
-import { harborList, harborPerks, harborTotal } from './src/constants/harbor';
+import { HARBOR_STEPS, harborList, harborPerks, harborTotal, upgradeHarbor } from './src/constants/harbor';
 import { TITLES, isEarned } from './src/constants/titles';
 import Harbor from './src/components/Harbor';
 import Titles, { TitleRow } from './src/components/Titles';
@@ -15,7 +15,7 @@ import SpinWheel, { isSkipOn } from './src/components/SpinWheel';
 import MathCheck from './src/components/MathCheck';
 import AuthScreen from './src/components/AuthScreen';
 import InstallBox from './src/components/InstallBox';
-import { AGAIN_GEMS, ITEMS, awayBoost, awayHours, boxExtra, isHooked, bossPower, boostLength, chestLevel, chestSpeed, extraLapGems, hitPower, isShielded, itemBonus, marketRate, scoutExtra } from './src/constants/items';
+import { ITEMS, awayBoost, awayHours, boxExtra, isElite, isHooked, bossPower, boostLength, chestLevel, chestSpeed, extraLapGems, hitPower, isShielded, itemBonus, marketRate, scoutMap } from './src/constants/items';
 import { dailyList, dayKey, isStale, newDaily } from './src/constants/daily';
 import { POINTS, mergePoints, weekOf } from './src/constants/race';
 import { startTime, trustedNow } from './src/utils/time';
@@ -27,7 +27,7 @@ import DailyTasks from './src/components/DailyTasks';
 import { hasReturned, takeReturned } from './src/utils/googleReturn';
 import { rememberCredential } from './src/utils/api';
 import Guide, { GuideHand, GuideMark, guideStep, isGuideSeen, markGuideSeen } from './src/components/Guide';
-import Raid, { Sunk } from './src/components/Raid';
+import Raid, { Sunk, warmRaid } from './src/components/Raid';
 import Space from './src/components/Space';
 import Visitor from './src/components/Visitor';
 import ShareFleet from './src/components/ShareFleet';
@@ -35,19 +35,22 @@ import Ico, { ICONS } from './src/components/Ico';
 import Leaderboard from './src/components/Leaderboard';
 import ToastHost, { toast } from './src/components/Toast';
 import UnlockShow from './src/components/UnlockShow';
+import EliteShow from './src/components/EliteShow';
+import LevelUp, { LevelCard } from './src/components/LevelUp';
+import Intro from './src/components/Intro';
 import GemLap from './src/components/GemLap';
 import BoostLeft from './src/components/BoostLeft';
-import KeepGoing from './src/components/KeepGoing';
-import StarTasks from './src/components/StarTasks';
-import Trash, { HideOnHold, Undo, holdShip, isOnTrash } from './src/components/Trash';
+import Trash, { HideOnHold, Undo, holdShip, trashAt } from './src/components/Trash';
 import StarName, { NAME_CSS } from './src/components/StarName';
 import WelcomeBack from './src/components/WelcomeBack';
 import { BIG_LEVEL, HUGE_LEVEL, QUESTS, questShare } from './src/constants/quests';
-import { RETURN, START_GEMS } from './src/constants/economy';
-import { STAR_CAP, canRebirth, starGems, starRate, starTask, topShips } from './src/constants/rebirth';
+import { BOOSTS, EXTRAS, LEVEL_BOOST, RETURN, START_GEMS, levelGems } from './src/constants/economy';
+import { BOMB_BURNS, BOSSES, BOSS_EVERY, BOSS_FROM, BOSS_STEAL, BOSS_WAIT, EVENT_GAP, FLEET_STEALS, RAIDERS, RAID_EVERY, RAID_FROM, RAID_STEALS, SCOUT_EVERY, SCOUT_FROM, SCOUT_MIN, SCOUT_OUT, TAX_COSTS, TAX_EVERY, TAX_FROM, VISIT_STAYS, bossGems, bossTakes, canHit, hurt, isOver, makeRaid, pickBoss, pickVictim, rollLoot, rollRaid, rollScout, tickRaid } from './src/constants/pirates';
+import { LAST_PORT, PORTS, isPortFull, portGems, portOf, portRate, portSkins, portTask, starsOf, topShips, upgradeSave } from './src/constants/ports';
 import Finale from './src/components/Finale';
-import Rebirth, { GameProgress, RebirthCard, RebirthPill } from './src/components/Rebirth';
-import { BOSS_EVERY, BOSS_FROM, BOSS_GEMS, BOSS_HITS, BOSS_STAYS, BOSS_STEAL, BOSS_TAKES, BOSS_WAIT, bossTurn, AWAY_MAX_MS, AWAY_RATE, EVENT_GAP, makeFleet, FLEET_STAYS, FLEET_STEAL, SCOUT_COST, SCOUT_EVERY, SCOUT_FROM, SCOUT_OUT, TAX_COST, TAX_EVERY, TAX_FROM, VISIT_STAYS, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, RAID_EVERY, RAID_FROM, RAID_HITS, RAID_STAYS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, pickVictim, rollBox, rollLoot, rollRaid, rollScout, sellPrice, spinCoins } from './src/constants/economy';
+import Ports, { GameProgress, PortCard, PortPill, PortTasks, Stars } from './src/components/Ports';
+import PortTravel from './src/components/PortTravel';
+import { AWAY_MAX_MS, AWAY_RATE, awayGold, GEM_COOL_MS, GEM_LAPS, GEM_LAP_FROM, GEM_PACKS, MAX_LEVEL, MILESTONES, NUMBER_UNITS, SPIN_COST, SPIN_PRIZES, canTake, coinPerSecond, coinRate, fleetIncome, getLapMs, getShipCost, goldForGems, lapGems, lapPay, pickOffer, rollBox, sellPrice, spinCoins } from './src/constants/economy';
 import { TurnPhone, useSideways } from './src/components/TurnPhone';
 import Panel from './src/components/Panel';
 import BoostMenu from './src/components/BoostMenu';
@@ -63,7 +66,7 @@ import { useBack, watchBack } from './src/utils/back';
 import ExitAsk from './src/components/ExitAsk';
 import { GUEST_ID, accountIdFromCredential, claimTab, deleteSave, endSession, keepStorage, loadSave, onTabLost, ownsTab, readSession, startSession, writeSave } from './src/utils/save';
 import { deleteRanking, leaveRanking, useRanking } from './src/utils/ranking';
-import { canVibrate, getAudioPrefs, play, setAudio } from './src/utils/sound';
+import { canVibrate, getAudioPrefs, play, setAudio, setTrack, warmEnding } from './src/utils/sound';
 
 // --- SABİT MATEMATİKLER ---
 // Sabit altın ödülleri (çark, seviye atlama) filo büyüdükçe değersizleşmesin
@@ -72,7 +75,7 @@ const scaleCoins = (base, maxLevel) => Math.floor(base * Math.max(1, coinRate(ma
 const CHEST_EVERY = 30 * 1000;
 const CHEST_LAND = 1500; // ızgara doluyken gelen sandık bekler, yer açılınca bu kadar sonra iner
 const OFFER_EVERY = 3 * 60 * 1000; // denizaltı teklifi yan menüde belirir
-const OFFER_STAYS = 40 * 1000; // ilgilenilmezse sessizce gider
+const OFFER_STAYS = 90 * 1000; // kalan süre düğmede ve pencerede yazar
 const AWAY_SHOW = 30 * 60 * 1000; // daha kısa ayrılığın kazancı pencere açmadan, kısa bir yazıyla bildirilir
 const spell = (ms) => { const m = Math.floor(ms / 60e3), h = Math.floor(m / 60); if (h >= 72) return `${Math.floor(h / 24)} gün`; return [h && `${h} saat`, m % 60 && `${m % 60} dakika`].filter(Boolean).join(' '); };
 const QUIZ_IDLE = 3 * 60 * 1000; // bu kadar süre hiç dokunulmazsa "Kaptan, orada mısın?" çıkar
@@ -98,6 +101,10 @@ const SKIN_IMAGES = {
   vaha: require('./assets/temalar/vaha.webp'),
   yagmur: require('./assets/temalar/yagmur.webp'),
   zafer: require('./assets/temalar/zafer.webp'),
+  zumrut: require('./assets/temalar/zumrut.webp'),
+  kristal: require('./assets/temalar/kristal.webp'),
+  gokyuzu: require('./assets/temalar/gokyuzu.webp'),
+  sonsuz: require('./assets/temalar/sonsuz.webp'),
 };
 
 const DAILY_REWARDS = [
@@ -334,6 +341,306 @@ const SHIP_IMAGES = {
   198: require('./assets/ships/ship_198.webp'),
   199: require('./assets/ships/ship_199.webp'),
   200: require('./assets/ships/ship_200.webp'),
+  201: require('./assets/ships/ship_201.webp'),
+  202: require('./assets/ships/ship_202.webp'),
+  203: require('./assets/ships/ship_203.webp'),
+  204: require('./assets/ships/ship_204.webp'),
+  205: require('./assets/ships/ship_205.webp'),
+  206: require('./assets/ships/ship_206.webp'),
+  207: require('./assets/ships/ship_207.webp'),
+  208: require('./assets/ships/ship_208.webp'),
+  209: require('./assets/ships/ship_209.webp'),
+  210: require('./assets/ships/ship_210.webp'),
+  211: require('./assets/ships/ship_211.webp'),
+  212: require('./assets/ships/ship_212.webp'),
+  213: require('./assets/ships/ship_213.webp'),
+  214: require('./assets/ships/ship_214.webp'),
+  215: require('./assets/ships/ship_215.webp'),
+  216: require('./assets/ships/ship_216.webp'),
+  217: require('./assets/ships/ship_217.webp'),
+  218: require('./assets/ships/ship_218.webp'),
+  219: require('./assets/ships/ship_219.webp'),
+  220: require('./assets/ships/ship_220.webp'),
+  221: require('./assets/ships/ship_221.webp'),
+  222: require('./assets/ships/ship_222.webp'),
+  223: require('./assets/ships/ship_223.webp'),
+  224: require('./assets/ships/ship_224.webp'),
+  225: require('./assets/ships/ship_225.webp'),
+  226: require('./assets/ships/ship_226.webp'),
+  227: require('./assets/ships/ship_227.webp'),
+  228: require('./assets/ships/ship_228.webp'),
+  229: require('./assets/ships/ship_229.webp'),
+  230: require('./assets/ships/ship_230.webp'),
+  231: require('./assets/ships/ship_231.webp'),
+  232: require('./assets/ships/ship_232.webp'),
+  233: require('./assets/ships/ship_233.webp'),
+  234: require('./assets/ships/ship_234.webp'),
+  235: require('./assets/ships/ship_235.webp'),
+  236: require('./assets/ships/ship_236.webp'),
+  237: require('./assets/ships/ship_237.webp'),
+  238: require('./assets/ships/ship_238.webp'),
+  239: require('./assets/ships/ship_239.webp'),
+  240: require('./assets/ships/ship_240.webp'),
+  241: require('./assets/ships/ship_241.webp'),
+  242: require('./assets/ships/ship_242.webp'),
+  243: require('./assets/ships/ship_243.webp'),
+  244: require('./assets/ships/ship_244.webp'),
+  245: require('./assets/ships/ship_245.webp'),
+  246: require('./assets/ships/ship_246.webp'),
+  247: require('./assets/ships/ship_247.webp'),
+  248: require('./assets/ships/ship_248.webp'),
+  249: require('./assets/ships/ship_249.webp'),
+  250: require('./assets/ships/ship_250.webp'),
+  251: require('./assets/ships/ship_251.webp'),
+  252: require('./assets/ships/ship_252.webp'),
+  253: require('./assets/ships/ship_253.webp'),
+  254: require('./assets/ships/ship_254.webp'),
+  255: require('./assets/ships/ship_255.webp'),
+  256: require('./assets/ships/ship_256.webp'),
+  257: require('./assets/ships/ship_257.webp'),
+  258: require('./assets/ships/ship_258.webp'),
+  259: require('./assets/ships/ship_259.webp'),
+  260: require('./assets/ships/ship_260.webp'),
+  261: require('./assets/ships/ship_261.webp'),
+  262: require('./assets/ships/ship_262.webp'),
+  263: require('./assets/ships/ship_263.webp'),
+  264: require('./assets/ships/ship_264.webp'),
+  265: require('./assets/ships/ship_265.webp'),
+  266: require('./assets/ships/ship_266.webp'),
+  267: require('./assets/ships/ship_267.webp'),
+  268: require('./assets/ships/ship_268.webp'),
+  269: require('./assets/ships/ship_269.webp'),
+  270: require('./assets/ships/ship_270.webp'),
+  271: require('./assets/ships/ship_271.webp'),
+  272: require('./assets/ships/ship_272.webp'),
+  273: require('./assets/ships/ship_273.webp'),
+  274: require('./assets/ships/ship_274.webp'),
+  275: require('./assets/ships/ship_275.webp'),
+  276: require('./assets/ships/ship_276.webp'),
+  277: require('./assets/ships/ship_277.webp'),
+  278: require('./assets/ships/ship_278.webp'),
+  279: require('./assets/ships/ship_279.webp'),
+  280: require('./assets/ships/ship_280.webp'),
+  281: require('./assets/ships/ship_281.webp'),
+  282: require('./assets/ships/ship_282.webp'),
+  283: require('./assets/ships/ship_283.webp'),
+  284: require('./assets/ships/ship_284.webp'),
+  285: require('./assets/ships/ship_285.webp'),
+  286: require('./assets/ships/ship_286.webp'),
+  287: require('./assets/ships/ship_287.webp'),
+  288: require('./assets/ships/ship_288.webp'),
+  289: require('./assets/ships/ship_289.webp'),
+  290: require('./assets/ships/ship_290.webp'),
+  291: require('./assets/ships/ship_291.webp'),
+  292: require('./assets/ships/ship_292.webp'),
+  293: require('./assets/ships/ship_293.webp'),
+  294: require('./assets/ships/ship_294.webp'),
+  295: require('./assets/ships/ship_295.webp'),
+  296: require('./assets/ships/ship_296.webp'),
+  297: require('./assets/ships/ship_297.webp'),
+  298: require('./assets/ships/ship_298.webp'),
+  299: require('./assets/ships/ship_299.webp'),
+  300: require('./assets/ships/ship_300.webp'),
+  301: require('./assets/ships/ship_301.webp'),
+  302: require('./assets/ships/ship_302.webp'),
+  303: require('./assets/ships/ship_303.webp'),
+  304: require('./assets/ships/ship_304.webp'),
+  305: require('./assets/ships/ship_305.webp'),
+  306: require('./assets/ships/ship_306.webp'),
+  307: require('./assets/ships/ship_307.webp'),
+  308: require('./assets/ships/ship_308.webp'),
+  309: require('./assets/ships/ship_309.webp'),
+  310: require('./assets/ships/ship_310.webp'),
+  311: require('./assets/ships/ship_311.webp'),
+  312: require('./assets/ships/ship_312.webp'),
+  313: require('./assets/ships/ship_313.webp'),
+  314: require('./assets/ships/ship_314.webp'),
+  315: require('./assets/ships/ship_315.webp'),
+  316: require('./assets/ships/ship_316.webp'),
+  317: require('./assets/ships/ship_317.webp'),
+  318: require('./assets/ships/ship_318.webp'),
+  319: require('./assets/ships/ship_319.webp'),
+  320: require('./assets/ships/ship_320.webp'),
+  321: require('./assets/ships/ship_321.webp'),
+  322: require('./assets/ships/ship_322.webp'),
+  323: require('./assets/ships/ship_323.webp'),
+  324: require('./assets/ships/ship_324.webp'),
+  325: require('./assets/ships/ship_325.webp'),
+  326: require('./assets/ships/ship_326.webp'),
+  327: require('./assets/ships/ship_327.webp'),
+  328: require('./assets/ships/ship_328.webp'),
+  329: require('./assets/ships/ship_329.webp'),
+  330: require('./assets/ships/ship_330.webp'),
+  331: require('./assets/ships/ship_331.webp'),
+  332: require('./assets/ships/ship_332.webp'),
+  333: require('./assets/ships/ship_333.webp'),
+  334: require('./assets/ships/ship_334.webp'),
+  335: require('./assets/ships/ship_335.webp'),
+  336: require('./assets/ships/ship_336.webp'),
+  337: require('./assets/ships/ship_337.webp'),
+  338: require('./assets/ships/ship_338.webp'),
+  339: require('./assets/ships/ship_339.webp'),
+  340: require('./assets/ships/ship_340.webp'),
+  341: require('./assets/ships/ship_341.webp'),
+  342: require('./assets/ships/ship_342.webp'),
+  343: require('./assets/ships/ship_343.webp'),
+  344: require('./assets/ships/ship_344.webp'),
+  345: require('./assets/ships/ship_345.webp'),
+  346: require('./assets/ships/ship_346.webp'),
+  347: require('./assets/ships/ship_347.webp'),
+  348: require('./assets/ships/ship_348.webp'),
+  349: require('./assets/ships/ship_349.webp'),
+  350: require('./assets/ships/ship_350.webp'),
+  351: require('./assets/ships/ship_351.webp'),
+  352: require('./assets/ships/ship_352.webp'),
+  353: require('./assets/ships/ship_353.webp'),
+  354: require('./assets/ships/ship_354.webp'),
+  355: require('./assets/ships/ship_355.webp'),
+  356: require('./assets/ships/ship_356.webp'),
+  357: require('./assets/ships/ship_357.webp'),
+  358: require('./assets/ships/ship_358.webp'),
+  359: require('./assets/ships/ship_359.webp'),
+  360: require('./assets/ships/ship_360.webp'),
+  361: require('./assets/ships/ship_361.webp'),
+  362: require('./assets/ships/ship_362.webp'),
+  363: require('./assets/ships/ship_363.webp'),
+  364: require('./assets/ships/ship_364.webp'),
+  365: require('./assets/ships/ship_365.webp'),
+  366: require('./assets/ships/ship_366.webp'),
+  367: require('./assets/ships/ship_367.webp'),
+  368: require('./assets/ships/ship_368.webp'),
+  369: require('./assets/ships/ship_369.webp'),
+  370: require('./assets/ships/ship_370.webp'),
+  371: require('./assets/ships/ship_371.webp'),
+  372: require('./assets/ships/ship_372.webp'),
+  373: require('./assets/ships/ship_373.webp'),
+  374: require('./assets/ships/ship_374.webp'),
+  375: require('./assets/ships/ship_375.webp'),
+  376: require('./assets/ships/ship_376.webp'),
+  377: require('./assets/ships/ship_377.webp'),
+  378: require('./assets/ships/ship_378.webp'),
+  379: require('./assets/ships/ship_379.webp'),
+  380: require('./assets/ships/ship_380.webp'),
+  381: require('./assets/ships/ship_381.webp'),
+  382: require('./assets/ships/ship_382.webp'),
+  383: require('./assets/ships/ship_383.webp'),
+  384: require('./assets/ships/ship_384.webp'),
+  385: require('./assets/ships/ship_385.webp'),
+  386: require('./assets/ships/ship_386.webp'),
+  387: require('./assets/ships/ship_387.webp'),
+  388: require('./assets/ships/ship_388.webp'),
+  389: require('./assets/ships/ship_389.webp'),
+  390: require('./assets/ships/ship_390.webp'),
+  391: require('./assets/ships/ship_391.webp'),
+  392: require('./assets/ships/ship_392.webp'),
+  393: require('./assets/ships/ship_393.webp'),
+  394: require('./assets/ships/ship_394.webp'),
+  395: require('./assets/ships/ship_395.webp'),
+  396: require('./assets/ships/ship_396.webp'),
+  397: require('./assets/ships/ship_397.webp'),
+  398: require('./assets/ships/ship_398.webp'),
+  399: require('./assets/ships/ship_399.webp'),
+  400: require('./assets/ships/ship_400.webp'),
+  401: require('./assets/ships/ship_401.webp'),
+  402: require('./assets/ships/ship_402.webp'),
+  403: require('./assets/ships/ship_403.webp'),
+  404: require('./assets/ships/ship_404.webp'),
+  405: require('./assets/ships/ship_405.webp'),
+  406: require('./assets/ships/ship_406.webp'),
+  407: require('./assets/ships/ship_407.webp'),
+  408: require('./assets/ships/ship_408.webp'),
+  409: require('./assets/ships/ship_409.webp'),
+  410: require('./assets/ships/ship_410.webp'),
+  411: require('./assets/ships/ship_411.webp'),
+  412: require('./assets/ships/ship_412.webp'),
+  413: require('./assets/ships/ship_413.webp'),
+  414: require('./assets/ships/ship_414.webp'),
+  415: require('./assets/ships/ship_415.webp'),
+  416: require('./assets/ships/ship_416.webp'),
+  417: require('./assets/ships/ship_417.webp'),
+  418: require('./assets/ships/ship_418.webp'),
+  419: require('./assets/ships/ship_419.webp'),
+  420: require('./assets/ships/ship_420.webp'),
+  421: require('./assets/ships/ship_421.webp'),
+  422: require('./assets/ships/ship_422.webp'),
+  423: require('./assets/ships/ship_423.webp'),
+  424: require('./assets/ships/ship_424.webp'),
+  425: require('./assets/ships/ship_425.webp'),
+  426: require('./assets/ships/ship_426.webp'),
+  427: require('./assets/ships/ship_427.webp'),
+  428: require('./assets/ships/ship_428.webp'),
+  429: require('./assets/ships/ship_429.webp'),
+  430: require('./assets/ships/ship_430.webp'),
+  431: require('./assets/ships/ship_431.webp'),
+  432: require('./assets/ships/ship_432.webp'),
+  433: require('./assets/ships/ship_433.webp'),
+  434: require('./assets/ships/ship_434.webp'),
+  435: require('./assets/ships/ship_435.webp'),
+  436: require('./assets/ships/ship_436.webp'),
+  437: require('./assets/ships/ship_437.webp'),
+  438: require('./assets/ships/ship_438.webp'),
+  439: require('./assets/ships/ship_439.webp'),
+  440: require('./assets/ships/ship_440.webp'),
+  441: require('./assets/ships/ship_441.webp'),
+  442: require('./assets/ships/ship_442.webp'),
+  443: require('./assets/ships/ship_443.webp'),
+  444: require('./assets/ships/ship_444.webp'),
+  445: require('./assets/ships/ship_445.webp'),
+  446: require('./assets/ships/ship_446.webp'),
+  447: require('./assets/ships/ship_447.webp'),
+  448: require('./assets/ships/ship_448.webp'),
+  449: require('./assets/ships/ship_449.webp'),
+  450: require('./assets/ships/ship_450.webp'),
+  451: require('./assets/ships/ship_451.webp'),
+  452: require('./assets/ships/ship_452.webp'),
+  453: require('./assets/ships/ship_453.webp'),
+  454: require('./assets/ships/ship_454.webp'),
+  455: require('./assets/ships/ship_455.webp'),
+  456: require('./assets/ships/ship_456.webp'),
+  457: require('./assets/ships/ship_457.webp'),
+  458: require('./assets/ships/ship_458.webp'),
+  459: require('./assets/ships/ship_459.webp'),
+  460: require('./assets/ships/ship_460.webp'),
+  461: require('./assets/ships/ship_461.webp'),
+  462: require('./assets/ships/ship_462.webp'),
+  463: require('./assets/ships/ship_463.webp'),
+  464: require('./assets/ships/ship_464.webp'),
+  465: require('./assets/ships/ship_465.webp'),
+  466: require('./assets/ships/ship_466.webp'),
+  467: require('./assets/ships/ship_467.webp'),
+  468: require('./assets/ships/ship_468.webp'),
+  469: require('./assets/ships/ship_469.webp'),
+  470: require('./assets/ships/ship_470.webp'),
+  471: require('./assets/ships/ship_471.webp'),
+  472: require('./assets/ships/ship_472.webp'),
+  473: require('./assets/ships/ship_473.webp'),
+  474: require('./assets/ships/ship_474.webp'),
+  475: require('./assets/ships/ship_475.webp'),
+  476: require('./assets/ships/ship_476.webp'),
+  477: require('./assets/ships/ship_477.webp'),
+  478: require('./assets/ships/ship_478.webp'),
+  479: require('./assets/ships/ship_479.webp'),
+  480: require('./assets/ships/ship_480.webp'),
+  481: require('./assets/ships/ship_481.webp'),
+  482: require('./assets/ships/ship_482.webp'),
+  483: require('./assets/ships/ship_483.webp'),
+  484: require('./assets/ships/ship_484.webp'),
+  485: require('./assets/ships/ship_485.webp'),
+  486: require('./assets/ships/ship_486.webp'),
+  487: require('./assets/ships/ship_487.webp'),
+  488: require('./assets/ships/ship_488.webp'),
+  489: require('./assets/ships/ship_489.webp'),
+  490: require('./assets/ships/ship_490.webp'),
+  491: require('./assets/ships/ship_491.webp'),
+  492: require('./assets/ships/ship_492.webp'),
+  493: require('./assets/ships/ship_493.webp'),
+  494: require('./assets/ships/ship_494.webp'),
+  495: require('./assets/ships/ship_495.webp'),
+  496: require('./assets/ships/ship_496.webp'),
+  497: require('./assets/ships/ship_497.webp'),
+  498: require('./assets/ships/ship_498.webp'),
+  499: require('./assets/ships/ship_499.webp'),
+  500: require('./assets/ships/ship_500.webp'),
 };
 
 const formatNumber = (num) => {
@@ -379,6 +686,7 @@ const Header = ({ look, stars, isNarrow, isCompact, name, coins, diamonds, playe
             {stars > 0
               ? <><style>{NAME_CSS}</style><StarName stars={stars} style={{ maxWidth: 76, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: `800 ${name.length > 8 ? 11 : 14}px/1.25 system-ui, sans-serif` }}>{name}</StarName></>
               : <Text style={[styles.playerName, { maxWidth: 76, fontSize: name.length > 8 ? 11 : 14 }]} numberOfLines={1}>{name}</Text>}
+            <Stars n={starsOf(stars)} of={starsOf(stars)} size={12} />
             <View style={styles.xpContainer}>
               <View style={styles.xpBarBg}>
                 <View style={[styles.xpBarFill, { width: `${progress}%` }]} />
@@ -497,8 +805,22 @@ if (!__DEV__ && (window.location.hostname.startsWith('www.') || (window.location
   window.location.replace(`https://${window.location.hostname.replace(/^www\./, '')}${window.location.pathname}`);
 }
 
+if (__DEV__) require('./src/utils/deneme').openTrial();
+
 // Telefonda basılı tutunca (bilgisayarda sağ tıkta) tarayıcının resim menüsü açılmasın; yazı kutularında yapıştırma çalışsın
 window.addEventListener('contextmenu', (e) => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
+
+// Girişte görünen gemiler ve oyunun ilk ekranı için önden inen resimler
+const FIRST_ICONS = ['amblem', 'altin', 'elmas', 'ayar', 'gorev', 'gunluk', 'album', 'liman', 'madalya', 'cark', 'simsek', 'tema', 'kese', 'roket', 'sandik', 'yildiz', 'denizalti', 'korsan'];
+const introOf = (save) => {
+  const top = Math.max(1, Math.min(MAX_LEVEL, (save && save.topLevel) || 1)), isNew = top < 5;
+  const fleet = ((save && save.grid) || []).filter((s) => s && !s.isChest).map((s) => SHIP_IMAGES[s.level]).filter(Boolean);
+  return {
+    sea: SKIN_IMAGES[skinOf((save && save.tema) || DEFAULT_SKIN).key],
+    ships: isNew ? [SHIP_IMAGES[175], SHIP_IMAGES[20], SHIP_IMAGES[40]] : [SHIP_IMAGES[top], SHIP_IMAGES[Math.max(1, top - 2)], SHIP_IMAGES[top - 1]],
+    images: [...fleet, ...(save ? [] : [SHIP_IMAGES[500], SHIP_IMAGES[192], BG_IMAGE]), ...FIRST_ICONS.map((k) => ICONS[k])],
+  };
+};
 
 // Hesap değişince ya da çıkış yapılınca oyun ekranı baştan kurulur (key), böylece hesaplar birbirine karışmaz.
 export default function App() {
@@ -518,10 +840,19 @@ export default function App() {
     open(null, null);
   };
 
-  return <GameScreen key={session.key} accountId={session.id} saved={session.save} onGoogle={handleGoogle} onSignOut={handleSignOut} onReload={(id) => open(id, loadSave(id))} />;
+  // Giriş ekranı (Intro.js): 'giris' çubuk doluyor, 'kuruluyor' oyun altında kuruldu, 'oyun' kalktı. Google'dan dönen oyuncu bekletilmez
+  const [stage, setStage] = useState(() => (hasReturned() ? 'oyun' : 'giris'));
+  const [intro] = useState(() => introOf(session.save));
+  return (
+    <>
+      {stage !== 'giris' && <GameScreen key={session.key} accountId={session.id} saved={session.save} onGoogle={handleGoogle} onSignOut={handleSignOut} onReload={(id) => open(id, loadSave(id))} />}
+      {stage !== 'oyun' && <Intro {...intro} onReady={() => setStage('kuruluyor')} onDone={() => setStage('oyun')} />}
+    </>
+  );
 }
 
-function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
+function GameScreen({ accountId, saved: raw, onGoogle, onSignOut, onReload }) {
+  const [saved] = useState(() => upgradeHarbor(upgradeSave(raw))); // limanlardan ve 15 kademeli binalardan önceki kayıt çevrilir
   const from = (key, fallback) => (saved && saved[key] !== undefined ? saved[key] : fallback);
   const { width, height } = useWindowDimensions();
   const appScale = Math.max(0.4, Math.min(1, width / 360, (height - 300) / 540));
@@ -536,7 +867,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const [isTurbo, setIsTurbo] = useState(() => from('clock', {}).turboLeft > 0); // 5x hız: uzun süre sonra dönen kaptanın hediyesi
   const [isIncomeBoost, setIsIncomeBoost] = useState(() => from('clock', {}).incomeLeft > 0);
 
-  const [offer, setOffer] = useState(null); // denizaltı teklifi
+  const [offer, setOffer] = useState(() => (from('clock', {}).offerLeft > 0 && from('clock', {}).offer) || null); // denizaltı teklifi: saatin içinde kaydedilir, sayfa yenilenince kaybolmaz
   const dealRef = useRef(null); // teklif hesabının güncel girdileri
   const [isOfferOpen, setIsOfferOpen] = useState(false);
   const offerOpenRef = useRef(false);
@@ -577,14 +908,16 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   pausedRef.current = isPaused;
   const spinningRef = useRef(false);
   spinningRef.current = isSpinning;
-  const clock = useRef({ chest: 0, submarine: 60 * 1000, offerLeft: 0, quiz: 0, turboLeft: 0, speedLeft: 0, incomeLeft: 0, owedChests: 0, owedWait: 0, owedShips: [], gemHeat: 0, gemLaps: 0, played: 0, raid: 0, scout: 0, scoutOut: 0, scoutGems: 0, tax: 0, boss: 5 * 60e3, calm: 0, seen: 0, since: 0, ...from('clock', {}), quiz: 0 }).current;
+  const clock = useRef({ chest: 0, submarine: 60 * 1000, offerLeft: 0, quiz: 0, turboLeft: 0, speedLeft: 0, incomeLeft: 0, owedChests: 0, owedWait: 0, owedShips: [], gemHeat: 0, gemLaps: 0, played: 0, raid: 0, scout: 0, scoutOut: 0, scoutGems: 0, offer: null, extra: {}, tax: 0, boss: 5 * 60e3, calm: 0, seen: 0, since: 0, ...from('clock', {}), quiz: 0 }).current;
   // seen: oyunun en son aktığı an, sunucunun saatiyle (time.js). since: internet yokken o andan beri oynanan süre; saat öğrenilince ayrı kalınan süreden düşülür. Sayfa kapalıyken, arka plandayken ya da soru açıkken ilerlemez; aradaki süre "sen yokken kazanç" olur.
+  const [extraCount, setExtraCount] = useState(() => Object.keys(clock.extra).length); // süren ek güçlendirme sayısı. clock.extra: { sandik, korsan, barut } kalan süreleri (ms)
+  const extraRate = (type) => (clock.extra[type] > 0 ? EXTRAS[type] : 1);
   const [away, setAway] = useState(null); // { ms, gold, gift: uzun ayrılığın hediye altını }
   const liveRef = useRef({}); // oyun saatinin okuduğu güncel değerler
-  const [raid, setRaid] = useState(null); // { isFleet, ships: [{ hp, max, kind, end, loot }] }
+  const [raid, setRaid] = useState(null); // süren saldırı (pirates.js makeRaid)
   const raidRef = useRef(null);
   raidRef.current = raid;
-  const [visitor, setVisitor] = useState(null); // { who: 'kasif' | 'bol' | 'az' | 'kaptan' | 'melih', gems }
+  const [visitor, setVisitor] = useState(null); // { who: 'kasif' | 'bol' | 'az' | 'kaptan' | 'boss', gems, no }
   const visitorRef = useRef(null);
   visitorRef.current = visitor;
 
@@ -620,7 +953,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         if (missed >= AWAY_SHOW) setAway({ ms: missed, gold }); else toast(`Sen yokken filon ${formatNumber(gold)} altın kazandı.`, 'altin');
       }
       clock.played += dt;
-      // Baskın ve ziyaretçiler: aynı anda tek olay; açık pencere varken beklerler. clock.scoutGems: kaşifin getireceği elmas (yoldayken)
+      // Baskın ve ziyaretçiler: aynı anda tek olay; açık pencere varken beklerler. clock.scoutGems: kaşifin getireceği elmas (yoldayken), scoutStake: ona verilen, scoutWon: savaşı kazandı mı
       if (!live.isGuide) {
         if (live.topLevel >= RAID_FROM) clock.raid += dt;
         if (live.topLevel >= SCOUT_FROM) clock.scout += dt;
@@ -628,24 +961,25 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         if (live.topLevel >= BOSS_FROM) clock.boss += dt; // 5. dakikadan başlar: kaptanın haracıyla aynı ana denk gelmesin
         if (clock.scoutGems) clock.scoutOut -= dt;
         if (live.isBusy) { /* pencere kapanınca sürer */ }
-        else if (raidRef.current) { if (raidRef.current.ships.some(s => !s.end) && (clock.raidLeft -= dt) <= 0) live.endRaid(); else if (raidRef.current.boss) live.turnBoss(); }
+        else if (raidRef.current) live.turnRaid(dt);
         else if (visitorRef.current) { if ((clock.visitLeft -= dt) <= 0) live.refuseVisitor(); }
         else if ((clock.calm = Math.max(0, clock.calm - dt)) > 0) { /* olaylar üst üste binmesin */ }
         else if (clock.scoutGems && clock.scoutOut <= 0) {
-          const gems = clock.scoutGems;
+          const gems = clock.scoutGems, stake = clock.scoutStake || SCOUT_MIN;
           clock.scoutGems = 0;
           setDiamonds(d => d + gems);
-          live.meet({ who: gems > SCOUT_COST ? 'bol' : 'az', gems });
-        } else if (clock.boss >= BOSS_EVERY) live.meet({ who: 'melih', gems: BOSS_GEMS + perksRef.current.boss }); // sayaç savaş bitince sıfırlanır: sayfayı yenileyen kaçamaz
-        else if (clock.tax >= TAX_EVERY) { clock.tax = 0; live.meet({ who: 'kaptan', gems: TAX_COST }); }
-        else if (clock.scout >= SCOUT_EVERY && !clock.scoutGems && live.diamonds >= SCOUT_COST) { clock.scout = 0; live.meet({ who: 'kasif', gems: SCOUT_COST }); }
-        else if (clock.raid >= RAID_EVERY) live.startRaid(false);
+          live.meet({ who: gems > stake ? 'bol' : 'az', gems, stake });
+        } else if (clock.boss >= BOSS_EVERY) live.meetBoss(); // sayaç savaş bitince sıfırlanır: sayfayı yenileyen kaçamaz
+        else if (clock.tax >= TAX_EVERY) { clock.tax = 0; live.meet({ who: 'kaptan', gems: TAX_COSTS[live.stars] }); }
+        else if (clock.scout >= SCOUT_EVERY && !clock.scoutGems && live.diamonds >= SCOUT_MIN) { clock.scout = 0; live.meet({ who: 'kasif', gems: SCOUT_MIN }); }
+        else if (clock.raid >= RAID_EVERY / extraRate('korsan')) live.startRaid('baskin');
       }
       clock.gemHeat = Math.max(0, clock.gemHeat - dt / GEM_COOL_MS); // altınla alınan elmasın yükselen fiyatı oynadıkça iner
 
       if (clock.turboLeft > 0) { if ((clock.turboLeft -= dt) <= 0) { clock.turboLeft = 0; setIsTurbo(false); } } // 2x hız o sırada bekler
       else if (clock.speedLeft > 0 && (clock.speedLeft -= dt) <= 0) { clock.speedLeft = 0; setIsSpeedBoost(false); }
       if (clock.incomeLeft > 0 && (clock.incomeLeft -= dt) <= 0) { clock.incomeLeft = 0; setIsIncomeBoost(false); }
+      for (const k of Object.keys(clock.extra)) if ((clock.extra[k] -= dt) <= 0) { delete clock.extra[k]; setExtraCount(Object.keys(clock.extra).length); }
       // Çarktan ve günlük sandıktan çıkan gemiler sıraya girer, boş yere iner
       if (clock.owedShips.length > 0 && freeSlotsRef.current > 0) {
         const level = clock.owedShips.shift();
@@ -656,14 +990,14 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         });
       }
       // Izgara doluyken sayaç inişe az kala durur: tek sandık bekler, birikmez; açılan yeri oyuncunun elinden hemen kapmaz
-      const chestEvery = CHEST_EVERY * chestSpeed(itemsRef.current) * perksRef.current.chest;
+      const chestEvery = CHEST_EVERY * chestSpeed(itemsRef.current) * perksRef.current.chest / extraRate('sandik');
       if (freeSlotsRef.current > 0 || clock.chest < chestEvery - CHEST_LAND) clock.chest += dt;
       if (clock.chest >= chestEvery && freeSlotsRef.current > 0) { clock.chest = 0; freeSlotsRef.current -= 1; dropChest(); }
       // Izgaraya sığmayan hediye sandıkları yer açıldıkça iner
       if (clock.owedChests > 0 && (clock.owedWait += dt) >= 3000 && freeSlotsRef.current > 0) { clock.owedWait = 0; clock.owedChests -= 1; dropChest(3); }
       if (clock.offerLeft > 0) {
-        if (!offerOpenRef.current && (clock.offerLeft -= dt) <= 0) { clock.offerLeft = 0; setOffer(null); }
-      } else if (!live.isGuide && (clock.submarine += dt) >= OFFER_EVERY) { clock.submarine = 0; clock.offerLeft = OFFER_STAYS; const next = pickOffer(dealRef.current, clock.lastOffer); clock.lastOffer = next.title; setOffer(next); play('sonar'); }
+        if ((clock.offerLeft -= dt) <= 0) { clock.offerLeft = 0; clock.offer = null; setOffer(null); if (offerOpenRef.current) { setIsOfferOpen(false); toast('Süre doldu, denizaltı daldı. Birazdan yeni bir teklifle döner.', 'denizalti'); } }
+      } else if (!live.isGuide && (clock.submarine += dt) >= OFFER_EVERY) { clock.submarine = 0; clock.offerLeft = OFFER_STAYS; const next = pickOffer(dealRef.current, clock.lastOffer); clock.lastOffer = next.title; clock.offer = next; setOffer(next); play('sonar'); }
       if ((clock.quiz += dt) >= QUIZ_IDLE && !spinningRef.current && !unlockRef.current) { clock.quiz = 0; setIsQuizOpen(true); }
     }, 500);
     // Fare kıpırtısı sayılmaz: gemiler imlecin altından geçince tarayıcı kendiliğinden hareket olayı üretebilir
@@ -674,9 +1008,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   }, []);
 
   // Görev sayaçları
-  const [stats, setStats] = useState(() => ({ merges: 0, spins: 0, boosts: 0, deals: 0, fleet: 0, track: 0, dailies: 0, spent: 0, exchange: 0, combo: 0, income: 0, floor: 0, bigMerge: 0, hugeMerge: 0, lapGems: 0, raids: 0, boss: 0, marti: 0, ...from('stats', {}) }));
+  const [stats, setStats] = useState(() => ({ merges: 0, spins: 0, boosts: 0, deals: 0, fleet: 0, track: 0, dailies: 0, spent: 0, exchange: 0, combo: 0, income: 0, floor: 0, bigMerge: 0, hugeMerge: 0, merge200: 0, merge300: 0, merge400: 0, bombs: 0, scouts: 0, lapGems: 0, raids: 0, boss: 0, marti: 0, ...from('stats', {}) }));
   const bump = (key, n = 1) => setStats(s => ({ ...s, [key]: s[key] + n }));
-  const countMerge = (level) => { bump('merges'); if (level >= BIG_LEVEL) bump('bigMerge'); if (level >= HUGE_LEVEL) bump('hugeMerge'); score(mergePoints(level, liveRef.current.topLevel)); }; // level: birleşen gemilerin seviyesi
+  const countMerge = (level) => { bump('merges'); if (level >= BIG_LEVEL) bump('bigMerge'); if (level >= HUGE_LEVEL) bump('hugeMerge'); [200, 300, 400].forEach((l) => { if (level >= l) bump(`merge${l}`); }); score(mergePoints(level, liveRef.current.topLevel)); }; // level: birleşen gemilerin seviyesi
   const takeCoins = (n) => {
     if (!(n >= 0) || coinsRef.current < n) return false;
     coinsRef.current -= n;
@@ -693,6 +1027,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   // Süreler üst üste eklenir
   const addSpeedBoost = (ms) => { clock.speedLeft += ms * boostLength(itemsRef.current) * perksRef.current.boost; setIsSpeedBoost(true); bump('boosts'); };
+  const addExtra = (type, ms) => { clock.extra = { ...clock.extra, [type]: (clock.extra[type] || 0) + ms * boostLength(itemsRef.current) * perksRef.current.boost }; setExtraCount(Object.keys(clock.extra).length); bump('boosts'); };
   const addIncomeBoost = (ms) => { clock.incomeLeft += ms * boostLength(itemsRef.current) * perksRef.current.boost; setIsIncomeBoost(true); bump('boosts'); };
 
   const dropChest = (below = 5) => {
@@ -705,8 +1040,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     });
   };
 
+  // Teklif yalnızca alınınca ya da istenmeyince gider; pencereyi kapatmak onu bekletir
   const closeOffer = () => {
     clock.offerLeft = 0;
+    clock.offer = null;
     setIsOfferOpen(false);
     setOffer(null);
   };
@@ -767,22 +1104,11 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
-  const [daily, setDaily] = useState(() => { // günlük görevler: { day, base, gold, given, boxes }
-    const d = from('gunluk', null), t = from('tur', null);
-    return d && d.base && from('yildiz', 0) && !(t && Number.isFinite(t.kazanc)) ? { ...d, base: { ...d.base, earned: 0 } } : d; // yeni tur sayacı (tour) sıfırdan sayar
-  });
+  const [daily, setDaily] = useState(() => from('gunluk', null)); // günlük görevler: { day, base, gold, given, boxes }
   // Haftalık yarış (race.js): hafta 0 ise henüz öğrenilmedi. raceWon: ödülü alınan son hafta
   const [race, setRace] = useState(() => from('yaris', { hafta: 0, puan: 0 }));
   const [raceWon, setRaceWon] = useState(() => from('yarisOdul', 0));
-  // Genel sıralama yıldızdan sonra son doğuştan beri kazanılan altına (kazanc) bakar; gecen: biten turların kazancı, bas: o andaki toplam kazanç.
-  // kazanc ayrı sayılır: 1e65'lik toplamın yanında yeni turun altını yuvarlanıp kaybolur, farkı alınamaz
-  const [tour, setTour] = useState(() => {
-    const t = from('tur', null), n = from('yildiz', 0);
-    if (t && Number.isFinite(t.kazanc)) return t;
-    const kazanc = n ? Math.max(0, coins - 50, t ? totalEarnedCoins - t.bas : 0) : totalEarnedCoins; // sayaç gelmeden önce yeniden doğmuş oyuncu cüzdanındakiyle başlar
-    return { bas: t ? t.bas : n ? totalEarnedCoins : 0, kazanc, gecen: t ? t.gecen : Array(n).fill(Math.floor(totalEarnedCoins)) };
-  });
-  const addEarned = (n) => { setTotalEarnedCoins(x => x + n); setTour(t => ({ ...t, kazanc: t.kazanc + n })); };
+  const addEarned = (n) => setTotalEarnedCoins(x => x + n); // sıralama yıldızdan sonra buna bakar
   const score = (n) => { if (n) setRace(r => ({ ...r, puan: r.puan + n })); };
   const [claimedStages, setClaimedStages] = useState(() => from('claimedStages', {})); // görev anahtarı -> alınan aşama sayısı
 
@@ -809,22 +1135,27 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const perks = useMemo(() => perksOf(skin, harborPerks(port)), [skin, port]);
   const perksRef = useRef(perks);
   perksRef.current = perks;
-  const [stars, setStars] = useState(() => from('yildiz', 0)); // yeniden doğuş sayısı (rebirth.js)
-  const bestLevel = stars ? MAX_LEVEL : topLevel; // topLevel yeniden doğunca 1'e döner; albüm, unvan ve görevler en iyisine bakar
-  const [isRebirthOpen, setIsRebirthOpen] = useState(false);
+  const [stars, setStars] = useState(() => from('yildiz', 0)); // geçilen liman sayısı (ports.js); ekrandaki yıldız bunun bir fazlası
+  const [isPortsOpen, setIsPortsOpen] = useState(false); // limanlar penceresi (isPortOpen: liman binaları)
+  const [portNews, setPortNews] = useState(null); // pencerenin başındaki haber: 'ilk' ya da 'tasindi'
+  const [trip, setTrip] = useState(null); // oynayan liman geçişi: { from, to, gems, title }
+  const trackKey = PORTS.some(p => p.skin === view) ? view : portOf(stars).skin; // mağaza temalarında bulunulan limanın müziği çalar
+  useEffect(() => setTrack(trackKey), [trackKey]);
+  useEffect(() => { const timer = setTimeout(() => warmRaid(view), 5000); return () => clearTimeout(timer); }, [view]);
   const [finalAt, setFinalAt] = useState(() => from('final', null)); // görevlerin tamamını bitirdiği an; sonradan görev eklense de silinmez
-  const [isFinaleOpen, setIsFinaleOpen] = useState(false);
+  const [fleetEnd, setFleetEnd] = useState(() => from('bitis', null)); // on geminin onu da Seviye 500 olduğu an ve o andaki sayılar
+  const [finale, setFinale] = useState(null); // oynayan bitiş: 'gorev' (görevlerin %100'ü) ya da 'filo' (bütün filo Seviye 500)
   const [rankTab, setRankTab] = useState('sira'); // sıralama penceresi: 'sira', 'hafta' (haftalık yarış) ya da 'duvar' (Efsaneler Duvarı)
   const baseBonus = itemBonus(items) + perks.bonus;
-  const goldBonus = (100 + baseBonus) * starRate(stars) - 100; // yüzde
+  const goldBonus = (100 + baseBonus) * portRate(stars) - 100; // yüzde
   const spinCost = perks.spin || SPIN_COST;
   const gemLaps = perks.laps || GEM_LAPS;
   const [isThemesOpen, setIsThemesOpen] = useState(false);
-  const [starTaken, setStarTaken] = useState(() => { const t = from('yildizGorev', null); return t && t.yildiz === stars ? t : { yildiz: stars, alinan: 0 }; }); // Yıldız görevleri: bu turda alınan ödül sayısı
+  const [portTaken, setPortTaken] = useState(() => from('limanGorev', 0)); // alınan liman görevi sayısı
   const [isRepaid, setIsRepaid] = useState(() => !saved || from('telafi', false)); // eski kayıtlara bir kez verilen elmas (veteranGems)
-  const [knowsTop, setKnowsTop] = useState(() => from('bilgi200', false)); // "oyun bitmedi" penceresini gördü mü
-  const [isTopNewsOpen, setIsTopNewsOpen] = useState(false);
-  const topNewsAt = useRef(0);
+  const [knowsPort, setKnowsPort] = useState(() => from('limanBilgi', false)); // ilk son seviye gemide limanlar anlatıldı mı
+  const [moved, setMoved] = useState(() => from('tasindi', 0)); // eski yıldızları limana çevrilen kayda bir kez anlatılır
+  const portsOpenedAt = useRef(0);
   const [knowsLaps, setKnowsLaps] = useState(() => from('turBilgi', false)); // elmas turu tanıtım kartını gördü mü
   const [keys, setKeys] = useState(() => from('hazineHakki', 0)); // henüz çevrilmemiş hazine çarkı
   const [boxes, setBoxes] = useState(() => from('sandikHakki', 0)); // henüz açılmamış çark sandığı
@@ -872,7 +1203,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   const isMovingRef = useRef(false); // misafir oyunu yeni hesaba geçiyor
   snapshotRef.current = player ? {
     id: saveId,
-    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, yildiz: stars, yildizGorev: starTaken, final: finalAt, unvan: title, telafi: isRepaid, bilgi200: knowsTop, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, tur: tour, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
+    data: { name: player.name, stats, clock, coins, diamonds, playerLevel, playerXp, soundEnabled, soundVolume, musicEnabled, musicVolume, vibrationEnabled, topLevel, registerDate, totalEarnedCoins, chestsOpened, shipsBought, currentDailyDay, lastClaimTime, claimedStages, purchaseCounts, items, temalar: skins, tema: skin, liman: port, kademe: HARBOR_STEPS, yildiz: stars, limanlar: 1, limanGorev: portTaken, limanBilgi: knowsPort, tasindi: moved, final: finalAt, bitis: fleetEnd, unvan: title, telafi: isRepaid, turBilgi: knowsLaps, hazineHakki: keys, sandikHakki: boxes, album, odul: milestones, gunluk: daily, yaris: race, yarisOdul: raceWon, hediye: gift, grid, trackShips, isQuizOpen },
   } : null;
   const persist = () => {
     const s = snapshotRef.current;
@@ -987,8 +1318,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     title,
     stars,
     isLegend: !!finalAt,
-    score: Math.floor(tour.kazanc),
-    tours: tour.gecen,
+    score: Math.floor(totalEarnedCoins),
     race,
     open: isLeaderboardOpen,
   });
@@ -1015,9 +1345,11 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     return () => clearTimeout(timer);
   }, [isSpinOpen, wheel, isSpinning, nextWheel]);
 
+  const [elite, setElite] = useState(null); // ekranı kaplayan nadir hazine: { key, isNew, gems, at }
+  const [levelWin, setLevelWin] = useState(null); // seviye atlama şeridi: { key, level, gems, gold, boost }
   const [isBoostMenuOpen, setIsBoostMenuOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const isPanelOpen = isAdminOpen || isShopOpen || isGoldOpen || isGemOpen || isSettingsOpen || isProfileOpen || isDailyOpen || isLeaderboardOpen || isSpinOpen || isBoostMenuOpen || isOfferOpen || isAlbumOpen || isThemesOpen || isPortOpen || isTitlesOpen || isRebirthOpen || isTopNewsOpen || isFinaleOpen || isShareOpen || away !== null;
+  const isPanelOpen = isAdminOpen || isShopOpen || isGoldOpen || isGemOpen || isSettingsOpen || isProfileOpen || isDailyOpen || isLeaderboardOpen || isSpinOpen || isBoostMenuOpen || isOfferOpen || isAlbumOpen || isThemesOpen || isPortOpen || isTitlesOpen || isPortsOpen || trip !== null || finale !== null || isShareOpen || away !== null;
 
   // İlk giriş rehberi yalnızca hiç birleştirme yapmamış yeni oyuncuya
   const [isGuide, setIsGuide] = useState(() => !isGuideSeen() && topLevel === 1 && stats.merges === 0);
@@ -1033,33 +1365,43 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     toast('Telefonun rahatlasın diye deniz sadeleşti. Ayarlar\'dan değiştirebilirsin.', 'ayar');
   }), []);
 
-  liveRef.current = { levels: grid.filter(s => s && !s.isChest).map(s => Number(s.level)), bonus: goldBonus, topLevel, isGuide, diamonds, isBusy: isPanelOpen || unlockedLevel !== null };
+  const isBusy = isPanelOpen || unlockedLevel !== null || elite !== null;
+  liveRef.current = { levels: grid.filter(s => s && !s.isChest).map(s => Number(s.level)), bonus: goldBonus, topLevel, isGuide, diamonds, stars, isBusy };
 
-  const hasWarned = useRef(false);
+  const warned = useRef(new Set()); // bu oturumda taktiği anlatılan korsan türleri
   const [sold, setSold] = useState(null);
   const [sunk, setSunk] = useState(null); // korsanların batırdığı gemi: { index, level, key }
-  const startRaid = (isFleet) => {
-    if (!isFleet) clock.raid = 0;
-    clock.raidLeft = isFleet ? FLEET_STAYS : RAID_STAYS;
-    raidRef.current = { isFleet, ships: isFleet ? makeFleet() : [{ hp: RAID_HITS, max: RAID_HITS, end: null }] };
-    setRaid(raidRef.current);
+  // Saldırıların kuralları pirates.js'te; burada yalnızca sonuçları işlenir. what: 'baskin' | 'filo' | 'kaptan'
+  const startRaid = (what, no) => {
+    if (what === 'baskin') clock.raid = 0;
+    const r = makeRaid(what, stars, no);
+    raidRef.current = r;
+    setRaid(r);
     play('korsan');
-    if (isFleet) toast('Korsan Emirhan filosuyla saldırıyor! Vur, yoksa altınını çalar, gemini batırırlar.', 'emirhan');
-    else if (!stats.raids || !hasWarned.current) toast(isShielded(items) ? 'Korsan baskını! Batırmak için gemisine dokun.' : 'Korsan baskını! Gemisine dokun, hiç vurmazsan bir gemini batırır.', 'korsan');
-    hasWarned.current = true;
+    if (what === 'filo') toast(`Kaptan Diego filosuyla saldırıyor! Vur, yoksa altınını çalar, gemini batırırlar.${stars ? ' Bombaları da söndür.' : ''}`, 'diego', 3600);
+    else if (what === 'baskin' && !warned.current.has(r.no)) toast(r.no ? `${RAIDERS[r.no].name} geliyor! ${RAIDERS[r.no].tip}` : isShielded(items) ? 'Korsan baskını! Batırmak için gemisine dokun.' : 'Korsan baskını! Gemisine dokun, hiç vurmazsan bir gemini batırır.', 'korsan', 3600);
+    if (what === 'baskin') warned.current.add(r.no);
   };
-  const startBoss = () => {
-    clock.raidLeft = BOSS_STAYS;
-    raidRef.current = { isFleet: false, boss: { ...bossTurn(BOSS_STAYS), getLeft: () => clock.raidLeft }, ships: [{ hp: BOSS_HITS, max: BOSS_HITS, end: null }] };
-    setRaid(raidRef.current);
-    play('korsan');
-    toast('Hızlı vur! Altın kalkanı kalkıkken vuruşların işlemez.', 'melih');
+  const turnRaid = (dt) => {
+    const r = raidRef.current;
+    if (isOver(r)) return;
+    const { raid: next, booms } = tickRaid(r, dt, grid.map((s, i) => (s && !s.isChest ? i : -1)).filter(i => i >= 0));
+    if (next !== r) { raidRef.current = next; setRaid(next); }
+    if (booms) {
+      const gold = Math.floor(coinsRef.current * BOMB_BURNS * booms);
+      setCoins(c => Math.max(0, c - gold));
+      play('bomba');
+      toast(`Bomba patladı, ${formatNumber(gold)} altının yandı. Fitili bitmeden dokun!`, 'barut');
+    }
+    if (next.left <= 0) endRaid();
   };
-  const turnBoss = () => {
-    const r = raidRef.current, next = bossTurn(clock.raidLeft);
-    if (next.isGuarded === r.boss.isGuarded && next.spot === r.boss.spot) return;
-    raidRef.current = { ...r, boss: { ...r.boss, ...next } };
+  const hitBomb = (id) => {
+    const r = raidRef.current;
+    if (!r || pausedRef.current || !r.bombs.some(b => b.id === id)) return;
+    raidRef.current = { ...r, bombs: r.bombs.filter(b => b.id !== id) };
     setRaid(raidRef.current);
+    bump('bombs');
+    play('sondur');
   };
   const giveLoot = (prize) => {
     if (prize.type === 'coin') {
@@ -1078,20 +1420,24 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   };
   const hitRaid = (i) => {
     const r = raidRef.current, ship = r && r.ships[i];
-    if (!ship || ship.end || pausedRef.current) return;
-    if (r.boss && r.boss.isGuarded) { play('kalkan'); return; }
-    const hp = Math.max(0, ship.hp - (r.boss ? bossPower(items) : hitPower(items)));
-    const loot = hp > 0 ? null : giveLoot(r.boss ? { type: 'diamond', val: BOSS_GEMS + perks.boss } : r.isFleet ? rollLoot(!!ship.kind, Math.random(), isHooked(items)) : rollRaid(Math.random(), isHooked(items)));
-    raidRef.current = { ...r, ships: r.ships.map((s, k) => (k === i ? { ...s, hp, end: hp > 0 ? null : 'batti', loot: r.isFleet || r.boss ? loot : null } : s)) }; // hızlı dokunuşlar ekran yenilenmeden de sayılsın
-    setRaid(raidRef.current);
+    if (!ship || ship.end || isOver(r) || pausedRef.current) return;
+    if (!canHit(ship)) { play('kalkan'); return; }
+    const isBoss = ship.kind === 'kaptan', isFleet = r.what === 'filo', next = hurt(r, i, (r.what === 'kaptan' ? bossPower(items) : hitPower(items)) * perks.power * extraRate('barut'));
+    const isDown = next.ships[i].hp <= 0, prize = bossGems(r.no, r.tier) + perks.boss;
+    const loot = !isDown || ship.kind === 'eskort' ? null : giveLoot(isBoss ? { type: 'diamond', val: prize } : isFleet ? rollLoot(!!ship.kind, r.tier, Math.random(), isHooked(items)) : rollRaid(r.tier, Math.random(), isHooked(items)));
+    if (isDown) next.ships[i] = { ...next.ships[i], end: 'batti', loot: isBoss || isFleet ? loot : null };
+    if (isDown && isBoss) next.ships = next.ships.map(s => (s.end ? s : { ...s, end: 'kacti' })); // kaptanı batan eskortlar kaçar
+    if (isOver(next)) next.bombs = [];
+    raidRef.current = next; // hızlı dokunuşlar ekran yenilenmeden de sayılsın
+    setRaid(next);
     play('top');
-    if (hp > 0) return;
+    if (!isDown || ship.kind === 'eskort') return;
     bump('raids');
-    score(POINTS.raid + (r.boss ? POINTS.boss : 0));
+    score(POINTS.raid + (isBoss ? POINTS.boss : 0));
     play('win');
-    if (r.boss) { clock.boss = 0; bump('boss'); toast(`Korsan Melih Tuğra'yı yendin! ${BOSS_GEMS + perks.boss} elmas senin.`, 'melih'); }
-    else if (ship.kind === 'emirhan') toast(`Korsan Emirhan'ı batırdın! Ganimet: ${loot.text} ${loot.name}`, 'emirhan');
-    else if (r.isFleet) { if (raidRef.current.ships.every(s => s.end)) toast('Korsan filosu battı, ganimet senin!', 'korsan'); }
+    if (isBoss) { clock.boss = 0; bump('boss'); toast(`${BOSSES[r.no].name} yenildi! ${prize} elmas senin.`, BOSSES[r.no].key, 3600); }
+    else if (ship.kind === 'lider') toast(`Kaptan Diego'yu batırdın! Ganimet: ${loot.text} ${loot.name}`, 'diego');
+    else if (isFleet) { if (isOver(next)) toast('Korsan filosu battı, ganimet senin!', 'korsan'); }
     else if (loot.icon === 'sandik') toast(freeSlots > 0 ? 'Korsan battı: sandığı senin!' : 'Korsan battı. Sandığı yer açılınca inecek.', 'sandik');
     else toast(`Korsan battı: ${loot.text} ${loot.name}`, loot.icon);
   };
@@ -1104,47 +1450,52 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     setGrid(prev => prev.map(s => (s && s.id === victim.id && s.level === victim.level ? null : s)));
     return Number(victim.level);
   };
-  // Süre doldu: kalan gemiler kaçar. Filonun kaçan her gemisi eldeki altından küçük bir pay çalar; sıralama puanı düşmez.
+  // Süre doldu: kalan gemiler kaçar. Kaçanlar eldeki altından küçük bir pay çalar; sıralama puanı düşmez.
   const endRaid = () => {
     const r = raidRef.current, left = r.ships.filter(s => !s.end).length;
-    raidRef.current = { ...r, ships: r.ships.map(s => (s.end ? s : { ...s, end: 'kacti' })) };
+    raidRef.current = { ...r, bombs: [], ships: r.ships.map(s => (s.end ? s : { ...s, end: 'kacti' })) };
     setRaid(raidRef.current);
-    const lost = r.boss || r.ships.every(s => !s.end && s.hp === s.max) ? sinkShip() : null;
-    if (r.boss) {
+    const isBoss = r.what === 'kaptan', lost = isBoss || r.ships.every(s => !s.end && s.hp === s.max) ? sinkShip() : null;
+    const steal = (share) => { const gold = Math.floor(coinsRef.current * share); setCoins(c => Math.max(0, c - gold)); return gold; };
+    if (isBoss) {
       clock.boss = 0;
-      const hasGems = diamonds >= BOSS_TAKES, gold = hasGems ? 0 : Math.floor(coins * BOSS_STEAL);
-      if (hasGems) setDiamonds(d => Math.max(0, d - BOSS_TAKES)); else setCoins(c => Math.max(0, c - gold));
+      const takes = bossTakes(r.no, r.tier), hasGems = diamondsRef.current >= takes, gold = hasGems ? 0 : steal(BOSS_STEAL);
+      if (hasGems) setDiamonds(d => Math.max(0, d - takes));
       play('error');
-      toast(`Melih Tuğra kazandı: ${lost ? `Seviye ${lost} gemini batırdı, ` : ''}${hasGems ? `${BOSS_TAKES} elmasını` : `${formatNumber(gold)} altınını`} aldı.`, 'melih');
+      toast(`${BOSSES[r.no].name} kazandı: ${lost ? `Seviye ${lost} gemini batırdı, ` : ''}${hasGems ? `${takes} elmasını` : `${formatNumber(gold)} altınını`} aldı.`, BOSSES[r.no].key, 3600);
       return;
     }
-    if (!r.isFleet) {
+    if (r.what === 'baskin') {
+      const gold = lost ? 0 : steal(RAID_STEALS[r.tier]);
       if (lost) { play('error'); toast(`Korsana hiç vurmadın: Seviye ${lost} gemini batırıp kaçtı.`, 'korsan'); }
+      else if (gold) { play('error'); toast(`Korsan ${formatNumber(gold)} altınla kaçtı.`, 'altin'); }
       return;
     }
-    const stolen = Math.floor(coins * FLEET_STEAL * left);
-    setCoins(c => Math.max(0, c - stolen));
+    const stolen = steal(FLEET_STEALS[r.tier] * left);
     play('error');
     toast(lost ? `Korsanlar Seviye ${lost} gemini batırdı, ${formatNumber(stolen)} altınla kaçtı.` : `${left} korsan gemisi ${formatNumber(stolen)} altınla kaçtı.`, lost ? 'korsan' : 'altin');
   };
 
-  const meet = (v) => { clock.visitLeft = v.who === 'melih' ? BOSS_WAIT : VISIT_STAYS; setVisitor(v); play(v.who === 'kaptan' || v.who === 'melih' ? 'korsan' : v.who === 'kasif' ? 'sonar' : 'reward'); };
+  const meet = (v) => { clock.visitLeft = v.who === 'boss' ? BOSS_WAIT : VISIT_STAYS; setVisitor(v); play(v.who === 'kaptan' || v.who === 'boss' ? 'korsan' : v.who === 'kasif' ? 'sonar' : 'reward'); };
+  const meetBoss = () => { const no = pickBoss(stars); meet({ who: 'boss', no, gems: bossGems(no, stars) + perks.boss, takes: bossTakes(no, stars) }); };
   // Kart hemen kapanır: çift dokunuş iki kez elmas almasın
   const dismiss = () => { const v = visitorRef.current; visitorRef.current = null; setVisitor(null); clock.calm = EVENT_GAP; return v; };
-  const giveVisitor = () => {
-    const v = visitorRef.current;
-    if (!v || !takeGems(v.gems, v.who !== 'kasif')) return;
+  // gems: keşifçiye verilecek elması oyuncu seçer, haraç sabittir
+  const giveVisitor = (gems) => {
+    const v = visitorRef.current, isScout = !!v && v.who === 'kasif', n = isScout ? gems : v && v.gems;
+    if (!v || !takeGems(n, !isScout)) return;
     dismiss();
-    if (v.who === 'kasif') {
-      clock.scoutGems = rollScout() + scoutExtra(items);
-      clock.scoutOut = SCOUT_OUT;
-      toast('Keşifçi Oruçhan yola çıktı. 2 dakikaya döner.', 'kasif');
+    if (isScout) {
+      const trip = rollScout(n, scoutMap(items));
+      Object.assign(clock, { scoutGems: trip.gems, scoutStake: n, scoutOut: SCOUT_OUT });
+      bump('scouts');
+      toast(`Keşifçi Pablo ${n} elmasınla savaşa gitti.`, 'kasif');
     } else {
       toast('Korsan kaptan haracını aldı ve gitti.', 'kaptan');
     }
   };
-  const refuseVisitor = () => { const v = dismiss(); if (v && v.who === 'kaptan') startRaid(true); else if (v && v.who === 'melih') startBoss(); };
-  Object.assign(liveRef.current, { startRaid, endRaid, turnBoss, meet, refuseVisitor });
+  const refuseVisitor = () => { const v = dismiss(); if (v && v.who === 'kaptan') startRaid('filo'); else if (v && v.who === 'boss') startRaid('kaptan', v.no); };
+  Object.assign(liveRef.current, { startRaid, turnRaid, meet, meetBoss, refuseVisitor });
   useAutoUpdate(!!player && !saveFailed && !isExitOpen && !isSpinning && !isAuthOpen && !isCloudOpen && !isQuizOpen && unlockedLevel === null && cloud.status !== 'conflict' && !raid && !visitor && !isPanelOpen);
 
 
@@ -1220,7 +1571,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     }),
   ];
 
-  const TREASURES = ITEMS.map(it => ({ type: 'item', key: it.key, val: AGAIN_GEMS, weight: it.chance, image: ICONS[it.key], rarity: it.chance < 3 ? 'efsane' : it.chance < 10 ? 'nadir' : 'sik', label: items.includes(it.key) ? `${it.name} sende var: ${AGAIN_GEMS} elmas` : it.name }));
+  const TREASURES = ITEMS.map(it => ({ type: 'item', key: it.key, val: it.again, weight: it.chance, image: ICONS[it.key], rarity: it.chance < 3 ? 'efsane' : it.chance < 10 ? 'nadir' : 'sik', label: items.includes(it.key) ? `${it.name} sende var: ${it.again} elmas` : it.name }));
 
   const giveShip = (level) => {
     clock.owedShips.push(level);
@@ -1259,7 +1610,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     else if (reward.type === 'treasure') setKeys(n => n + 1);
     else if (reward.type === 'sandik') setBoxes(n => n + 1);
     else if (reward.type === 'item') {
-      if (items.includes(reward.key)) setDiamonds(d => d + reward.val);
+      const isNew = !items.includes(reward.key);
+      if (isElite(reward.key)) setElite({ key: reward.key, isNew, gems: reward.val, at: Date.now() });
+      if (!isNew) setDiamonds(d => d + reward.val);
       else setItems(list => (list.includes(reward.key) ? list : [...list, reward.key]));
     }
   };
@@ -1293,13 +1646,17 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   }, []);
 
   const buyBoost = (type, minutes, cost) => {
+    if (type === 'korsan' && (isGuide || topLevel < RAID_FROM)) { play('error'); toast(`Korsanlar Seviye ${RAID_FROM} gemiden sonra gelmeye başlar.`, 'korsan'); return; }
     if (takeGems(cost)) {
       play('reward');
       const ms = minutes * 60 * 1000;
       if (type === 'speed') {
          addSpeedBoost(ms);
-      } else {
+      } else if (type === 'income') {
          addIncomeBoost(ms);
+      } else {
+         addExtra(type, ms);
+         if (type === 'korsan') clock.raid = RAID_EVERY; // ilki beklemeden gelir
       }
       toast(`${minutes} dakikalık güçlendirme başladı. Süre yalnızca oyun açıkken işler.`, 'simsek');
       setIsBoostMenuOpen(false);
@@ -1336,27 +1693,24 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   useEffect(() => {
     let currentXp = playerXp;
     let currentLvl = playerLevel;
-    let leveledUp = false;
-    let earnedDiamonds = 0;
-    let earnedCoins = 0;
+    let gems = 0, gold = 0, boost = 0;
 
-    let xpNeeded = getXpRequirement(currentLvl);
-
-    while (currentXp >= xpNeeded) {
-      currentXp -= xpNeeded;
+    while (currentXp >= getXpRequirement(currentLvl)) {
+      currentXp -= getXpRequirement(currentLvl);
       currentLvl += 1;
-      leveledUp = true;
-      earnedDiamonds += 2; 
-      earnedCoins += scaleCoins(currentLvl * 100, maxLevelRef.current); 
-      xpNeeded = getXpRequirement(currentLvl);
+      gems += levelGems(currentLvl);
+      gold += scaleCoins(currentLvl * 100, maxLevelRef.current);
+      if (currentLvl % 5 === 0) boost += LEVEL_BOOST;
     }
 
-    if (leveledUp) {
+    if (currentLvl > playerLevel) {
       setPlayerLevel(currentLvl);
       setPlayerXp(currentXp);
-      setDiamonds(prev => prev + earnedDiamonds);
-      setCoins(prev => prev + earnedCoins);
-      addEarned(earnedCoins);
+      setDiamonds(prev => prev + gems);
+      setCoins(prev => prev + gold);
+      addEarned(gold);
+      if (boost) addIncomeBoost(boost);
+      setLevelWin({ key: Date.now(), level: currentLvl, gems, gold, boost });
     }
   }, [playerXp, playerLevel]);
 
@@ -1375,10 +1729,11 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     wasCombo.current = isCombo;
   }, [isCombo]);
 
-  const bigBuys = Object.keys(purchaseCounts).reduce((n, l) => n + (Number(l) >= BIG_LEVEL ? purchaseCounts[l] : 0), 0); // eskiAlim: önceki doğuşlardan
-  const questProgress = { ...stats, maxLevel: bestLevel, playerLevel, earned: totalEarnedCoins, chests: chestsOpened, bought: shipsBought, played: Math.floor(clock.played / 60000), treasure: items.length, bigBuy: bigBuys + (stats.eskiAlim || 0) };
+  const bigBuys = Object.keys(purchaseCounts).reduce((n, l) => n + (Number(l) >= BIG_LEVEL ? purchaseCounts[l] : 0), 0); // eskiAlim: limanlardan önce sıfırlanan alımlar
+  const hugeBuys = Object.keys(purchaseCounts).reduce((n, l) => n + (Number(l) >= HUGE_LEVEL ? purchaseCounts[l] : 0), 0);
+  const questProgress = { ...stats, star: starsOf(stars), harbor: harborTotal(port), skins: skins.filter(k => skinOf(k).cost > 0).length, hugeBuy: hugeBuys, maxLevel: topLevel, playerLevel, earned: totalEarnedCoins, chests: chestsOpened, bought: shipsBought, played: Math.floor(clock.played / 60000), treasure: items.length, bigBuy: bigBuys + (stats.eskiAlim || 0) };
   // Unvanlar: yeni açılan duyurulur, girişte zaten açık olanlar duyurulmaz
-  const titleProgress = { ...questProgress, top: bestLevel, star: stars, final: finalAt ? 1 : 0, skins: countFeatured(skins), port: harborTotal(port) };
+  const titleProgress = { ...questProgress, top: topLevel, star: starsOf(stars), final: finalAt ? 1 : 0, skins: countFeatured(skins), port: harborTotal(port) };
   const earnedTitles = TITLES.filter(t => isEarned(t, titleProgress)).map(t => t.key).join();
   const knownTitles = useRef(earnedTitles);
   useEffect(() => {
@@ -1387,7 +1742,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     knownTitles.current = earnedTitles;
     if (fresh && fresh.stat !== 'star' && fresh.stat !== 'final') toast(`Yeni unvan: ${fresh.name}. Görevler penceresinden seçebilirsin.`, fresh.icon);
   }, [earnedTitles]);
-  const questList = QUESTS.filter(q => !q.from || bestLevel >= q.from).map((q, order) => {
+  const questList = QUESTS.filter(q => !q.from || topLevel >= q.from).map((q, order) => {
     const claimed = claimedStages[q.key] || 0;
     const done = claimed >= q.stages.length;
     const [target, diamondsReward, xpReward] = q.stages[Math.min(claimed, q.stages.length - 1)];
@@ -1396,7 +1751,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   }).sort((a, b) => (b.ready - a.ready) || (a.done - b.done) || (a.order - b.order));
 
   // --- GÜNLÜK GÖREVLER --- 00.00'da yenilenir (kurallar: daily.js); üçü bitince sandık gelir
-  const counters = { merges: stats.merges, bought: shipsBought, chests: chestsOpened, played: clock.played, earned: tour.kazanc };
+  const counters = { merges: stats.merges, bought: shipsBought, chests: chestsOpened, played: clock.played, earned: totalEarnedCoins };
   const dailyRef = useRef(null);
   dailyRef.current = { daily, counters, income, race };
   useEffect(() => {
@@ -1478,7 +1833,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     const gems = due.reduce((n, l) => n + MILESTONES[l], 0);
     setMilestones(list => [...list, ...due]);
     setDiamonds(d => d + gems);
-    if (unlockRef.current === null) { play('reward'); toast(`${due.join(', ')}. seviye gemi ödülün: ${gems} elmas!`, 'elmas'); } // yeni gemi ekranı açıksa ödül orada yazar
+    if (unlockRef.current === null) { play('reward'); toast(due.length > 3 ? `Geçtiğin ${due.length} seviyenin birikmiş ödülü: ${gems} elmas!` : `${due.join(', ')}. seviye gemi ödülün: ${gems} elmas!`, 'elmas'); } // yeni gemi ekranı açıksa ödül orada yazar
   }, [topLevel, canReceive]);
 
   // Haftalık yarışın ödülü: biten haftalardan alınmamış olanlar, hafta numarasıyla bir kez
@@ -1498,47 +1853,38 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     if (w && w.saved && w.no === race.hafta && w.saved > race.puan) setRace({ hafta: w.no, puan: w.saved });
   }, [ranking.week, race]);
 
-  // Yeniden doğuş (rebirth.js): eski filodan kalan her şey temizlenir, yoksa yeni filoya Seviye 200 kazancı ya da gemisi sızar
-  const isRebirthReady = stars < STAR_CAP && canRebirth(grid);
-  // İlk Seviye 200 gemiden sonra "bitirdim" sanıp bırakmasın diye sıradaki hedef bir kez anlatılır
-  const isTopNews = topLevel >= MAX_LEVEL && !stars && !isRebirthReady && !knowsTop && !isPanelOpen && !isAuthOpen && !isCloudOpen && !raid && !visitor && !trying && unlockedLevel === null;
-  useEffect(() => { if (isTopNews) { topNewsAt.current = Date.now(); setIsTopNewsOpen(true); } }, [isTopNews]);
-  const closeTopNews = () => { if (Date.now() - topNewsAt.current < 700) return; setKnowsTop(true); setIsTopNewsOpen(false); }; // gemi gösterisini geçen dokunuş pencereyi okunmadan kapatmasın
-  const nextStarTitle = (TITLES.find(t => t.stat === 'star' && t.need === stars + 1) || {}).key || null;
-  const rebirth = () => {
-    if (!isRebirthReady || isSpinning || !once(`dogus${stars}`)) return false;
-    clearTimeout(incomeTimer.current);
-    incomeTimer.current = null;
-    incomeRef.current = 0;
-    raidRef.current = null;
-    setRaid(null);
-    dismiss();
-    closeOffer();
-    setSunk(null);
-    setSold(null);
-    Object.assign(clock, { owedShips: [], owedChests: 0, chest: 0, submarine: 0, gemHeat: 0, gemLaps: 0, raid: 0, tax: 0, boss: 0 });
-    maxLevelRef.current = perks.start;
-    rebornAt.current = Date.now();
-    setStats(s => ({ ...s, eskiAlim: (s.eskiAlim || 0) + bigBuys }));
-    setGrid(grid.map((_, i) => (i === 0 && perks.start > 1 ? { id: `yeni-${Date.now()}`, level: perks.start } : null))); // Zafer Denizi'nin hediyesi
-    setTrackShips([]);
-    setCoins(50);
-    setPurchaseCounts({});
-    setTopLevel(perks.start);
-    setDaily(d => (d && !d.given ? { ...d, base: { ...d.base, earned: Math.min(0, d.base.earned - tour.kazanc) }, gold: newDaily(d.day, counters, coinPerSecond(perks.start) * starRate(stars + 1)).gold } : d)); // günün altın hedefi yeni filoya göre
-    setTour(t => ({ bas: totalEarnedCoins, kazanc: 0, gecen: [...t.gecen, Math.floor(t.kazanc)] }));
+  // Limanlar (ports.js): on göz de limanın son gemisiyle dolunca sıradakine geçilir. Filo, altın ve fiyatlar olduğu gibi kalır
+  const atTop = topShips(grid, portOf(stars).to);
+  const isPortReady = stars < LAST_PORT && isPortFull(grid, stars);
+  const nextStarTitle = (TITLES.find(t => t.stat === 'star' && t.need === starsOf(stars) + 1) || {}).key || null;
+  const openPorts = (news = null) => { portsOpenedAt.current = Date.now(); setPortNews(news); setIsPortsOpen(true); };
+  const closePorts = () => { if (!portNews || Date.now() - portsOpenedAt.current > 700) setIsPortsOpen(false); }; // gemi gösterisini geçen dokunuş haberi okunmadan kapatmasın
+  // Limanın ilk son seviye gemisinde "bitirdim" sanıp bırakmasın diye sıradaki hedef bir kez anlatılır
+  const canTell = canReceive && !isPanelOpen && !raid && !visitor && !trying && unlockedLevel === null;
+  const news = moved ? 'tasindi' : !knowsPort && !stars && topLevel >= PORTS[0].to && !isPortReady ? 'ilk' : null;
+  useEffect(() => {
+    if (!canTell || !news) return;
+    openPorts(news);
+    setKnowsPort(true);
+    setMoved(0);
+  }, [canTell, news]);
+  // Yeni limanın resmi geçiş başlamadan insin
+  useEffect(() => { if (isPortReady) new window.Image().src = Asset.fromModule(SKIN_IMAGES[portOf(stars + 1).skin]).uri; }, [isPortReady]);
+  const travel = () => {
+    if (!isPortReady || isSpinning || trip || !once(`limangec${stars}`)) return;
+    const next = portOf(stars + 1), gems = portGems(next.no);
+    setIsPortsOpen(false);
+    setTrying(null);
+    setTrip({ from: stars, to: stars + 1, gems, title: title === 'okyanus' ? null : nextStarTitle });
     setStars(stars + 1);
-    setStarTaken({ yildiz: stars + 1, alinan: 0 });
-    setDiamonds(d => d + starGems(stars + 1));
-    score(POINTS.rebirth);
+    setSkin(next.skin);
+    setDiamonds(d => d + gems);
+    score(POINTS.port);
     if (nextStarTitle && title !== 'okyanus') setTitle(nextStarTitle);
-    play('win');
-    return true;
   };
-  const written = useRef(`${stars},${finalAt},${raceWon},${starTaken.alinan}`);
-  useEffect(() => { const now = `${stars},${finalAt},${raceWon},${starTaken.alinan}`; if (now !== written.current) { written.current = now; persist(); } }, [stars, finalAt, raceWon, starTaken]); // hemen yazılsın
-  const rebornAt = useRef(0);
-  const closeRebirth = () => { if (Date.now() - rebornAt.current > 900) setIsRebirthOpen(false); }; // çift dokunuşun ikincisi kutlamayı kapatmasın
+  const endAt = fleetEnd && fleetEnd.at;
+  const written = useRef(`${stars},${finalAt},${endAt},${raceWon},${portTaken}`);
+  useEffect(() => { const now = `${stars},${finalAt},${endAt},${raceWon},${portTaken}`; if (now !== written.current) { written.current = now; persist(); } }, [stars, finalAt, endAt, raceWon, portTaken]); // hemen yazılsın
   const share = questShare(claimedStages);
   // Bütün görevler bitti: ödüller hemen işlenir, final sahnesi bir kez kendiliğinden oynar
   const isAllDone = share.done === share.total;
@@ -1548,35 +1894,57 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     setSkins(list => (list.includes('zafer') ? list : [...list, 'zafer']));
     setTitle('okyanus');
     setIsProfileOpen(false);
-    setIsFinaleOpen(true);
+    setFinale('gorev');
   }, [isAllDone, finalAt, canReceive]);
   const nf = (n) => Math.floor(n || 0).toLocaleString('tr-TR');
+  // Son limanda bütün filo Seviye 500: bitiş bir kez kendiliğinden oynar, sayılar o andaki haliyle saklanır
+  const isFleetDone = stars === LAST_PORT && isPortFull(grid, stars);
+  useEffect(() => {
+    if (!isFleetDone || fleetEnd || !canTell || !once('bitis')) return;
+    setFleetEnd({ at: trustedNow() || Date.now(), played: clock.played, merges: stats.merges, bought: shipsBought, chests: chestsOpened, raids: stats.raids, boss: stats.boss, spins: stats.spins, earned: totalEarnedCoins });
+    setFinale('filo');
+  }, [isFleetDone, fleetEnd, canTell]);
+  const isEndNear = stars === LAST_PORT && !fleetEnd && atTop >= grid.length - 2;
+  useEffect(() => { if (isEndNear) warmEnding(); }, [isEndNear]);
+  const fleetStats = () => {
+    const e = fleetEnd, minutes = Math.floor((e.played || 0) / 60e3), hours = Math.floor(minutes / 60);
+    return [
+      [hours ? `${nf(hours)} sa ${minutes % 60} dk` : `${minutes} dk`, `denizde geçirdin${hours ? `, tam ${nf(minutes)} dakika` : ''}`, 'denizde'],
+      [nf(e.merges), 'gemi birleştirdin', 'birleştirme'],
+      [nf(e.boss), 'kez liman kaptanlarını yendin', 'boss zaferi'],
+      [nf(e.raids), 'korsan gemisi batırdın'],
+      [nf(e.bought), 'gemi satın aldın'],
+      [nf(e.chests), 'hediye sandığı açtın'],
+      [nf(e.spins), 'kez çarkı çevirdin'],
+      [formatNumber(e.earned), 'altın kazandın'],
+    ].filter(([n]) => n !== '0'); // hiç yapmadığı iş yazılmaz
+  };
   const finaleStats = [
     [nf(stats.merges), 'gemi birleştirdin', 'birleştirme'],
     [nf(shipsBought), 'gemi satın aldın'],
     [nf(chestsOpened), 'hediye sandığı açtın'],
     [nf(stats.raids), 'korsan gemisi batırdın', 'korsan'],
-    ...(stats.boss > 0 ? [[nf(stats.boss), 'kez Korsan Melih Tuğra\'yı yendin']] : []),
+    ...(stats.boss > 0 ? [[nf(stats.boss), 'kez liman kaptanlarını yendin']] : []),
     [nf(stats.spins), 'kez çarkı çevirdin'],
     [formatNumber(totalEarnedCoins), 'altın kazandın'],
     [nf(clock.played / 3600e3), 'saat denizdeydin', 'saat'],
   ];
 
   const claimTheme = (t) => {
-    if (bestLevel < t.to || album.includes(t.id) || !once(`tema${t.id}`)) return;
+    if (topLevel < t.to || album.includes(t.id) || !once(`tema${t.id}`)) return;
     setAlbum(list => [...list, t.id]);
     setDiamonds(d => d + t.gems);
     play('reward');
     toast(`${t.name} tamamlandı: +${t.gems} elmas`, 'elmas');
   };
 
-  const starQuest = starTask(stars, topLevel, starTaken.alinan);
-  const claimStarTask = () => {
-    if (!starQuest || !starQuest.ready || !canReceive || !once(`yildizgorev${stars}.${starTaken.alinan}`)) return;
-    setStarTaken({ yildiz: stars, alinan: starQuest.count });
-    setDiamonds(d => d + starQuest.gems);
+  const portQuest = portTask(stars, topLevel, portTaken);
+  const claimPortTask = () => {
+    if (!portQuest || !portQuest.ready || !canReceive || !once(`limangorev${portTaken}`)) return;
+    setPortTaken(portQuest.count);
+    setDiamonds(d => d + portQuest.gems);
     play('reward');
-    toast(`+${starQuest.gems} elmas`, 'elmas');
+    toast(`+${portQuest.gems} elmas`, 'elmas');
   };
   const handleClaimQuest = (q) => {
     if (!q.ready || !once(`${q.key}${q.claimed}`)) return;
@@ -1624,23 +1992,23 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
   const activateSpeedBoost = () => {
     if (isTurbo || isSpeedBoost || clock.speedLeft > 0) return;
-    if (takeGems(5)) {
+    if (takeGems(BOOSTS.speed.base)) {
       play('reward');
       addSpeedBoost(60000);
     } else {
       play('error');
-      toast('Hız güçlendirmesi için 5 elmas gerekli.', 'elmas');
+      toast(`Hız güçlendirmesi için ${BOOSTS.speed.base} elmas gerekli.`, 'elmas');
     }
   };
 
   const activateIncomeBoost = () => {
     if (isIncomeBoost || clock.incomeLeft > 0) return;
-    if (takeGems(5)) {
+    if (takeGems(BOOSTS.income.base)) {
       play('reward');
-      addIncomeBoost(30000);
+      addIncomeBoost(60000);
     } else {
       play('error');
-      toast('5x altın için 5 elmas gerekli.', 'elmas');
+      toast(`5x altın için ${BOOSTS.income.base} elmas gerekli.`, 'elmas');
     }
   };
 
@@ -1665,9 +2033,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   mergedNowRef.current.clear();
   const liveShipCost = (level) => (boughtRef.current === 0 && Number(level) === 1 && !stars ? 0 : Math.floor(getShipCost(level, countsRef.current[level] || 0) * marketRate(items) * perks.market));
 
+  const cap = portOf(stars).to; // bu limanda ulaşılabilecek en yüksek seviye
   const handleBuyShip = (levelToBuy) => {
     const lvl = Number(levelToBuy);
-    if (!Number.isInteger(lvl) || lvl < 1 || lvl > maxLevel || lvl > MAX_LEVEL) return false;
+    if (!Number.isInteger(lvl) || lvl < 1 || lvl > maxLevel || lvl > cap) return false;
     const cost = liveShipCost(lvl);
     if (coinsRef.current < cost) return false;
 
@@ -1691,7 +2060,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       }
     }
     // Izgara doluysa alınan gemi aynı seviyedeki bir gemiyle birleşir (10 farklı gemiyle oyun kilitlenmesin)
-    const mergeIndex = lvl < MAX_LEVEL ? grid.findIndex(s => s && !s.isChest && Number(s.level) === lvl && !mergedNowRef.current.has(s.id)) : -1;
+    const mergeIndex = lvl < cap ? grid.findIndex(s => s && !s.isChest && Number(s.level) === lvl && !mergedNowRef.current.has(s.id)) : -1;
     if (mergeIndex !== -1 && takeCoins(cost)) {
       const target = grid[mergeIndex];
       mergedNowRef.current.add(target.id);
@@ -1746,7 +2115,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
     const mx = gestureState.moveX;
     const my = gestureState.moveY;
     if (pausedRef.current) { revert(); return; } // sürüklerken soru açıldıysa gemi yerine döner
-    if (isOnTrash(mx, my)) { sellShip(sIndex, draggedShip, revert); return; }
+    const trash = trashAt(mx, my);
+    if (trash === 'hazir') { sellShip(sIndex, draggedShip, revert); return; }
+    if (trash) { revert(); if (trash === 'erken') toast('Satmak için gemiyi kutunun üstünde biraz beklet.', 'cop'); return; }
 
     if (gridRef.current && trackRef.current) {
       gridRef.current.measureInWindow((gx, gy, gw, gh) => {
@@ -1775,7 +2146,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
             if (tShip && tShip.isGhost) {
               if (Number(tShip.level) === Number(sShip.level)) {
                 const currentLevel = Number(tShip.level);
-                if (currentLevel < MAX_LEVEL) {
+                if (currentLevel < cap) {
                   ng[sIndex] = null;
                   ng[tIndex] = { ...tShip, level: currentLevel + 1 };
                   addXp(currentLevel * 10);
@@ -1796,7 +2167,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
               return ng;
             } else if (Number(tShip.level) === Number(sShip.level)) {
               const currentLevel = Number(tShip.level);
-              if (currentLevel < MAX_LEVEL) {
+              if (currentLevel < cap) {
                 ng[sIndex] = null;
                 ng[tIndex] = { id: Date.now().toString() + Math.random(), level: currentLevel + 1 };
                 addXp(currentLevel * 10);
@@ -1851,7 +2222,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
   // Kısa ekranda soldaki beş düğme alt çubuğa binmesin
   const sideH = Math.max(44, Math.min(62, (height - 250) / 5 - 7));
   const sideGap = sideH < 62 ? 7 : 10;
-  const renderSidebarButton = (icon, label, onPress, badge, pct) => ( // pct: verilirse düğmenin altında ince ilerleme çubuğu
+  const renderSidebarButton = (icon, label, onPress, badge, pct) => ( // badge: true ünlem, öğe verilirse o yazar. pct: verilirse düğmenin altında ince ilerleme çubuğu
     <TouchableOpacity style={[styles.sidebarBtn, { height: sideH }]} onPress={onPress}>
       <LinearGradient colors={look.btn} style={[styles.sidebarBtnBg, { borderColor: look.edge[0], borderBottomColor: look.edge[1] }]}>
         <View style={styles.sidebarShine} />
@@ -1859,13 +2230,13 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         <Text style={styles.sidebarLabel} numberOfLines={1}>{label}</Text>
         {pct !== undefined && <View style={styles.sidebarBar}><View style={[styles.sidebarBarFill, { width: `${pct}%` }]} /></View>}
       </LinearGradient>
-      {badge && <View style={styles.sidebarBadge}><Text style={styles.sidebarBadgeText}>!</Text></View>}
+      {badge && <View style={[styles.sidebarBadge, badge !== true && styles.sidebarTime]}>{badge === true ? <Text style={styles.sidebarBadgeText}>!</Text> : badge}</View>}
     </TouchableOpacity>
   );
 
   const cardLook = { backgroundColor: look.card.back, borderColor: look.card.line };
   const canTakeOffer = !!offer && canTake(offer, dealRef.current);
-  const hasUnclaimedQuests = questList.some(q => q.ready) || (!!starQuest && starQuest.ready);
+  const hasUnclaimedQuests = questList.some(q => q.ready) || (!!portQuest && portQuest.ready);
 
   return (
     <View style={[styles.container, { backgroundColor: look.base }]}>
@@ -1883,8 +2254,8 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         {renderSidebarButton('ayar', 'Ayarlar', () => setIsSettingsOpen(true))}
         {renderSidebarButton('gorev', share.percent === 100 ? '%100' : `Görev %${Math.floor(share.percent)}`, () => setIsProfileOpen(true), hasUnclaimedQuests || (!!daily && daily.boxes > 0), share.percent)}
         {renderSidebarButton('gunluk', 'Günlük', () => setIsDailyOpen(true), timeRemainingStr === 'ALINABİLİR')}
-        {renderSidebarButton('album', 'Albüm', () => setIsAlbumOpen(true), readyThemes(bestLevel, album).length > 0)}
-        {renderSidebarButton('liman', 'Liman', () => setIsPortOpen(true))}
+        {renderSidebarButton('album', 'Albüm', () => setIsAlbumOpen(true), readyThemes(topLevel, album).length > 0)}
+        {renderSidebarButton('liman', 'Binalar', () => setIsPortOpen(true))}
       </View>
 
       {/* SAĞ YAN BAR */}
@@ -1898,9 +2269,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         </TouchableOpacity>
 
         {renderSidebarButton('cark', 'Çark', openWheel, keys > 0)}
-        {renderSidebarButton('simsek', 'Güçlendir', () => setIsBoostMenuOpen(true))}
+        {renderSidebarButton('simsek', 'Güçlendir', () => setIsBoostMenuOpen(true), extraCount > 0 && <BoostLeft get={() => Math.min(...Object.values(clock.extra))} style={styles.sidebarBadgeText} />)}
         {renderSidebarButton('tema', 'Temalar', () => setIsThemesOpen(true))}
-        {offer && renderSidebarButton('denizalti', 'Teklif', () => setIsOfferOpen(true), true)}
+        {offer && renderSidebarButton('denizalti', 'Teklif', () => setIsOfferOpen(true), <BoostLeft get={() => clock.offerLeft} style={styles.sidebarBadgeText} />)}
       </View>
 
       <View style={styles.gameArea}>
@@ -1908,9 +2279,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
           <View style={{ width: 340, height: 540, transform: [{ scale: appScale }] }}>
             <TrackSystem look={look} trackShips={trackShips} topLevel={maxLevel} {...track} trackRef={trackRef} grid={grid} gridRef={gridRef} speed={isTurbo ? 5 : isSpeedBoost ? 2 : 1} isPaused={isPaused} />
             {gemsPerLaps > 0 && <GemLap laps={clock.gemLaps} total={gemLaps} won={lapWin} level={maxLevel} isAfloat={!!gemShip} isNew={isLapNews} onInfo={showLapInfo} />}
-            {topShips(grid) > 0 && stars < STAR_CAP && !sold && <HideOnHold><RebirthPill ready={isRebirthReady} count={topShips(grid)} total={grid.length} onOpen={() => setIsRebirthOpen(true)} /></HideOnHold>}
+            {atTop > 0 && stars < LAST_PORT && <PortPill passed={stars} ready={isPortReady} count={atTop} total={grid.length} onOpen={() => openPorts()} onGo={travel} />}
             {sold && <HideOnHold><Undo key={sold.key} sold={sold} format={formatNumber} onUndo={undoSale} onDone={() => setSold(null)} /></HideOnHold>}
-            {raid && <Raid raid={raid} skin={view} scale={appScale} onHit={hitRaid} onGone={() => { clock.calm = EVENT_GAP; setRaid(null); }} />}
+            {raid && <Raid raid={raid} skin={view} scale={appScale} isPaused={isPaused || isBusy} getLeft={() => (raidRef.current ? raidRef.current.left : 0)} onHit={hitRaid} onBomb={hitBomb} onGone={() => { clock.calm = EVENT_GAP; setRaid(null); }} />}
             {sunk && <Sunk key={sunk.key} index={sunk.index} image={SHIP_IMAGES[sunk.level]} onDone={() => setSunk(null)} />}
             {guide && guide.from && <GuideHand from={guide.from} to={guide.to} />}
           </View>
@@ -1920,7 +2291,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       {trying && !isAuthOpen && <ThemeTry key={trying} skin={skinOf(trying)} diamonds={diamonds} onBuy={() => { buySkin(trying); setTrying(null); }} onBack={() => { setTrying(null); if (!isPanelOpen) setIsThemesOpen(true); }} />}
       {guide && <Guide step={guide} onEnd={endGuide} />}
       {isLapNews && <Visitor visitor={{ who: 'tur', gems: gemsPerLaps, laps: gemLaps }} onRefuse={() => setKnowsLaps(true)} />}
-      {visitor && !isAuthOpen && <Visitor visitor={visitor} canPay={diamonds >= visitor.gems} onGive={giveVisitor} onRefuse={refuseVisitor} />}
+      {visitor && !isAuthOpen && <Visitor visitor={visitor} canPay={diamonds >= visitor.gems} diamonds={diamonds} map={scoutMap(items)} getLeft={() => clock.visitLeft} onGive={giveVisitor} onRefuse={refuseVisitor} />}
 
       {/* ALT BAR */}
       <LinearGradient colors={look.bottom} style={styles.bottomBarContainer} pointerEvents="box-none">
@@ -1950,9 +2321,9 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
           <TouchableOpacity style={[styles.boostCard, cardLook, isIncomeBoost && styles.boostCardOn]} onPress={activateIncomeBoost}>
             <Ico n="kese" s={30} />
             <Text style={styles.boostTitle}>5x ALTIN</Text>
-            <Text style={[styles.boostDuration, { color: look.card.edge }]}>30 sn</Text>
+            <Text style={[styles.boostDuration, { color: look.card.edge }]}>1 dk</Text>
             <LinearGradient colors={isIncomeBoost ? BOOST_ON : ['#00E5FF', '#0099AA']} style={styles.buyBoostBtn}>
-              {isIncomeBoost ? <BoostLeft get={() => clock.incomeLeft} style={[styles.buyBoostText, styles.boostLeft]} /> : <Text style={styles.buyBoostText}>5 <Ico n="elmas" s={13} /></Text>}
+              {isIncomeBoost ? <BoostLeft get={() => clock.incomeLeft} style={[styles.buyBoostText, styles.boostLeft]} /> : <Text style={styles.buyBoostText}>{BOOSTS.income.base} <Ico n="elmas" s={13} /></Text>}
             </LinearGradient>
           </TouchableOpacity>
 
@@ -1961,7 +2332,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
             <Text style={styles.boostTitle}>HIZ x{isTurbo ? 5 : 2}</Text>
             <Text style={[styles.boostDuration, { color: look.card.edge }]}>1 dk</Text>
             <LinearGradient colors={isSpeedBoost || isTurbo ? BOOST_ON : ['#00D150', '#008C36']} style={styles.buyBoostBtn}>
-              {isSpeedBoost || isTurbo ? <BoostLeft get={() => clock.turboLeft || clock.speedLeft} style={[styles.buyBoostText, styles.boostLeft]} /> : <Text style={styles.buyBoostText}>5 <Ico n="elmas" s={13} /></Text>}
+              {isSpeedBoost || isTurbo ? <BoostLeft get={() => clock.turboLeft || clock.speedLeft} style={[styles.buyBoostText, styles.boostLeft]} /> : <Text style={styles.buyBoostText}>{BOOSTS.speed.base} <Ico n="elmas" s={13} /></Text>}
             </LinearGradient>
           </TouchableOpacity>
 
@@ -1969,9 +2340,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </LinearGradient>
 
       {/* DENİZALTI TEKLİFİ */}
-      <Panel visible={isOfferOpen && !!offer} width={380} icon="denizalti" title="Denizaltı teklifi" subtitle="Kısa süreliğine" chip={offer && offer.gold ? ['altin', formatNumber(coins)] : ['elmas', formatGems(diamonds)]} onClose={closeOffer}>
+      <Panel visible={isOfferOpen && !!offer} width={380} icon="denizalti" title="Denizaltı teklifi" subtitle="Kısa süreliğine" chip={offer && offer.gold ? ['altin', formatNumber(coins)] : ['elmas', formatGems(diamonds)]} onClose={() => setIsOfferOpen(false)}>
             {offer && (
-              <View style={{ alignItems: 'center', marginTop: 14 }}>
+              <View style={{ alignItems: 'center', marginTop: 4 }}>
+                <View style={styles.offerLeft}><Ico n="kumsaati" s={20} /><Text style={{ color: '#ffe08a', fontSize: 13, fontWeight: '700' }}>Teklifin gitmesine <BoostLeft get={() => clock.offerLeft} style={{ color: '#fff', fontWeight: '900', fontVariant: ['tabular-nums'] }} /></Text></View>
                 {offer.ship ? <Image source={SHIP_IMAGES[offer.ship]} style={{ width: 90, height: 90, resizeMode: 'contain' }} /> : <Ico n={offer.icon} s={90} />}
                 <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900', marginTop: 8 }}>{offer.title}</Text>
                 <Text style={{ color: '#b8c9e0', fontSize: 14, textAlign: 'center', marginTop: 3 }}>{offer.desc}</Text>
@@ -1984,8 +2356,12 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                 <TouchableOpacity disabled={!canTakeOffer} style={[styles.goldBtn, !canTakeOffer && styles.goldBtnOff]} onPress={acceptOffer}>
                   <Text style={[styles.goldBtnText, !canTakeOffer && styles.goldBtnOffText]}>Al: {offer.gold ? formatNumber(offer.gold) : offer.cost} <Ico n={offer.gold ? 'altin' : 'elmas'} s={18} /></Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={{ paddingTop: 16, paddingHorizontal: 20 }} onPress={closeOffer}>
-                  <Text style={{ color: '#9fb6d6', fontWeight: 'bold' }}>İlgilenmiyorum</Text>
+                <TouchableOpacity style={styles.waitBtn} onPress={() => setIsOfferOpen(false)}>
+                  <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Bekle</Text>
+                </TouchableOpacity>
+                <Text style={{ color: '#a9bddb', fontSize: 12.5, textAlign: 'center', marginTop: 10 }}>Beklersen teklif sağdaki Teklif düğmesinde durur.</Text>
+                <TouchableOpacity style={{ paddingVertical: 12, paddingHorizontal: 20 }} onPress={closeOffer}>
+                  <Text style={{ color: '#9fb6d6', fontWeight: 'bold' }}>İstemiyorum, gitsin</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -2033,10 +2409,11 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* --- MODALLAR --- */}
-      <Panel visible={isProfileOpen} width={500} icon="gorev" title="Görevler" subtitle={`Seviye ${playerLevel}, ${formatNumber(playerXp)} / ${formatNumber(getXpRequirement(playerLevel))} XP`} chip={['elmas', formatGems(diamonds)]} onClose={() => setIsProfileOpen(false)}>
-            <GameProgress share={share} onReplay={finalAt ? () => { setIsProfileOpen(false); setIsFinaleOpen(true); } : null} />
-            {bestLevel >= 100 && <RebirthCard stars={stars} ready={isRebirthReady} count={topShips(grid)} total={grid.length} onOpen={() => { setIsProfileOpen(false); setIsRebirthOpen(true); }} />}
-            {starQuest && <StarTasks task={starQuest} onClaim={claimStarTask} />}
+      <Panel visible={isProfileOpen} width={500} icon="gorev" title="Görevler" subtitle="Bitirdikçe elmasını al" chip={['elmas', formatGems(diamonds)]} onClose={() => setIsProfileOpen(false)}>
+            <GameProgress share={share} onReplay={finalAt ? () => { setIsProfileOpen(false); setFinale('gorev'); } : null} />
+            <LevelCard level={playerLevel} xp={playerXp} need={getXpRequirement(playerLevel)} format={formatNumber} />
+            <PortCard passed={stars} ready={isPortReady} count={atTop} total={grid.length} onOpen={() => { setIsProfileOpen(false); openPorts(); }} />
+            {portQuest && <PortTasks task={portQuest} onClaim={claimPortTask} />}
             <TitleRow title={title} progress={titleProgress} onOpen={() => { setIsProfileOpen(false); setIsTitlesOpen(true); }} />
             {daily && <DailyTasks list={tasks} boxes={daily.boxes} format={formatNumber} describe={boxText} onOpen={openBox} />}
             <View>
@@ -2067,7 +2444,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
 
       <Panel visible={isShopOpen} width={500} icon="kasa" title="Market" subtitle={`En iyi: Lv. ${maxLevel}`} chip={['altin', formatNumber(coins)]} onClose={() => setIsShopOpen(false)}>
             <View>
-              {Array.from({length: Math.min(MAX_LEVEL, maxLevel + SHOP_AHEAD)}, (_, i) => i + 1).map(level => {
+              {Array.from({length: Math.min(cap, maxLevel + SHOP_AHEAD)}, (_, i) => i + 1).map(level => {
                 const cost = shipCost(level);
                 const isUnlocked = level <= maxLevel;
                 const canAfford = coins >= cost;
@@ -2090,7 +2467,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                   </View>
                 );
               })}
-              {maxLevel + SHOP_AHEAD < MAX_LEVEL && <Text style={[styles.shopItemNote, { textAlign: 'center', paddingVertical: 12 }]}>{MAX_LEVEL - maxLevel - SHOP_AHEAD} gemi daha keşfedilmeyi bekliyor</Text>}
+              <Text style={[styles.shopItemNote, { textAlign: 'center', paddingVertical: 12 }]}>{maxLevel + SHOP_AHEAD < cap ? `Bu limanda ${cap - maxLevel - SHOP_AHEAD} gemi daha keşfedilmeyi bekliyor` : stars < LAST_PORT ? `Seviye ${cap + 1} ve sonrası ${starsOf(stars) + 1}. limanda` : 'Denizlerin son gemisi'}</Text>
             </View>
       </Panel>
 
@@ -2173,12 +2550,10 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
                   <Text style={styles.settingsLabel}>Hazine ve tema bonusu</Text>
                   <Text style={styles.settingsValue}>+%{baseBonus} altın</Text>
                 </View>
-                {stars > 0 && (
-                  <View style={styles.settingsRow}>
-                    <Text style={styles.settingsLabel}>Yeniden doğuş ({stars} yıldız)</Text>
-                    <Text style={styles.settingsValue}>{starRate(stars).toLocaleString('tr-TR')} kat altın</Text>
-                  </View>
-                )}
+                <View style={styles.settingsRow}>
+                  <Text style={styles.settingsLabel}>{portOf(stars).no}. Liman: {portOf(stars).name}</Text>
+                  <Text style={styles.settingsValue}>{stars ? `${portRate(stars).toLocaleString('tr-TR')} kat altın` : '1 yıldız'}</Text>
+                </View>
                 <View style={styles.settingsRow}>
                   <Text style={styles.settingsLabel}>Oyunun tamamı</Text>
                   <Text style={styles.settingsValue}>%{share.percent.toLocaleString('tr-TR')}</Text>
@@ -2254,16 +2629,13 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* GEMİ ALBÜMÜ */}
-      <Panel visible={isAlbumOpen} width={500} icon="album" title="Gemi albümü" subtitle={`${bestLevel} / ${MAX_LEVEL} gemi bulundu`} chip={['elmas', formatGems(diamonds)]} onClose={() => setIsAlbumOpen(false)}>
-        <Album images={SHIP_IMAGES} topLevel={bestLevel} taken={album} rate={(l) => (coinPerSecond(l) < 100 ? coinPerSecond(l).toFixed(1) : formatNumber(coinPerSecond(l)))} onClaim={claimTheme} onShare={() => { setIsAlbumOpen(false); setIsShareOpen(true); }} />
+      <Panel visible={isAlbumOpen} width={500} icon="album" title="Gemi albümü" subtitle={`${topLevel} / ${MAX_LEVEL} gemi bulundu`} chip={['elmas', formatGems(diamonds)]} onClose={() => setIsAlbumOpen(false)}>
+        <Album images={SHIP_IMAGES} topLevel={topLevel} taken={album} rate={(l) => (coinPerSecond(l) < 100 ? coinPerSecond(l).toFixed(1) : formatNumber(coinPerSecond(l)))} onClaim={claimTheme} onShare={() => { setIsAlbumOpen(false); setIsShareOpen(true); }} />
       </Panel>
 
-      {/* YENİDEN DOĞUŞ */}
-      <Panel visible={isTopNewsOpen} width={420} icon="yildiz" title="Oyun bitmedi kaptan!" subtitle={`İlk Seviye ${MAX_LEVEL} gemini yaptın`} onClose={closeTopNews}>
-        <KeepGoing image={SHIP_IMAGES[MAX_LEVEL]} count={topShips(grid)} total={grid.length} percent={share.percent} onClose={closeTopNews} />
-      </Panel>
-      <Panel visible={isRebirthOpen} width={420} icon="yildiz" title="Yeniden doğuş" subtitle={stars ? `${stars} yıldızın var` : 'Filonu sıfırla, yıldız kazan'} onClose={closeRebirth}>
-        <Rebirth name={playerName} stars={stars} ready={isRebirthReady} count={topShips(grid)} total={grid.length} next={nextStarTitle} start={perks.start} onRebirth={rebirth} onClose={closeRebirth} />
+      {/* LİMANLAR */}
+      <Panel visible={isPortsOpen} width={440} icon="yildiz" title={`${portOf(stars).no}. Liman`} subtitle={portOf(stars).name} onClose={closePorts}>
+        <Ports passed={stars} ready={isPortReady} count={atTop} total={grid.length} news={portNews} onGo={travel} onReplay={fleetEnd ? () => { setIsPortsOpen(false); setFinale('filo'); } : null} />
       </Panel>
 
       {/* FİLONU PAYLAŞ */}
@@ -2272,14 +2644,14 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* TEMA MAĞAZASI */}
-      <Panel visible={isPortOpen} width={460} icon="liman" title="Liman" subtitle="Binaları elmasla yükselt" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve kullandığın temanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
+      <Panel visible={isPortOpen} width={460} icon="liman" title="Binalar" subtitle="Elmasla yükselt, her limanda işler" chip={['elmas', formatGems(diamonds)]} footer="Etkiler kalıcıdır; hazinelerin ve kullandığın temanın etkisine eklenir." onClose={() => setIsPortOpen(false)}>
         <Harbor port={port} diamonds={diamonds} chest={[CHEST_EVERY / 1000, CHEST_EVERY / 1000 * chestSpeed(items) * perks.chest]} onBuy={buyPort} />
       </Panel>
       <Panel visible={isTitlesOpen} width={460} icon="madalya" title="Unvanlar" subtitle="Oynadıkça açılır" footer="Seçtiğin unvan, sıralamaya katıldıysan adının altında herkese görünür." onClose={() => setIsTitlesOpen(false)}>
         <Titles title={title} progress={titleProgress} onPick={(key) => { setTitle(key); play('buy'); }} />
       </Panel>
       <Panel visible={isThemesOpen} width={460} icon="tema" title="Temalar" subtitle="Denizini değiştir" chip={['elmas', formatGems(diamonds)]} footer="Yalnızca kullandığın temanın avantajı işler. İstediğin an değiştirebilirsin." onClose={() => setIsThemesOpen(false)}>
-        <ThemeShop owned={skins} active={skin} diamonds={diamonds} onBuy={buySkin} onUse={(key) => { setSkin(key); play('buy'); if (Object.keys(skinOf(key).perks).length) toast(`${skinOf(key).name} kullanımda, avantajları işliyor.`, 'tema'); }} onTry={(key) => { setTrying(key); setIsThemesOpen(false); }} />
+        <ThemeShop owned={[...skins, ...portSkins(stars)]} active={skin} diamonds={diamonds} onBuy={buySkin} onUse={(key) => { setSkin(key); play('buy'); if (Object.keys(skinOf(key).perks).length) toast(`${skinOf(key).name} kullanımda, avantajları işliyor.`, 'tema'); }} onTry={(key) => { setTrying(key); setIsThemesOpen(false); }} />
       </Panel>
 
       {/* SEN YOKKEN KAZANÇ */}
@@ -2327,13 +2699,14 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
       </Panel>
 
       {/* GÜÇLENDİRME MODALI */}
-      <Panel visible={isBoostMenuOpen} width={460} icon="simsek" title="Güçlendirmeler" subtitle="Oyun açıkken işler" chip={['elmas', formatGems(diamonds)]} footer="Elmas; görevlerden, günlük ödülden ve çarktan gelir." onClose={() => setIsBoostMenuOpen(false)}>
-        <BoostMenu diamonds={diamonds} getLeft={(type) => (type === 'speed' ? clock.speedLeft : clock.incomeLeft)} onBuy={buyBoost} />
+      <Panel visible={isBoostMenuOpen} width={460} icon="simsek" title="Güçlendir" subtitle="Oyun açıkken işler" chip={['elmas', formatGems(diamonds)]} footer="Elmas; görevlerden, günlük ödülden ve çarktan gelir." onClose={() => setIsBoostMenuOpen(false)}>
+        <BoostMenu diamonds={diamonds} getLeft={(type) => (type === 'speed' ? clock.speedLeft : type === 'income' ? clock.incomeLeft : clock.extra[type] || 0)} onBuy={buyBoost} />
       </Panel>
 
-      {isFinaleOpen && (
-        <Finale name={playerName} at={finalAt || Date.now()} stats={finaleStats} ships={[200, 185, 170, 150, 130, 110, 80, 50].map(l => SHIP_IMAGES[l])} isUsed={skin === 'zafer'} canJoin={!ranking.joined}
-          onUse={() => { setSkin('zafer'); play('buy'); }} onWall={() => { setIsFinaleOpen(false); setRankTab('duvar'); setIsLeaderboardOpen(true); }} onClose={() => setIsFinaleOpen(false)} />
+      {finale === 'filo' && fleetEnd && <Finale isFleet name={playerName} at={fleetEnd.at} percent={share.percent} stats={fleetStats()} ships={[500, 450, 400, 300, 200, 100, 50, 1].map(l => SHIP_IMAGES[l])} onClose={() => setFinale(null)} />}
+      {finale === 'gorev' && (
+        <Finale name={playerName} at={finalAt || Date.now()} stats={finaleStats} ships={[500, 480, 450, 400, 350, 300, 200, 100].map(l => SHIP_IMAGES[l])} isUsed={skin === 'zafer'} canJoin={!ranking.joined}
+          onUse={() => { setSkin('zafer'); play('buy'); }} onWall={() => { setFinale(null); setRankTab('duvar'); setIsLeaderboardOpen(true); }} onClose={() => setFinale(null)} />
       )}
       {unlockedLevel && (
         <UnlockShow
@@ -2341,13 +2714,16 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
           level={unlockedLevel}
           oldImage={SHIP_IMAGES[unlockedLevel - 1]}
           newImage={SHIP_IMAGES[unlockedLevel]}
-          gems={stars ? 0 : MILESTONES[unlockedLevel]}
+          gems={MILESTONES[unlockedLevel]}
           lapText={unlockedLevel === GEM_LAP_FROM ? `Artık her ${gemLaps} turda ${gemsPerLaps} elmas!` : null}
           isLast={unlockedLevel === MAX_LEVEL}
           income={coinPerSecond(unlockedLevel) < 100 ? coinPerSecond(unlockedLevel).toFixed(1) : formatNumber(coinPerSecond(unlockedLevel))}
           onDone={() => setUnlockedLevel(null)}
         />
       )}
+      {trip && <PortTravel trip={trip} seas={[trip.from, trip.to].map(n => Asset.fromModule(SKIN_IMAGES[portOf(n).skin]).uri)} ship={Asset.fromModule(SHIP_IMAGES[portOf(trip.from).to]).uri} name={playerName} onClose={() => setTrip(null)} />}
+      {levelWin && !isPaused && unlockedLevel === null && !elite && !trip && !finale && <LevelUp key={levelWin.key} win={levelWin} format={formatNumber} onDone={() => setLevelWin(null)} />}
+      {elite && <EliteShow key={elite.at} itemKey={elite.key} isNew={elite.isNew} gems={elite.gems} onDone={() => setElite(null)} />}
       <ToastHost />
       {isExitOpen && <ExitAsk isSaved={!!player && !saveFailed} onStay={() => { setIsExitOpen(false); backRef.current.resume(); }} />}
       {isSideways && <TurnPhone />}
@@ -2365,7 +2741,7 @@ function GameScreen({ accountId, saved, onGoogle, onSignOut, onReload }) {
         startView={authView || firstView}
         player={player}
         background={BG_IMAGE}
-        ships={[SHIP_IMAGES[175], SHIP_IMAGES[200], SHIP_IMAGES[192]]}
+        ships={[SHIP_IMAGES[175], SHIP_IMAGES[500], SHIP_IMAGES[192]]}
         onDone={(p) => { isMovingRef.current = !!player && player.type === 'misafir' && p.type === 'google'; setPlayer(p); setAuthView(null); }}
         onGoogle={(id) => { persist(); return onGoogle(id); }}
         onClose={() => setAuthView(null)}
@@ -2409,6 +2785,7 @@ const styles = StyleSheet.create({
   sidebarShine: { position: 'absolute', top: 0, left: 0, right: 0, height: 22, backgroundColor: 'rgba(255,255,255,0.10)' },
   sidebarLabel: { color: '#fff', fontSize: 10, fontWeight: '800', textShadowColor: '#04122b', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
   sidebarBadge: { position: 'absolute', top: -5, right: -5, width: 18, height: 18, backgroundColor: '#E8362E', borderRadius: 9, borderWidth: 1.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', zIndex: 10 },
+  sidebarTime: { width: 'auto', minWidth: 34, paddingHorizontal: 4 },
   sidebarBadgeText: { color: '#fff', fontSize: 11, fontWeight: '900', lineHeight: 13 },
   
   sidebarBar: { alignSelf: 'stretch', height: 4, marginTop: 2, marginHorizontal: 6, borderRadius: 2, backgroundColor: 'rgba(0,0,0,0.45)', overflow: 'hidden' },
@@ -2471,6 +2848,8 @@ const styles = StyleSheet.create({
   buyBoostBtn: { width: '100%', borderRadius: 6, paddingVertical: 4, alignItems: 'center' },
   buyBoostText: { color: '#fff', fontSize: 10, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 2, textShadowOffset: {width: 1, height: 1} },
   
+  waitBtn: { alignSelf: 'stretch', alignItems: 'center', marginTop: 10, paddingVertical: 11, borderRadius: 13, backgroundColor: '#1d4f94', borderBottomWidth: 3, borderBottomColor: '#0c2650' },
+  offerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingVertical: 5, paddingLeft: 9, paddingRight: 13, borderRadius: 99, backgroundColor: 'rgba(4,14,34,0.5)' },
   boostCardOn: { borderColor: '#FFC832' },
   boostLeft: { color: '#FFE08A', fontSize: 12, lineHeight: 13, fontVariant: ['tabular-nums'] },
 

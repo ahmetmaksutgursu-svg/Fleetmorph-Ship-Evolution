@@ -38,7 +38,7 @@ const cell = (i) => [135 + (i % 2) * 70, 130 + Math.floor(i / 2) * 70]; // ızga
 export const guideStep = ({ grid, tracked, bought, merges, chests, canAfford }) => {
   const at = (f) => grid.findIndex((s) => s && f(s));
   const chest = at((s) => s.isChest), free = at((s) => !s.isChest && !s.isGhost), ghost = at((s) => s.isGhost);
-  if (merges > 0) return { no: 5, text: 'Harika kaptan! Birleştirdikçe gemilerin büyür, 200. seviyeye kadar yolun açık. Elmas için Görevler\'e bak.' };
+  if (merges > 0) return { no: 5, text: 'Harika kaptan! Birleştirdikçe gemilerin büyür, önünde beş liman ve 500 gemi var. Elmas için Görevler\'e bak.' };
   if (free < 0 && ghost < 0 && !bought && chest < 0) return { no: 1, text: 'Hoş geldin kaptan! İlk gemin hediye, al bakalım.', button: true };
   if (!tracked && free >= 0) return { no: 2, text: 'Gemini kesik çizgili piste sürükle. Her turda altın kazandırır.', from: cell(free), to: [40, 215] };
   const pair = grid.findIndex((s, i) => s && !s.isChest && i !== free && free >= 0 && Number(s.level) === Number(grid[free].level));

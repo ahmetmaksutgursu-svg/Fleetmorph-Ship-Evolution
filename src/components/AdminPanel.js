@@ -38,7 +38,7 @@ const spent = (ms) => (ms < 3600e3 ? `${Math.floor(ms / 60e3)} dk` : `${hours(ms
 const TimeRow = ({ p, most }) => (
   <div className="ad-sure">
     <div>
-      <div className="ad-who"><b>{p.ad}</b><span>{[p.seviye && `Seviye ${p.seviye}`, p.yildiz > 0 && `${p.yildiz} yıldız`, ago(p.guncel)].filter(Boolean).join(' · ')}</span></div>
+      <div className="ad-who"><b>{p.ad}</b><span>{[p.seviye && `Seviye ${p.seviye}`, p.yildiz > 0 && `${p.yildiz + 1}. Liman`, ago(p.guncel)].filter(Boolean).join(' · ')}</span></div>
       {p.yasak ? <span className="ad-tag ad-red">Yasaklı</span> : p.ben && <span className="ad-tag">Sen</span>}
       {p.sure === null ? <em className="ad-yok">Bilinmiyor</em> : <em>{spent(p.sure)}</em>}
     </div>
@@ -59,7 +59,7 @@ const Player = ({ p, isOpen, isBusy, format, onToggle, onAct }) => {
   useEffect(() => { setName(p.ad); }, [p.ad]);
   const n = /^\d{1,6}$/.test(gems) ? Number(gems) : 0;
   const give = async (miktar, text) => { if (await onAct(p, { islem: 'elmas', miktar }, text)) setGems(''); };
-  const info = [p.seviye && `Seviye ${p.seviye}`, p.yildiz > 0 && `${p.yildiz} yıldız`, p.puan !== null ? `${format(p.puan)} puan` : 'Sıralamada değil', ago(p.guncel)].filter(Boolean).join(' · ');
+  const info = [p.seviye && `Seviye ${p.seviye}`, p.yildiz > 0 && `${p.yildiz + 1}. Liman`, p.puan !== null ? `${format(p.puan)} puan` : 'Sıralamada değil', ago(p.guncel)].filter(Boolean).join(' · ');
   return (
     <div className={`ad-card${isOpen ? ' ad-on' : ''}`}>
       <button className="ad-row" aria-expanded={isOpen} onClick={onToggle}>

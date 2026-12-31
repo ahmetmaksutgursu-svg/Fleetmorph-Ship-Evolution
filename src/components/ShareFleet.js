@@ -75,15 +75,18 @@ const drawFleet = async ({ name, topLevel, fleet, income, images }) => {
 const FAR_TO_NEAR = [[7, 540, 752, 54], [5, 300, 778, 72], [6, 780, 778, 72], [3, 420, 812, 98], [4, 662, 812, 98], [1, 262, 912, 178], [2, 818, 912, 178], [0, 540, 948, 250]];
 const HORIZON = 690;
 // ships: 8 gemi görseli, en büyüğü başta; numbers: [[sayı, kısa yazı]]
-const drawFinale = async ({ name, at, ships, numbers }) => {
+const DAY = { sky: ['#20123f', '#5a2a66', '#b34a62', '#ef8a4c', '#ffd28a'], sea: ['#e08a5a', '#8a4a78', '#3f3a7a', '#161f4e'], title: '%100', rank: 'Okyanusun Efsanesi' };
+const NIGHT = { sky: ['#0b0724', '#251252', '#5a2c86', '#b0649a', '#ffcf8f'], sea: ['#b56a92', '#54307e', '#281b5c', '#0c0a2c'], title: '500', rank: 'Bütün filosu Seviye 500' }; // son limandaki filonun bitişi
+const drawFinale = async ({ isFleet, name, at, ships, numbers }) => {
+  const look = isFleet ? NIGHT : DAY;
   const { g, pics: [logo, ...pics], fit, text, box, header, footer, done } = await canvas([ICONS.amblem, ...ships]);
   const ramp = (y0, y1, list) => { const r = g.createLinearGradient(0, y0, 0, y1); list.forEach(([k, c]) => r.addColorStop(k, c)); return r; };
-  g.fillStyle = ramp(0, HORIZON, [[0, '#20123f'], [0.34, '#5a2a66'], [0.62, '#b34a62'], [0.84, '#ef8a4c'], [1, '#ffd28a']]); g.fillRect(0, 0, W, HORIZON);
+  g.fillStyle = ramp(0, HORIZON, [0, 0.34, 0.62, 0.84, 1].map((k, i) => [k, look.sky[i]])); g.fillRect(0, 0, W, HORIZON);
   const glow = g.createRadialGradient(W / 2, HORIZON, 100, W / 2, HORIZON, 420); glow.addColorStop(0, 'rgba(255,196,104,.75)'); glow.addColorStop(1, 'rgba(255,190,96,0)');
   g.fillStyle = glow; g.fillRect(0, 0, W, HORIZON);
   const sun = g.createRadialGradient(W / 2, HORIZON, 30, W / 2, HORIZON, 165); sun.addColorStop(0, '#fff6d0'); sun.addColorStop(0.6, '#ffd873'); sun.addColorStop(1, '#ffab52');
   g.fillStyle = sun; g.beginPath(); g.arc(W / 2, HORIZON, 165, Math.PI, 0); g.fill();
-  g.fillStyle = ramp(HORIZON, H, [[0, '#e08a5a'], [0.16, '#8a4a78'], [0.46, '#3f3a7a'], [1, '#161f4e']]); g.fillRect(0, HORIZON, W, H - HORIZON);
+  g.fillStyle = ramp(HORIZON, H, [0, 0.16, 0.46, 1].map((k, i) => [k, look.sea[i]])); g.fillRect(0, HORIZON, W, H - HORIZON);
   const fan = (x, y, top, bottom, h, color) => { g.fillStyle = ramp(y, y + h, [[0, color], [1, color.replace(/[\d.]+\)$/, '0)')]]); g.beginPath(); g.moveTo(x - top, y); g.lineTo(x + top, y); g.lineTo(x + bottom, y + h); g.lineTo(x - bottom, y + h); g.fill(); };
   fan(W / 2, HORIZON, 60, 220, 600, 'rgba(255,220,144,.7)');
   for (let i = 0; i < 22; i++) { const k = (i * 0.618) % 1, w = 34 + k * 130; g.fillStyle = `rgba(255,233,184,${0.16 + ((i * 0.37) % 1) * 0.34})`; g.fillRect(W / 2 + (((i * 0.7549) % 1) - 0.5) * (260 + k * 900) - w / 2, HORIZON + 14 + k * 370, w, 3.5); }
@@ -91,9 +94,9 @@ const drawFinale = async ({ name, at, ships, numbers }) => {
 
   header(logo);
   g.save(); g.shadowColor = 'rgba(40,8,40,.55)'; g.shadowBlur = 18; g.shadowOffsetY = 5;
-  text('%100', 318, 900, 200, '#ffe7a6');
+  text(look.title, 318, 900, 200, '#ffe7a6');
   text(name, 396, 800, 60, '#ffffff');
-  text('Okyanusun Efsanesi', 452, 800, 44, '#ffe7a6');
+  text(look.rank, 452, 800, 44, '#ffe7a6');
   text(new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), 498, 600, 30, '#ffe3cf');
   g.restore();
   box(90, 1092, W - 180, 126, 30); g.fillStyle = 'rgba(10,12,44,.66)'; g.fill();
@@ -145,5 +148,6 @@ export default function ShareFleet(props) {
 }
 
 export function ShareFinale(props) {
+  if (props.isFleet) return <SharePicture draw={() => drawFinale(props)} file="ship-merge-500-filo.png" alt="Bütün filoyu 500. seviye yapma resmi" message={`Ship Merge'de bütün filomu 500. seviye yaptım. Beni geçebilir misin? https://${URL_TEXT}`} />;
   return <SharePicture draw={() => drawFinale(props)} file="ship-merge-yuzde-100.png" alt="Oyunu %100 bitirme resmi" message={`Ship Merge'ün %100'ünü bitirdim ve Okyanusun Efsanesi oldum. Sıra sende! https://${URL_TEXT}`} />;
 }

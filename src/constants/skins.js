@@ -1,10 +1,16 @@
 // Deniz temaları (tema mağazası). Yalnızca o an kullanılan temanın avantajı işler; sahip olunan diğerleri birikmez.
 // Resimleri tools/temalar.py üretir. perks: bonus: altın +%, away: sen yokken kazanç +%, chest: sandıklar %... sık, loot: korsan altını +%,
-// boost: güçlendirme süresi +%, market: market %... ucuz, laps: elmas turunun uzunluğu, spin: çarkın elmas fiyatı, boss: Melih Tuğra'yı yenince +elmas,
-// marti: çarktaki martı elmas kapamaz, start: yeniden doğunca ilk geminin seviyesi. Sıradan temaların avantajı yoktur, yalnızca görünümdür.
-// Sunucudaki puan sınırı (egri.js) avantajların biriktiği zamandan kalma, bugünkünden geniştir: altın bonusu %70'i geçen bir tema eklenirse orası da değişmeli.
+// boost: güçlendirme süresi +%, market: market %... ucuz, laps: elmas turunun uzunluğu, spin: çarkın elmas fiyatı, boss: liman kaptanını yenince +elmas,
+// marti: çarktaki martı elmas kapamaz. Sıradan temaların avantajı yoktur, yalnızca görünümdür.
+// Altın bonusu artarsa sunucudaki puan sınırı (egri.js) da gözden geçirilmeli.
 export const DEFAULT_SKIN = 'mercan';
 export const SKINS = [
+  // Liman temaları (ports.js): satılmaz, o limana varınca gelir. Her biri bir öncekinden her bakımdan iyidir ve yeni bir avantaj ekler
+  { key: 'mercan', name: 'Mercan Adası', tier: 'liman', port: 1, cost: 0, note: 'Yolculuğun başladığı deniz', perks: { bonus: 5, chest: 5 } },
+  { key: 'zumrut', name: 'Zümrüt Lagün', tier: 'liman', port: 2, cost: 0, note: 'Işıldayan ormanın sakladığı su', perks: { bonus: 30, chest: 8, loot: 40 } },
+  { key: 'kristal', name: 'Kristal Koy', tier: 'liman', port: 3, cost: 0, note: 'Suyun içinden yükselen dev kristaller', perks: { bonus: 45, chest: 10, loot: 60, boost: 15 } },
+  { key: 'gokyuzu', name: 'Gök Limanı', tier: 'liman', port: 4, cost: 0, note: 'Bulutların üstünde yüzen adalar', perks: { bonus: 60, chest: 12, loot: 80, boost: 20, laps: 20 } },
+  { key: 'sonsuz', name: 'Sonsuzluk Limanı', tier: 'liman', port: 5, cost: 0, note: 'Yıldızların denize değdiği yer', perks: { bonus: 80, chest: 15, loot: 100, boost: 30, laps: 18, spin: 4 } },
   { key: 'atlantis', name: 'Kayıp Atlantis', tier: 'efsanevi', cost: 100, note: 'Berrak suyun altında batık bir şehir', perks: { bonus: 12, boss: 5, market: 3 } },
   { key: 'kutup', name: 'Kutup Işıkları', tier: 'efsanevi', cost: 100, note: 'Buzların üstünde dans eden gökyüzü', perks: { bonus: 10, away: 15, loot: 30 } },
   { key: 'galaksi', name: 'Galaksi Okyanusu', tier: 'efsanevi', cost: 100, note: 'Halkalı gezegenin altında sessiz bir gece', perks: { bonus: 15, laps: 20, spin: 4 } },
@@ -18,14 +24,13 @@ export const SKINS = [
   { key: 'lavanta', name: 'Lavanta Koyu', tier: 'siradan', cost: 10, note: 'Mor tarlalar', perks: {} },
   { key: 'vaha', name: 'Çöl Vahası', tier: 'siradan', cost: 10, note: 'Altın kumullar', perks: {} },
   { key: 'yagmur', name: 'Yağmurlu Liman', tier: 'siradan', cost: 10, note: 'Gri ve huzurlu', perks: {} },
-  // Satılmaz, sandıktan çıkmaz: görevlerin tamamını bitirene verilir (Finale.js). Her avantajı oyundaki en iyisidir; asıl yararı yıldız turlarındadır.
-  // Çark 4 elmasın altına inmez: çarktan dönen saf elmas (2,38) bunu geçerse sınırsız elmas olur. Tur süresine etkisi: node tools/gorev.mjs 1 zafer
-  { key: 'zafer', name: 'Zafer Denizi', tier: 'final', cost: 0, note: 'Görevlerin %100 ödülü', perks: { bonus: 25, start: 40, laps: 18, boost: 20, spin: 4 } },
-  { key: 'mercan', name: 'Mercan Adası', tier: null, cost: 0, note: 'Yola çıktığın deniz', perks: {} },
+  // Satılmaz, sandıktan çıkmaz: görevlerin tamamını bitirene verilir (Finale.js). Her avantajı oyundaki en iyisidir.
+  // Çark 4 elmasın altına inmez: çarktan dönen saf elmas (2,38) bunu geçerse sınırsız elmas olur.
+  { key: 'zafer', name: 'Zafer Denizi', tier: 'final', cost: 0, note: 'Görevlerin %100 ödülü', perks: { bonus: 100, chest: 18, loot: 120, boost: 35, laps: 16, spin: 4 } },
 ];
-export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', final: 'Özel' };
-export const isLocked = (skin, owned) => skin.tier === 'final' && !owned.includes(skin.key);
-export const skinOf = (key) => SKINS.find((s) => s.key === key) || SKINS[SKINS.length - 1];
+export const TIER_NAME = { efsanevi: 'Efsanevi', destansi: 'Destansı', siradan: 'Sıradan', final: 'Özel', liman: 'Liman' };
+export const isLocked = (skin, owned) => ['final', 'liman'].includes(skin.tier) && !owned.includes(skin.key);
+export const skinOf = (key) => SKINS.find((s) => s.key === key) || SKINS[0];
 
 export const countFeatured = (owned) => SKINS.filter((s) => s.cost > 10 && owned.includes(s.key)).length; // avantajlı temaların sayısı
 
@@ -48,9 +53,8 @@ const TEXT = {
   market: (n) => ['kasa', `Market %${n} ucuz`],
   chest: (n) => ['sandik', `Sandıklar %${n} sık`],
   loot: (n) => ['korsan', `Korsan altını %${n} fazla`],
-  boss: (n) => ['melih', `Melih Tuğra +${n} elmas`],
+  boss: (n) => ['marcos', `Kaptan yenince +${n} elmas`],
   marti: () => ['marti', 'Martı elmas kapamaz'],
-  start: (n) => ['yildiz', `Yeniden doğunca Lv.${n} gemiyle başla`],
   away: (n) => ['kumsaati', `Sen yokken +%${n} altın`],
 };
 export const perkList = (skin) => Object.entries(skin.perks).map(([k, n]) => TEXT[k](n)); // [simge, yazı]
@@ -60,7 +64,7 @@ export const perkList = (skin) => Object.entries(skin.perks).map(([k, n]) => TEX
 export const perksOf = (key, port = {}) => {
   const { perks } = skinOf(key);
   const sum = (k) => (perks[k] || 0) + (port[k] || 0);
-  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: perks.laps || null, spin: perks.spin || null, boss: sum('boss'), marti: sum('marti') > 0, start: Math.max(1, sum('start')) };
+  return { bonus: sum('bonus'), away: 1 + sum('away') / 100, chest: 1 - sum('chest') / 100, loot: 1 + sum('loot') / 100, boost: 1 + sum('boost') / 100, market: 1 - sum('market') / 100, laps: perks.laps || null, spin: perks.spin || null, boss: sum('boss'), power: 1 + (port.power || 0) / 100, marti: sum('marti') > 0 };
 };
 
 // Temalar gelmeden önce yüksek seviyeye ulaşmış kaptanlara bir kez verilen elmas: Lv.50'de 20, Lv.80'de 80, Lv.100 ve sonrasında 160
@@ -70,6 +74,10 @@ export const veteranGems = (level) => (level < 50 ? 0 : 20 + 2 * Math.min(30, le
 // top: üst çubuk, bottom: alt çubuk, card: alt çubuktaki karolar, base: resim inene kadarki zemin, line/wave: su çizgileri, fish: balıklar görünsün mü
 const SEA = { line: 'rgba(150,230,255,.5)', wave: 'rgba(200,250,255,.45)', fish: true };
 export const LOOKS = {
+  zumrut: { card: { colors: ['#0F5A44', '#07352C'], edge: '#8DFFC4', back: 'rgba(6,42,34,.92)', line: 'rgba(141,255,196,.38)' }, path: 'rgba(190,255,150,.88)', glow: '#3FE08A', arrow: '#D6FFB0', slot: ['rgba(4,44,36,.22)', 'rgba(190,255,214,.38)', 'rgba(190,255,214,.55)'], btn: ['#1F9A6C', '#0E6248', '#063A2E'], edge: ['#9CF5C0', '#02241C'], top: ['rgba(4,38,30,.95)', 'rgba(8,58,44,.72)'], bottom: ['rgba(3,28,22,0)', 'rgba(3,28,22,.95)', '#021C16'], base: '#0c6a58', line: 'rgba(190,255,220,.55)', wave: 'rgba(200,255,230,.5)', fish: true },
+  kristal: { card: { colors: ['#5A2C9A', '#33165E'], edge: '#F0B8FF', back: 'rgba(44,18,84,.92)', line: 'rgba(240,184,255,.4)' }, path: 'rgba(255,214,255,.88)', glow: '#D060FF', arrow: '#FFE0FF', slot: ['rgba(40,14,84,.24)', 'rgba(244,206,255,.4)', 'rgba(244,206,255,.58)'], btn: ['#9A52DC', '#6430A4', '#381868'], edge: ['#F2C2FF', '#1C0A3A'], top: ['rgba(38,14,74,.95)', 'rgba(62,26,112,.72)'], bottom: ['rgba(28,10,58,0)', 'rgba(28,10,58,.95)', '#1C0A3E'], base: '#4a2c9a', line: 'rgba(240,214,255,.55)', wave: 'rgba(240,220,255,.5)', fish: true },
+  gokyuzu: { card: { colors: ['#2F78C4', '#18508E'], edge: '#FFE7A6', back: 'rgba(20,70,126,.92)', line: 'rgba(255,231,166,.45)' }, path: 'rgba(255,196,72,.96)', glow: '#1F6DB8', arrow: '#FFD667', slot: ['rgba(18,76,140,.24)', 'rgba(255,255,255,.6)', 'rgba(255,255,255,.78)'], btn: ['#58B0EC', '#2C7CC2', '#17508C'], edge: ['#FFF2C8', '#0B3560'], top: ['rgba(18,66,120,.95)', 'rgba(32,96,160,.74)'], bottom: ['rgba(14,56,106,0)', 'rgba(14,56,106,.94)', '#0D3866'], base: '#5fb0e6', line: null, wave: null, fish: false },
+  sonsuz: { card: { colors: ['#3A2A6E', '#1A1240'], edge: '#FFD98A', back: 'rgba(24,16,58,.93)', line: 'rgba(255,217,138,.45)' }, path: 'rgba(255,222,140,.92)', glow: '#FFB43A', arrow: '#FFEDBE', slot: ['rgba(16,10,44,.30)', 'rgba(255,224,160,.4)', 'rgba(255,230,176,.6)'], btn: ['#6A48B8', '#3E2882', '#1E1248'], edge: ['#FFDC94', '#0C0626'], top: ['rgba(14,9,40,.96)', 'rgba(32,20,74,.76)'], bottom: ['rgba(9,5,28,0)', 'rgba(9,5,28,.95)', '#09051C'], base: '#1c1450', line: 'rgba(255,230,180,.45)', wave: 'rgba(214,200,255,.45)', fish: false },
   zafer: { card: { colors: ['#1E4A8A', '#102B5A'], edge: '#FFD87A', back: 'rgba(13,34,76,.92)', line: 'rgba(255,216,122,.42)' }, path: 'rgba(255,224,150,.88)', glow: '#D9A23A', arrow: '#FFE9B4', slot: ['rgba(10,28,66,.20)', 'rgba(255,236,190,.38)', 'rgba(255,236,190,.54)'], btn: ['#2F6BB4', '#1C4886', '#0F2C5A'], edge: ['#FFD87A', '#08193A'], top: ['rgba(10,28,64,.95)', 'rgba(16,42,88,.72)'], bottom: ['rgba(7,20,50,0)', 'rgba(7,20,50,.95)', '#071432'], base: '#17427a', line: 'rgba(255,240,206,.5)', wave: 'rgba(230,244,255,.5)', fish: true },
   mercan: { card: { colors: ['#0F2547', '#0A192F'], edge: '#00E5FF', back: 'rgba(10,25,55,.9)', line: 'rgba(0,229,255,.3)' }, path: 'rgba(0,255,200,.7)', glow: '#00FFC8', arrow: '#00E5FF', slot: ['rgba(0,229,255,.05)', 'rgba(0,229,255,.2)', 'rgba(0,229,255,.3)'], btn: ['#2C6CB0', '#143F78', '#0C2650'], edge: ['#6FB4E8', '#071A38'], top: ['rgba(10,25,47,.95)', 'rgba(10,25,47,.7)'], bottom: ['rgba(4,15,35,0)', 'rgba(4,15,35,.95)', '#040F23'], base: '#0b78c4', ...SEA },
   gunbatimi: { card: { colors: ['#5E2458', '#37123C'], edge: '#FFC08A', back: 'rgba(66,22,68,.92)', line: 'rgba(255,192,138,.4)' }, path: 'rgba(255,238,190,.9)', glow: '#FF9A4D', arrow: '#FFF0B8', slot: ['rgba(60,16,66,.20)', 'rgba(255,226,170,.42)', 'rgba(255,236,196,.6)'], btn: ['#C2527A', '#7E2F6B', '#481A4E'], edge: ['#FFC08A', '#2A0C33'], top: ['rgba(58,18,62,.95)', 'rgba(84,28,76,.72)'], bottom: ['rgba(44,12,50,0)', 'rgba(44,12,50,.94)', '#2A0B33'], base: '#a04a80', line: 'rgba(255,236,190,.6)', wave: 'rgba(255,226,180,.55)', fish: true },

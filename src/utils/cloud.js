@@ -3,6 +3,7 @@ import { RANK_URL } from '../config';
 import { call, heldCredential, tokenFor } from './api';
 import { openChannel } from './channel';
 import { rankToken, setRankToken } from './ranking';
+import { LAST_PORT } from '../constants/ports';
 import { claimTab, loadSave, ownsTab, writeSave } from './save';
 
 // Cihazlar arası kayıt: oyuncu açarsa ilerlemesi sunucuda da durur. Kapalıyken sunucuya ilerleme gitmez.
@@ -28,8 +29,8 @@ export const forgetCloud = (id) => { try { window.localStorage.removeItem(KEY + 
 
 const played = (d) => (d && d.clock && d.clock.played) || 0;
 // a kaydı b'nin her bakımdan ilerisinde mi
-// Yeniden doğan filo küçülür: yıldızı çok olan kayıt seviyesine bakılmadan ileridedir
-const stars = (d) => d.yildiz || 0;
+// Önce geçilen liman sayısına bakılır, sonra seviyeye (eski sürümün yeniden doğmuş kaydında filo küçüktür)
+const stars = (d) => Math.min(LAST_PORT, d.yildiz || 0); // limanlardan önceki kayıtta 5 olabilir
 const isAhead = (a, b) => played(a) >= played(b) && (stars(a) > stars(b) || (stars(a) === stars(b) && (a.topLevel || 1) >= (b.topLevel || 1))) && (a.totalEarnedCoins || 0) >= (b.totalEarnedCoins || 0);
 const newVersion = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 const forServer = (d) => { const o = { v: 1, ...d }; LOCAL_ONLY.forEach((k) => delete o[k]); return o; };

@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Image, View, Text, TouchableOpacity } from 'react-native';
 import { Asset } from 'expo-asset';
 import Ico, { ICONS } from './Ico';
-import { AGAIN_GEMS, ITEMS, formatChance, itemText } from '../constants/items';
+import { ELITE, ITEMS, formatChance, itemText } from '../constants/items';
 import { play } from '../utils/sound';
 
 // Gemi dümeni şeklinde şans çarkı. Oyun yalnızca web'de yayınlandığı için doğrudan SVG kullanır.
@@ -402,7 +402,7 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
 
       <View style={{ alignSelf: 'stretch', marginTop: 6 }}>
         <Text style={{ color: '#fff', fontWeight: '800', fontSize: 14 }}>Hazineler</Text>
-        <Text style={{ color: '#9fb6d6', fontSize: 12, marginTop: 2, marginBottom: 8 }}>{`Etkileri kalıcıdır. Yüzdeler hazine çarkındaki şanslarıdır. Sende olan yine çıkarsa ${AGAIN_GEMS} elmas verir.`}</Text>
+        <Text style={{ color: '#9fb6d6', fontSize: 12, marginTop: 2, marginBottom: 8 }}>{`Etkileri kalıcıdır. Yüzdeler hazine çarkındaki şanslarıdır. Sende olan yine çıkarsa yazan kadar elmas verir: nadir olan daha çok.`}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {LIST.map((it) => {
             const has = owned.includes(it.key);
@@ -412,7 +412,8 @@ export default function SpinWheel({ rewards, diamonds, cost, spins, isTreasure, 
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: '#fff', fontSize: 11.5, lineHeight: 14, fontWeight: '700' }}>{it.name}</Text>
                   <Text style={{ color: '#FFC832', fontSize: 11, lineHeight: 14, fontWeight: '700', marginTop: 1 }}>{itemText(it)}</Text>
-                  <Text style={{ color: has ? COLOR.hazine : '#9fb6d6', fontSize: 11, lineHeight: 14, marginTop: 1 }}>{has ? 'Sende' : formatChance(it.chance)}</Text>
+                  <Text style={{ color: has ? COLOR.hazine : '#9fb6d6', fontSize: 11, lineHeight: 14, marginTop: 1 }}>{has ? 'Sende' : formatChance(it.chance)}{it.chance < ELITE ? ', elit' : ''}</Text>
+                  <Text style={{ color: '#7dffb0', fontSize: 11, lineHeight: 14, fontWeight: '700' }}>Tekrarı {it.again} <Ico n="elmas" s={12} /></Text>
                 </View>
               </View>
             );
