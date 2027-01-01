@@ -1,7 +1,7 @@
 import React from 'react';
 import Ico from './Ico';
 
-// Elmas turu çentikleri: ızgara ile pistin üst yayı arasındaki boşlukta durur (340x540'lık oyun alanına göre). Her çentik en yüksek geminin üç turudur, tur tur dolar.
+// Elmas turu çentikleri: ızgara ile pistin üst yayı arasındaki boşlukta durur (340x540'lık oyun alanına göre). Her çentik en yüksek geminin iki turudur, tur tur dolar.
 const CSS = `
 .gt { position: absolute; left: 104px; top: 67px; width: 132px; height: 24px; z-index: 6; display: flex; align-items: center; gap: 5px; padding: 0 8px 0 4px; box-sizing: border-box; border: 0; border-radius: 12px;
   background: rgba(4,18,43,.62); box-shadow: inset 0 0 0 1px rgba(111,180,232,.4); cursor: pointer; font: 800 10px/1 system-ui, sans-serif; color: #bfe9ff; -webkit-tap-highlight-color: transparent }
@@ -14,7 +14,7 @@ const CSS = `
 @keyframes gt-arti { from { transform: translateY(6px) scale(.6); opacity: 0 } 25% { transform: none; opacity: 1 } to { transform: translateY(-24px); opacity: 0 } }
 `;
 
-const STEP = 3;
+const STEP = 2; // bir çentik kaç turda dolar
 // laps: biriken tur, total: elmas için gereken tur, won: { n, key } son kazanılan elmas, isAfloat: en yüksek gemi pistte mi, isNew: tanıtım kartı açık
 export default function GemLap({ laps, total, won, level, isAfloat, isNew, onInfo }) {
   return (

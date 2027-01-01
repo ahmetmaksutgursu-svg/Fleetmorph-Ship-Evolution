@@ -26,17 +26,18 @@ const CSS = `
 @media (max-width: 359px) { .vs { font-size: 12px } .vs-ust { align-items: flex-start; gap: 5px } .vs-ust > :first-child { width: 40px !important; height: 40px !important } .vs button { padding: 0 4px } }
 @media (prefers-reduced-motion: reduce) { .vs-kart { animation: none } }
 `;
-const NAME = { kaptan: 'Kaptan Demirkanca', tur: 'Elmas turu açıldı!' };
+const NAME = { kaptan: 'Kaptan Demirkanca', tur: 'Elmas turu açıldı!', cark: 'Çark güncellendi!' };
 const talk = ({ who, gems, laps, takes, no, stake }) => ({
   kasif: () => 'Korsanlarla savaşa gidiyorum kaptan! Bana elmas verir misin?',
   bol: () => `Korsanları yendim kaptan! Verdiğin ${stake} elmas ${gems} oldu, hepsi senin.`,
   az: () => `Korsanlar yendi beni kaptan. Verdiğin ${stake} elmastan ${gems} tanesini kurtarabildim.`,
   kaptan: () => `${gems} elmas haraç ver, yoksa Kaptan Diego'nun filosunu üstüne salarım!`,
   boss: () => `${BOSSES[no].tip} Yenersen ${gems} elmas senin. Yenilirsen bir gemin ve ${takes} elmasın gider!`,
+  cark: () => 'Elit hazine çarkı ve 23 yeni hazine geldi. Çevirdikçe elit şansın artıyor, günün ilk çevirişi de ücretsiz!',
   tur: () => `Pistteki en yüksek gemin artık her ${laps} turda ${gems} elmas kazandırır.`,
 }[who]());
 
-// visitor: { who: 'kasif' | 'bol' | 'az' | 'kaptan' | 'boss' | 'tur', gems, laps, no: kaptanın sırası, takes, stake: keşifçiye verilen }
+// visitor: { who: 'kasif' | 'bol' | 'az' | 'kaptan' | 'boss' | 'tur' | 'cark' (çark güncellemesi haberi), gems, laps, no: kaptanın sırası, takes, stake: keşifçiye verilen }
 // getLeft: cevap için kalan süre. map: Define Haritası'nın keşifçiye katkısı
 export default function Visitor({ visitor, canPay, diamonds, map, getLeft, onGive, onRefuse }) {
   const { who, gems, no } = visitor;
@@ -48,7 +49,7 @@ export default function Visitor({ visitor, canPay, diamonds, map, getLeft, onGiv
     <div className="vs" role="status" style={isHeld ? { visibility: 'hidden' } : undefined}>
       <style>{CSS}</style>
       <div className={`vs-kart${isPirate ? ' vs-korsan' : ''}`} key={who}>
-        <div className="vs-ust"><Ico n={who === 'tur' ? 'elmas' : boss ? boss.key : isPirate ? who : 'kasif'} s={who === 'tur' ? 48 : 58} /><p><b>{boss ? boss.name : NAME[who] || 'Keşifçi Pablo'}</b>{talk(visitor)}</p></div>
+        <div className="vs-ust"><Ico n={who === 'cark' ? 'elithazine' : who === 'tur' ? 'elmas' : boss ? boss.key : isPirate ? who : 'kasif'} s={who === 'tur' ? 48 : 58} /><p><b>{boss ? boss.name : NAME[who] || 'Keşifçi Pablo'}</b>{talk(visitor)}</p></div>
         {isScout && canPay && (
           <div className="vs-pay">
             <div className="vs-kac"><Ico n="elmas" s={22} /><b>{give}</b><span>elmas ver</span></div>
@@ -63,6 +64,11 @@ export default function Visitor({ visitor, canPay, diamonds, map, getLeft, onGiv
             <>
               <button className="vs-ver" disabled={!canPay} aria-label={`${give} elmas ver`} onClick={() => onGive(give)}>{canPay ? <>Ver {give}<Ico n="elmas" s={17} /></> : 'Elmasın yetmiyor'}</button>
               <button onClick={onRefuse}>Verme</button>
+            </>
+          ) : who === 'cark' ? (
+            <>
+              <button className="vs-ver" onClick={onGive}>Çarka git</button>
+              <button onClick={onRefuse}>Sonra</button>
             </>
           ) : <button className="vs-ver" onClick={onRefuse}>{boss ? 'Savaş!' : who === 'tur' ? 'Anladım' : 'Teşekkürler'}</button>}
         </div>

@@ -11,7 +11,7 @@ Aynı gemileri birleştirip 500 seviyelik bir filo kurduğun, tarayıcıda çal�
 - 500 farklı gemi, beşerli temalar halinde ([bütün gemiler](tum_gemiler.png))
 - Pistte yüzen gemilerle altın kazanma, sandıklar ve denizaltı teklifleri
 - 5 güçlendirme: 2x Hız, 5x Altın, Sandık Yağmuru (sandıklar iki kat sık iner), Korsan Borazanı (baskınlar dört kat sıklaşır) ve Çifte Barut (vuruşlar iki kat güçlü)
-- Parmakla savrularak ya da düğmeyle çevrilen (tek tek ya da beşli) şans çarkı, kalıcı etkisi olan 17 hazinenin çıktığı ikinci çark, 500. seviyeye kadar süren 34 görev (526 aşama). Nadir hazine çıkınca bütün ekranda patlar; sende olan yine çıkarsa nadirliğine göre 25-250 elmas verir
+- Parmakla savrularak ya da düğmeyle çevrilen (tek tek ya da beşli) şans çarkı, kalıcı etkisi olan 20 hazinenin çıktığı hazine çarkı ve 20 elit hazinenin çıktığı elit hazine çarkı (şansı %0,5 ile başlar, her 10 çevirişte %0,1 artar, çıkınca başa döner), 500. seviyeye kadar süren 34 görev (526 aşama). Elit çark ve elit hazine bütün ekranda patlar; sende olan yine çıkarsa nadirliğine göre 25-250 elmas verir
 - Her gece yenilenen üç günlük görev ve sandığı, günlük ödüller
 - Beşerli temalara ayrılmış gemi albümü
 - 80. seviyeden sonra en yüksek geminin her 60 turunda elmas
@@ -21,7 +21,9 @@ Aynı gemileri birleştirip 500 seviyelik bir filo kurduğun, tarayıcıda çal�
 - Oyunun yüzde kaçının bittiğini gösteren ilerleme çubuğu
 - Beş liman, beş yıldız: Mercan Adası (1-200), Zümrüt Lagün (200-300), Kristal Koy (300-400), Gök Limanı (400-450) ve Sonsuzluk Limanı (450-500). Izgaranın tamamı limanın son gemisiyle dolunca liman tamamlanır, bir yıldız gelir (200, 300, 400, 450 ve 500. seviye) ve filo olduğu gibi sıradaki limana geçer; hiçbir şey sıfırlanmaz. Her liman kalıcı altın bonusu, elmas, tema ve unvan getirir. Sıralama önce yıldıza, eşitse kazanılan altına bakar
 - Gemi satma: ızgaradan tutulan gemi pistin üstündeki çöp kutusunda biraz bekletilip bırakılınca satılır, 8 saniye içinde geri alınabilir; filonun en büyük gemisi satılmaz
-- Yeni oyuncuya adım adım giriş rehberi, hediye ilk gemi ve 50 elmas; üç gün ve daha uzun aradan dönen kaptana karşılama hediyesi
+- 100 kaptan seviyesi: her seviyede elmas ve altın, gittikçe daha çok XP ister; son gemilere yaklaşan kaptan 100. seviyeye varır
+- Her günün ilk çark çevirişi ücretsiz; çarkı hiç çevirmemiş oyuncunun ilk 5 çevirişi hediye
+- Yeni oyuncuya adım adım tanıtım: Seviye 3 gemiye kadar birleştirmeyi öğretir, sonra bütün düğmeleri tek tek gösterir, istenirse atlanır; hediye ilk gemi ve 50 elmas; üç gün ve daha uzun aradan dönen kaptana karşılama hediyesi
 - Korsanlarla savaşa giderken 10-50 elmas isteyen Keşifçi Pablo (yarı yarıya, büyük oynayan büyük kazanır ya da kaybeder), haraç isteyen Kaptan Demirkanca ve filosuyla saldıran Kaptan Diego
 - Her limanın kendi kaptanı: Marcos, Moreno, Vega, Storm ve Nero. Limanlar ilerledikçe korsanlar güçlenir, yeni saldırılar öğrenir: kalkan, onarım, eskort, sis, bomba. Yenersen elması senin, yenilirsen bir gemin gider
 - Oyuncu seviyesi atladıkça elmas, altın ve her beş seviyede 5x altın
@@ -75,6 +77,7 @@ Ekonomiyi sınamak için:
 node tools/denge.mjs
 node tools/gorev.mjs 1 limanlar
 node tools/korsan.mjs
+node tools/hazine.mjs
 ```
 
 ## Kullanılanlar

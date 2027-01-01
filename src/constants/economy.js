@@ -38,26 +38,27 @@ export const GEM_COOL_MS = 150 * 1000;
 export const gemFactor = (heat) => 1 + heat / 20;
 export const goldForGems = (minutes, income, heat = 0) => Math.ceil(income * 60 * minutes * gemFactor(heat));
 
-// --- Elmas turu --- pistteki en yüksek gemi (yalnızca biri) her GEM_LAPS turda elmas getirir (üçün katı olmalı, GemLap.js): Lv.80'den sonra 1, Bereket Boynuzu hazinesi her seviyede 1 ekler
-export const GEM_LAPS = 60;
+// --- Elmas turu --- pistteki en yüksek gemi (yalnızca biri) her GEM_LAPS turda elmas getirir (çift olmalı, GemLap.js): Lv.80'den sonra 1, Bereket Boynuzu hazinesi her seviyede 1 ekler
+export const GEM_LAPS = 50;
 export const GEM_LAP_FROM = 80;
 export const lapGems = (maxLevel, extra = 0) => (maxLevel >= GEM_LAP_FROM ? 1 : 0) + extra;
 // Bu seviyelere ilk kez ulaşınca bir kez verilen elmas: her 10 seviyede 10'dan 26'ya yavaşça büyür, limanların son gemilerinde daha fazlası
 export const MILESTONES = { ...Object.fromEntries(Array.from({ length: MAX_LEVEL / 10 }, (_, i) => [(i + 1) * 10, 10 + Math.floor(i / 3)])), 200: 100, 300: 125, 400: 150, 450: 175, 500: 250 };
 
-// --- Çark --- weight: yüzde şans (toplam 100). treasure: hazine çarkını, sandik: içinden tema çıkan çark sandığını açar (items.js, skins.js). Altın ödülü filoyla büyür (base: Lv.5'teki miktar).
+// --- Çark --- weight: yüzde şans (toplam 100). treasure: hazine çarkını, elit: elit hazine çarkını, sandik: içinden tema çıkan çark sandığını açar (items.js, skins.js). Altın ödülü filoyla büyür (base: Lv.5'teki miktar).
 // Geri gelen elmas ile altın ve güçlendirmenin elmas karşılığı birlikte SPIN_COST'un altında kalmalı, yoksa üst üste çeviren kâr eder; tools/denge.mjs bunu yazar.
 // trol: %13 şansla boş ya da martı gelir.
 export const SPIN_COST = 5;
+export const FREE_TRIAL = 5; // çarkı ilk kez çevirene hediye; SpinWheel.js SERIES kadar
 export const spinCoins = (base, maxLevel) => Math.floor(base * Math.max(1 / 3, coinRate(maxLevel) / coinRate(5)));
 export const SPIN_PRIZES = [
-  { type: 'coin', base: 1500, weight: 22, rarity: 'sik' },
-  { type: 'marti', val: 2, weight: 4, rarity: 'trol' }, // martı elmas kapar
+  { type: 'coin', base: 1500, weight: 22.5, rarity: 'sik' }, // elit dilimi büyüdükçe payı buradan gider: yan yana dururlar, çarkın geri kalanı kıpırdamaz
+  { type: 'elit', weight: 0.5, rarity: 'elit' },
   { type: 'diamond', val: 3, weight: 12, rarity: 'sik' },
-  { type: 'speed', val: 180e3, weight: 1, rarity: 'efsane' },
+  { type: 'marti', val: 2, weight: 4, rarity: 'trol' }, // martı elmas kapar
   { type: 'income', val: 45e3, weight: 5.5, rarity: 'nadir' },
   { type: 'coin', base: 3000, weight: 19, rarity: 'sik' },
-  { type: 'diamond', val: 25, weight: 1.5, rarity: 'efsane' },
+  { type: 'diamond', val: 50, weight: 1.5, rarity: 'efsane' },
   { type: 'speed', val: 45e3, weight: 9, rarity: 'nadir' },
   { type: 'bos', weight: 9, rarity: 'trol' }, // eski çizme: hiçbir şey vermez
   { type: 'sandik', weight: 4, rarity: 'tema' },
@@ -65,6 +66,13 @@ export const SPIN_PRIZES = [
   { type: 'ship', below: 2, weight: 3, rarity: 'nadir' }, // üst seviyelerde çarkın en değerli dilimi, artırma; en yüksek geminin 2 seviye altında bir gemi
   { type: 'treasure', weight: 2, rarity: 'hazine' },
 ];
+
+// Elit hazine çarkı çıkmadan geçen her ELITE_EVERY çevirişte şansı ELITE_STEP puan artar; çıkınca başa döner. dry: son elitten beri çevriliş sayısı
+export const ELITE_EVERY = 10;
+export const ELITE_STEP = 0.1;
+const ELITE_MAX = 10;
+export const eliteChance = (dry) => Math.min(ELITE_MAX, Math.round((0.5 + ELITE_STEP * Math.floor((Number(dry) || 0) / ELITE_EVERY)) * 10) / 10);
+export const spinPrizes = (dry = 0) => SPIN_PRIZES.map((p, i) => (p.type === 'elit' ? { ...p, weight: eliteChance(dry) } : i === 0 ? { ...p, weight: p.weight + 0.5 - eliteChance(dry) } : p));
 
 const pick = (list, rnd) => { let x = rnd * list.reduce((s, p) => s + p.weight, 0); return list.find((p) => (x -= p.weight) < 0) || list[0]; };
 
@@ -109,8 +117,13 @@ export const BOOSTS = {
 export const EXTRAS = { sandik: 2, korsan: 4, barut: 2 }; // sandık kaç kat sık iner, korsan baskını kaç kat sık olur (kaptanlar ve filo değil), top kaç kat güçlü vurur
 export const boostSale = (type, minutes, cost) => Math.floor((1 - cost / (minutes * BOOSTS[type].base)) * 100 + 1e-9); // yüzde
 
-// --- Oyuncu seviyesi --- her seviyede elmas ve altın, her beşincide büyük ödül: bol elmas ve LEVEL_BOOST kadar 5x altın
-export const levelGems = (level) => (level % 5 === 0 ? level * 2 : Math.ceil(level / 3) + 2);
+// --- Oyuncu seviyesi --- en çok LEVEL_CAP. Her seviyede elmas ve altın; beşin katlarında ayrıca LEVEL_BOOST kadar 5x altın, onun katlarında bol elmas
+export const LEVEL_CAP = 100;
+const STEEP = 18; // bu seviyeye kadar her seviye %50, sonra %3 daha fazla XP ister: son gemilere yaklaşan kaptan 100. seviyeye varır (tools/gorev.mjs playerLevel satırı)
+export const xpNeed = (level) => Math.floor(200 * Math.pow(1.5, Math.min(STEEP, level) - 1) * Math.pow(1.03, Math.max(0, level - STEEP)));
+// Seviye sınırı gelmeden önceki kayıtların XP'si: seviye aynı kalır, çubuğun doluluğu yeni ölçüye çevrilir; yoksa onlarca seviye birden atlanırdı
+export const convertXp = (level, xp) => (level <= STEEP ? xp : Math.floor(Math.min(0.99, xp / (200 * Math.pow(1.5, level - 1))) * xpNeed(level)));
+export const levelGems = (level) => (level >= LEVEL_CAP ? 250 : level % 10 === 0 ? 20 + level / 2 : level % 5 === 0 ? 10 + level / 5 : 4 + Math.floor(level / 20));
 export const LEVEL_BOOST = 60e3;
 
 // --- Denizaltı teklifleri --- normal fiyatın %40-60 altında. Gemi ve sandıklar oyuncunun o anki market fiyatından hesaplanır.

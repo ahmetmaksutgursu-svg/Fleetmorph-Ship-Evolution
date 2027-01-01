@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Ico from './Ico';
-import { LEVEL_BOOST, levelGems } from '../constants/economy';
+import { LEVEL_BOOST, LEVEL_CAP, levelGems } from '../constants/economy';
 
 // Oyuncu seviyesi atlayınca üstten inen ödül şeridi. Oyunu durdurmaz, dokunmayı engellemez; ödül o sırada hesaba işlenmiştir.
 const SHOW_MS = 3600;
@@ -31,7 +31,7 @@ export default function LevelUp({ win, format, onDone }) {
         {Array.from({ length: 14 }, (_, i) => <i key={i} className="lu-k" style={{ background: COLORS[i % 4], '--a': `${i * 25.7}deg`, '--d': `${70 + (i % 4) * 18}px` }} />)}
         <div className="lu-no">{win.level}</div>
         <div>
-          <b>Seviye atladın!</b>
+          <b>{win.level >= LEVEL_CAP ? 'En yüksek seviye!' : 'Seviye atladın!'}</b>
           <div className="lu-odul">
             <span><Ico n="elmas" s={19} />+{win.gems}</span>
             <span><Ico n="altin" s={19} />+{format(win.gold)}</span>
@@ -46,15 +46,15 @@ export default function LevelUp({ win, format, onDone }) {
 
 // Görevler penceresinin başı: seviye çubuğu ve sıradaki seviyenin ödülü
 export function LevelCard({ level, xp, need, format }) {
-  const next = level + 1, big = Math.ceil(next / 5) * 5;
+  const isTop = level >= LEVEL_CAP, next = level + 1, big = Math.ceil(next / 5) * 5;
   return (
     <div className="lc">
       <style>{CSS}</style>
       <div className="lu-no">{level}</div>
       <div className="lc-ic">
-        <div className="lc-ust">Kaptan seviyen <span>{format(xp)} / {format(need)} XP</span></div>
-        <div className="lc-cubuk"><i style={{ width: `${Math.min(100, (xp / need) * 100)}%` }} /></div>
-        <p>{next}. seviye: <b>{levelGems(next)} elmas</b>{next === big ? `, altın ve ${LEVEL_BOOST / 60e3} dk 5x altın` : <> ve altın. Büyük ödül {big}. seviyede: <b>{levelGems(big)} elmas</b></>}</p>
+        <div className="lc-ust">Kaptan seviyen <span>{isTop ? `${LEVEL_CAP} / ${LEVEL_CAP}` : `${format(xp)} / ${format(need)} XP`}</span></div>
+        <div className="lc-cubuk"><i style={{ width: `${isTop ? 100 : Math.min(100, (xp / need) * 100)}%` }} /></div>
+        {isTop ? <p>Ulaşılabilecek en yüksek seviyedesin, efsane kaptan!</p> : <p>{next}. seviye: <b>{levelGems(next)} elmas</b>{next === big ? `, altın ve ${LEVEL_BOOST / 60e3} dk 5x altın` : <> ve altın. Büyük ödül {big}. seviyede: <b>{levelGems(big)} elmas</b></>}{level >= 10 && `. En yüksek seviye ${LEVEL_CAP}.`}</p>}
       </div>
     </div>
   );

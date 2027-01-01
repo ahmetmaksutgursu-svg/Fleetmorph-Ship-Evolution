@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import Ico from './Ico';
 import { THEMES } from '../constants/ships';
@@ -27,7 +27,9 @@ const CSS = `
 
 // Resim kutunun içinde serbest durur (absolute): Safari kutuyu resmin gerçek boyuna göre büyütüp albümü sağa taşırıyordu.
 // images: seviye -> resim. Resimler yalnızca ekrana girince iner; bulunmayan geminin gölgesi görünür, adı gizli kalır.
-export default function Album({ images, topLevel, taken, rate, onClaim, onShare }) {
+// memo: altın sayacı her değiştiğinde 500 gemi baştan çizilmesin
+export default memo(Album, (a, b) => a.topLevel === b.topLevel && a.taken === b.taken);
+function Album({ images, topLevel, taken, rate, onClaim, onShare }) {
   const [open, setOpen] = useState(null); // { level, name, theme }
   const next = useRef(null);
   useEffect(() => { if (next.current) next.current.scrollIntoView({ block: 'center' }); }, []);

@@ -2,10 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useBack } from '../utils/back';
 import Ico from './Ico';
-import { ITEMS, formatChance, itemText } from '../constants/items';
+import { ELITES, ITEMS, formatChance, itemText } from '../constants/items';
 import { play } from '../utils/sound';
 
-// Hazine çarkından nadir bir hazine çıkınca bütün ekranı kaplayan patlama. Patlama 0,55. saniyede olur ('elit' sesiyle eşleşir).
+// Ana çarktan elit hazine çarkı ya da onun içinden bir hazine çıkınca bütün ekranı kaplayan patlama. Patlama 0,55. saniyede olur ('elit' sesiyle eşleşir).
 const CSS = `
 .el { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; overflow: hidden; cursor: pointer; user-select: none; text-align: center; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 50% 42%, rgba(96,22,92,.94), rgba(14,4,34,.97)); animation: el-ac .2s }
 @keyframes el-ac { from { opacity: 0 } }
@@ -27,7 +27,7 @@ const CSS = `
 `;
 const COLORS = ['#ffd75e', '#ff7ac8', '#ffffff', '#8ff0ff', '#ff8a4d'];
 
-// itemKey: çıkan hazine (items.js), isNew: ilk kez mi, gems: tekrarında gelen elmas
+// itemKey: çıkan hazine (items.js), isNew: ilk kez mi, gems: tekrarında gelen elmas. itemKey yoksa ana çarktan elit hazine çarkı çıkmıştır, kapanınca o çark açılır
 export default function EliteShow({ itemKey, isNew, gems, onDone }) {
   const it = ITEMS.find((x) => x.key === itemKey);
   const openedAt = useRef(Date.now());
@@ -35,7 +35,7 @@ export default function EliteShow({ itemKey, isNew, gems, onDone }) {
   const close = () => { if (Date.now() - openedAt.current > 1300) onDone(); }; // çarkı atlayan çift dokunuş kapatmasın
   useBack(close);
   return createPortal(
-    <div className="el" onClick={close} role="dialog" aria-label={`Elit item: ${it.name}`}>
+    <div className="el" onClick={close} role="dialog" aria-label={it ? `Elit item: ${it.name}` : 'Elit hazine çarkı çıktı'}>
       <style>{CSS}</style>
       <div className="el-sahne">
         <div className="el-isin" />
@@ -43,17 +43,17 @@ export default function EliteShow({ itemKey, isNew, gems, onDone }) {
         <div className="el-halka" />
         <div className="el-halka" style={{ animationDelay: '.7s', borderColor: '#ff7ac8' }} />
         {Array.from({ length: 40 }, (_, i) => <i key={i} className="el-kivil" style={{ background: COLORS[i % 5], '--a': `${i * 9 + (i % 2) * 4}deg`, '--d': `${170 + ((i * 53) % 170)}px` }} />)}
-        <div className="el-esya"><div><Ico n={it.key} s={190} /></div></div>
+        <div className="el-esya"><div><Ico n={it ? it.key : 'elithazine'} s={190} /></div></div>
         <div className="el-patla" />
       </div>
-      <h2 className="el-t">ELİT İTEM ÇIKARDINIZ!</h2>
+      <h2 className="el-t">{it ? 'ELİT İTEM ÇIKARDINIZ!' : 'ELİT HAZİNE ÇARKI ÇIKARDINIZ!'}</h2>
       <div className="el-t" style={{ animationDelay: '1.12s' }}>
-        <div className="el-ad">{it.name}</div>
-        <div className="el-etki">{itemText(it)}</div>
-        <div className="el-sans">Çarktaki şansı {formatChance(it.chance)}</div>
+        <div className="el-ad">{it ? it.name : 'Elit bir hazine kesin senin'}</div>
+        <div className="el-etki">{it ? itemText(it) : `İçindeki ${ELITES.length} hazinenin hepsi elit`}</div>
+        {it && <div className="el-sans">Elit çarktaki şansı {formatChance(it.chance)}</div>}
       </div>
-      {!isNew && <div className="el-t" style={{ animationDelay: '1.3s' }}><span className="el-elmas">Sende vardı: +{gems} <Ico n="elmas" s={26} /></span></div>}
-      <div className="el-t" style={{ animationDelay: '1.5s' }}><button type="button">{isNew ? 'Hazinelere ekle' : 'Elmasları al'}</button></div>
+      {it && !isNew && <div className="el-t" style={{ animationDelay: '1.3s' }}><span className="el-elmas">Sende vardı: +{gems} <Ico n="elmas" s={26} /></span></div>}
+      <div className="el-t" style={{ animationDelay: '1.5s' }}><button type="button">{!it ? 'Elit çarkı aç' : isNew ? 'Hazinelere ekle' : 'Elmasları al'}</button></div>
     </div>,
     document.body,
   );
